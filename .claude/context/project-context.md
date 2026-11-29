@@ -110,12 +110,9 @@ save-triggered cache purges, grey markers) without a concrete problem that needs
   request inboxes), the yearly upkeep (the
   domains, the map tiles), requests and takedowns, incidents, a marker check on the preview, a
   migration's push, and a release (`dev` into `main` by a PR, then `main` synced back into
-  `dev`). Production runs `main`,
-  which trails `dev`: on 2026-11-23 it was at PR #503, before IS #511's `/integritet` text (DM
-  requests, the list of trucks told and the do-not-list) and IS #527's (the channel's kind on that
-  list), which a release ships before the first
-  truck is told (`RUNBOOK.md`, "Telling a new truck"; IS #517). On 2026-11-23 it held the admin and
-  no trucks (IS #499 finds them). The name is Väm (IS #452).
+  `dev`). Production runs `main`, which can trail `dev` between releases (`RUNBOOK.md`, "A
+  release"). On 2026-11-23 it held the admin and no trucks (IS #499 finds them). The name is Väm
+  (IS #452).
 - **A preview deploy** runs on Vercel against a hosted Supabase preview project, with
   the tiles on R2. `SETUP.md`'s "Preview deploys" and "Hosted preview database" are
   the one description of that setup.
