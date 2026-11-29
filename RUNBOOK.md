@@ -397,9 +397,7 @@ owner, IS #511 and round 4 of PR #531). And check that production serves IS #511
 and IS #532's `/integritet` text, which the DM links to: the page says "eller skriv till
 @vararmaten på Instagram", names the two private lists, says the list of trucks told records the
 kind of channel ("vilket slags kanal det skickades i"), and says where the messages are held ("Mejl
-och meddelanden"). If it doesn't, a release ("A release") ships it first: on 2026-11-23 production
-ran `main` at PR #503, before PRs #512, #531 and #533 put the text on `dev` (IS #517 is that
-release).
+och meddelanden"). If it doesn't, a release ("A release") ships it first.
 
 1. Pick a truck only by its Instagram handle: its data comes from its own posts, as
    `/integritet` says. A handle on the do-not-list (below) is neither told nor entered.
