@@ -680,7 +680,7 @@ takedown is confirmed the same way ("A takedown request").
   out, and delete the folder once sent.
 
   A truck taken down, or never entered ("Telling a new truck", step 5), has no row and no line on
-  the list of trucks told, only its do-not-list line: confirm it through that line's handle, as a
+  the list of trucks told, but has a do-not-list line: confirm it through that line's handle, as a
   request to be listed again is ("The two private lists"), and send that line (IS #542, round 1
   of PR #543).
 - **Correction:** the truck, or a place that hasn't ended, in the admin screen. A place that
