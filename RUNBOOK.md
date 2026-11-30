@@ -1280,8 +1280,9 @@ exists one found in-house, is fixed without a public issue or PR until it ships 
    run, and the full controls set on a PR into `main` or one touching a `TRIGGERS` path (the
    set's time: `CLAUDE.md`, "Schema controls"). So push only when ready to ship, and push the
    branch to this repository, not to the advisory's fork (in the fork's clone, add this
-   repository as a remote), since a PR into `main` comes from a branch of this repository
-   (`CLAUDE.md`, "Which branches go into `main`").
+   repository as a remote), so its PR runs CI, which can't reach the fork (step 2), and a PR
+   into `main` comes from a branch of this repository (`CLAUDE.md`, "Which branches go into
+   `main`").
    - Before production, always: a branch off `dev` and a PR into `dev`, whose preview deploys
      it, wherever else the code is, so plan #9's first merge into `main` keeps its order.
    - Once production exists, the vulnerable code deployed there: a branch off `main` and a PR
@@ -1629,7 +1630,7 @@ value again, so backticks, `$` and apostrophes in the title pass as written. Tri
      change through its own issue, as plan step 16 does when `dev` has nothing new ("When"
      above says how to tell).
    - **A fix shipped straight to `main`** ("A private vulnerability", step 3): a new PR into
-     `main`, from a branch off `main` whose body links the advisory, as `CLAUDE.md`'s "Which
+     `main`, from a branch off `main`, its PR body linking the advisory, as `CLAUDE.md`'s "Which
      branches go into `main`" says.
 
    The sync in step 3 goes ahead either way.

@@ -495,15 +495,17 @@ doesn't cover:
 
 **Which branches go into `main`** (between phases, IS #493). A PR into `main` comes only from
 this repository's `dev` (a release, `RUNBOOK.md`'s "A release"), from a `probe/…` branch closed
-unmerged (a required check's probe, below, or a probe of the rulesets, as PRs #355, #359 and
-#360 were), or as the fix for a vulnerability deployed in production, from a branch off `main` whose
-PR body points to its advisory (`RUNBOOK.md`'s "A private vulnerability", step 3). Every other
-PR goes into `dev`. Nothing enforces it: GitHub's rulesets have no rule on a PR's source branch
+unmerged (a required check's probe, below, or a probe of the rulesets, as PRs #355 and #360
+were), or as the fix for a vulnerability deployed in production, from a branch off `main`, its PR
+body pointing to its advisory (`RUNBOOK.md`'s "A private vulnerability", step 3). Every other PR
+goes into `dev`. Nothing enforces it: GitHub's rulesets have no rule on a PR's source branch
 ("Available rules for rulesets", read 2026-11-30), and no CI job checks it (the owner's call on
 #493). So before merging a PR into `main`, read `gh pr view <n> --json
-headRefName,isCrossRepository,body`: `isCrossRepository` is `false`, since a fork's branch can be
-named `dev` too, and `headRefName` is `dev`, or else the body links this repository's advisory
-(`/security/advisories/GHSA-…`). A probe PR is never merged.
+headRefName,isCrossRepository,body`. Always, `isCrossRepository` is `false`, since a fork's
+branch can be named `dev` too. Then either `headRefName` is `dev`, or the body links this
+repository's advisory (`/security/advisories/GHSA-…`) and `git log --oneline
+origin/main..origin/<head>` lists only the fix's commits, so the branch was cut from `main`, not
+`dev`. A probe PR is never merged.
 
 **Adding a required check** (Phase 8 plan #4, #5, #6, #13). The issue that adds a check is
 done when the check runs and reports correctly and has been seen to fail: on a probe PR that
