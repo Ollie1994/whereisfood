@@ -638,8 +638,8 @@ the same through another channel the truck publishes itself (its website, or a c
 posts); with none, answer that the request can't be verified, and what would let you verify it. A
 takedown is confirmed the same way ("A takedown request").
 
-- **Access:** the truck's rows as CSV files, and its line of the list of trucks told (below). The
-  rows go through the local stack's `psql` as "Exporting evidence" does (the SQL editor shows at
+- **Access:** the truck's rows as CSV files, and its line of the list of trucks told. The rows go
+  through the local stack's `psql` as "Exporting evidence" does (the SQL editor shows at
   most 100 rows). From the repo in Git Bash, with the truck's id from "Takedown", step 1, above,
   and a folder outside the backups:
 
@@ -673,14 +673,22 @@ takedown is confirmed the same way ("A takedown request").
   `locations` leaves out `created_by`, the admin's user id. Probed on the local stack (PR #476): a
   truck with 31 places gave `EXPORT OK` with 1 and 31 lines; an id that isn't a UUID, `' or true or
   id::text = '` among them, gave `NOT AN ID` and wrote nothing. Send both files, and the truck's
-  line of the list of trucks told ("The two private lists", above) as text in the reply, which
-  `/integritet` says is kept (IS #542). Say that the backups hold the same rows until they age
+  line of the list of trucks told ("The two private lists", above), if it has one, as text in the
+  reply, which `/integritet` says is kept (IS #542). The line is the one with the row's name and
+  the Stockholm date of its `created_at`, since "Telling a new truck", step 4, enters a truck the
+  day it is told; names needn't be unique. Say that the backups hold the same rows until they age
   out, and delete the folder once sent.
+
+  A truck taken down, or never entered ("Telling a new truck", step 5), has no row and no line on
+  the list of trucks told, only its do-not-list line: confirm it through that line's handle, as a
+  request to be listed again is ("The two private lists"), and send that line (IS #542, round 1
+  of PR #543).
 - **Correction:** the truck, or a place that hasn't ended, in the admin screen. A place that
   has ended can't be edited there (Phase 7 plan #33), so in production's SQL editor, for example
   `update locations set label = '<the right name>' where id = '<the place's id>' returning *;`
   (the `locations_updated_at` trigger sets `updated_at`). Say that the backups hold the old
-  value until they age out.
+  value until they age out. A truck's new name is also written on its line of the list of trucks
+  told, so that Access finds the line.
 - **Restriction**, while a correction or an objection is settled: enter no new places for the truck,
   and cancel its running and upcoming ones in the admin screen, until it is settled. A cancel can't
   be undone, so note each one cancelled and enter it again when the restriction is lifted. A
