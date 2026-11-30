@@ -700,8 +700,8 @@ takedown is confirmed the same way ("A takedown request").
   trucks told: send that line. Taken down, or never entered ("Telling a new truck", step 5), it
   has no line there but has a do-not-list line: send that line, and for a truck taken down say
   that the backups hold its rows until the latest date it was given ("A takedown request", steps
-  3 and 4). A truck with no row and no line on either list was never told, and nothing is held
-  about it: say so (IS #542, rounds 1 to 4 of PR #543).
+  3 and 4). A truck with no row and no line on either list was never told, and neither the
+  database nor the lists hold anything about it: say so (IS #542, rounds 1 to 4 of PR #543).
 - **Correction:** the truck, or a place that hasn't ended, in the admin screen. A place that
   has ended can't be edited there (Phase 7 plan #33), so in production's SQL editor, for example
   `update locations set label = '<the right name>' where id = '<the place's id>' returning *;`
