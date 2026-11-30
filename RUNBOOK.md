@@ -129,7 +129,8 @@ show what changes. The labels are the screens' own.
 6. **Trucks, when needed,** on "Foodtrucks". A new truck only after it has been told ("Telling
    a new truck", below): fill in the "Ny foodtruck" form, "Namn" and the handle in "Instagram
    (valfritt)", since only a truck with its handle is entered, then "Spara". "Ändra" to correct
-   one. "Sätt inaktiv" for a truck that has stopped for a while, the winter for one, keeps it
+   one; a changed handle is changed on its line of the list of trucks told too ("The two private
+   lists"). "Sätt inaktiv" for a truck that has stopped for a while, the winter for one, keeps it
    off the map and out of the checklist and the form. Its entries stay, so cancel its future
    ones first: "Aktivera" brings it back with any that haven't ended. The list shows only 14
    days, so an entry saved further ahead ("Posten är mer än två veckor fram…") can be
@@ -307,15 +308,19 @@ it. The steps, tested once on the local stack (IS #455's record):
    first insert behind without `-1` and nothing with it.
 3. **Every takedown in the log**, whatever its date, each with its name read from the
    restored database ("Takedown", steps 1 to 4, below).
-4. **`retention.sql`**, once. Then check the handles on the list of trucks told ("The two
-   private lists") against the restored `trucks`: a line whose handle no row has, beside a row of
-   its name, is a handle changed since the dump, so set that row's handle to the line's in the
-   admin screen (IS #542, round 3 of PR #543).
+4. **`retention.sql`**, once.
 5. **Log in and enroll TOTP at once.** The dump holds no `auth` schema, so the admin comes
    back with no factor: the login shows the enroll QR code, and until it is done any `aal1`
    session, a guessed code's included, can fill the free slot (Phase 9 plan #13). Delete the
    authenticator app's old entry. The next link after this login and enroll can be refused for
    about an hour ("A login link that doesn't come", below).
+6. **The list of trucks told against the restored `trucks`**, in the admin screen now that it
+   reads the restored database ("The two private lists"). For each line whose handle no row has,
+   look for the row whose Stockholm `created_at` date is the line's date told (a truck is entered
+   the day it is told), not for its name, which needn't be unique. That row's handle was changed
+   after the dump: set it back to the line's with "Ändra". With no such row, the truck was
+   entered after the dump: enter it again from its posts; it was told already (IS #542, rounds 3
+   and 4 of PR #543).
 
 Limits: moving the live app to a new project after a hosted restore (Vercel's variables, the
 hosted settings checklist, the Redirect URLs) isn't covered here or tried; "A restore",
@@ -475,13 +480,14 @@ the owner's machine ("Takedown", step 4, below), never in the repo, the database
 - **Trucks told:** one line per truck, its name, its Instagram handle and the date it was told,
   and for a truck told outside Instagram the channel's kind (step 4). A line is found by its
   handle (names needn't be unique; the owner's call on round 2 of PR #543, IS #542): the one on
-  the truck's row, or, for a truck not entered yet or no longer in the database, the one it was
-  told on. It is written as the row stores it, `@` and then lower-case, and matched as a whole
-  field: `grep -F '| @<handle> |' trucks-told.txt`. A told truck's handle is never cleared in the
-  admin screen; when it changes there, change it on its line too, and a restore checks them
-  ("Restoring", step 4). A truck's line is deleted when the truck is taken down ("A takedown
-  request", step 4). A count of
-  trucks told is read from it; after #465, no public record keeps one (IS #511).
+  the truck's row, or, for a truck not entered yet, no longer in the database, or whose row's
+  handle was cleared, the one it was told on. It is written as `@` and the row's value, which the
+  row stores lower-case and with no `@`, and matched as a whole field: `grep -F '| @<handle> |'
+  trucks-told.txt`. When the admin screen changes a told truck's handle ("Ändra"), change it on
+  its line too, and a restore checks them ("Restoring", step 6). Clear one only by a correction
+  that disputes it ("Other requests"); its line keeps the handle it was told on. A truck's line
+  is deleted when the truck is taken down ("A takedown request", step 4). A count of trucks told
+  is read from it; after #465, no public record keeps one (IS #511).
 - **The do-not-list:** the Instagram handle of a truck that asked to be removed (taken down, or
   never entered: step 5), and the date, no name, so it isn't told and entered again. Kept until
   the truck itself asks to be listed again: it honours the truck's objection (GDPR art. 21; IS
@@ -688,19 +694,21 @@ takedown is confirmed the same way ("A takedown request").
   reply, which `/integritet` says is kept (IS #542): the line with the handle on the truck's row.
   Say that the backups hold the same rows until they age out, and delete the folder once sent.
 
-  A truck with no row was told on a handle, since only a truck with a handle is told ("Telling a
-  new truck", step 1); confirm it through that handle, as a request to be listed again is ("The
-  two private lists"). Told but not entered yet, it has its line on the list of trucks told: send
-  that line. Taken down, or never entered ("Telling a new truck", step 5), it has no line there
-  but has a do-not-list line: send that line, and for a truck taken down say that the backups
-  hold its rows until the latest date it was given ("A takedown request", steps 3 and 4) (IS
-  #542, rounds 1 to 3 of PR #543).
+  A truck with no row that was told was told on a handle, since only a truck with a handle is
+  told ("Telling a new truck", step 1); confirm it through that handle, as a request to be listed
+  again is ("The two private lists"). Told but not entered yet, it has its line on the list of
+  trucks told: send that line. Taken down, or never entered ("Telling a new truck", step 5), it
+  has no line there but has a do-not-list line: send that line, and for a truck taken down say
+  that the backups hold its rows until the latest date it was given ("A takedown request", steps
+  3 and 4). A truck with no row and no line on either list was never told, and nothing is held
+  about it: say so (IS #542, rounds 1 to 4 of PR #543).
 - **Correction:** the truck, or a place that hasn't ended, in the admin screen. A place that
   has ended can't be edited there (Phase 7 plan #33), so in production's SQL editor, for example
   `update locations set label = '<the right name>' where id = '<the place's id>' returning *;`
   (the `locations_updated_at` trigger sets `updated_at`). Say that the backups hold the old
   value until they age out. A new handle is also written on the truck's line of the list of
-  trucks told ("The two private lists").
+  trucks told; a handle cleared because it is disputed isn't, and the line keeps the one the truck
+  was told on ("The two private lists").
 - **Restriction**, while a correction or an objection is settled: enter no new places for the truck,
   and cancel its running and upcoming ones in the admin screen, until it is settled. A cancel can't
   be undone, so note each one cancelled and enter it again when the restriction is lifted. A
@@ -1396,8 +1404,9 @@ container. In this order, since the login has to reach the new project:
    the URL the project URL alone (`SETUP.md`'s "Production", "Variables"). Then redeploy
    Production.
 5. **Log in and enroll TOTP at once** ("Restoring", step 5, above), now that the app points
-   at the new project. Then look at `/karta`. The next link after this login and enroll can be
-   refused for about an hour ("A login link that doesn't come", its Signs).
+   at the new project. Then look at `/karta`, and run "Restoring", step 6, above. The next link
+   after this login and enroll can be refused for about an hour ("A login link that doesn't
+   come", its Signs).
 6. **The old project:** pause it now that the new one works, which also frees its slot, and
    delete it when the restore is confirmed or 8 weeks after the restore, whichever comes
    first (the owner's call, IS #457). Until then it still holds every truck's history, a
