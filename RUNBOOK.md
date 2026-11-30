@@ -199,7 +199,10 @@ Once a week, at most 7 days after the last run, in this order:
    below; the rest to "Other requests", below.
 5. **The candidates:** delete each line of `candidates.txt` ("The private lists", below)
    whose date is 5 months or more before today's (Stockholm). With runs at most 7 days apart, no
-   line stays past the 6 months `/integritet` promises (the owner's call on IS #540).
+   line stays past the 6 months `/integritet` promises (the owner's call on IS #540). A
+   restriction on a line ("Other requests") ends with it: tell the requester the line is deleted,
+   then delete the restriction's mail or thread, mail from Trash too (the owner's call on round 2
+   of PR #541).
 
 The routine is also the project's weekly activity, though it may not be enough to keep a
 Free project from pausing ("A paused project", below).
@@ -398,11 +401,11 @@ of PR #512). Before the first DM, @vararmaten has two-factor by authenticator ap
 method or recovery phone and its recovery codes kept offline: it receives removal requests (the
 owner, IS #511 and round 4 of PR #531). And check that production serves IS #511's, IS #527's
 and IS #532's `/integritet` text, which the DM links to: the page says "eller skriv till
-@vararmaten på Instagram", names the two private lists, says the list of trucks told records the
-kind of channel ("vilket slags kanal det skickades i"), and says where the messages are held ("Mejl
-och meddelanden"); and IS #540's, which names the list of candidates ("Innan en foodtruck läggs in
-kan administratören föra upp den på en egen lista"). If it doesn't, a release ("A release") ships
-it first.
+@vararmaten på Instagram", names the list of trucks told and the do-not-list, says the list of
+trucks told records the kind of channel ("vilket slags kanal det skickades i"), and says where the
+messages are held ("Mejl och meddelanden"); and IS #540's, which names the list of candidates
+("Innan en foodtruck läggs in kan administratören föra upp den på en egen lista"). If it doesn't,
+a release ("A release") ships it first.
 
 1. Pick a truck only by its Instagram handle, usually from `candidates.txt` (below), though a truck
    needs no line there to be told: its data comes from its own posts, as `/integritet` says. A
@@ -559,8 +562,10 @@ other request goes to "Other requests":
    truck is the safe default.
 2. "Takedown", below, steps 1 to 4: find the truck, run `supabase/manual/takedown.sql`, read
    its row, and add the line to the takedown log. A truck on `candidates.txt` that was never
-   entered has no row and no copy in the backups: skip this step and step 3's dates, delete its
-   line from `candidates.txt`, and go on with step 4 (IS #540, round 1 of PR #541).
+   entered has no row and no copy in the backups, so skip steps 2 to 4: delete its line from
+   `candidates.txt`, add its handle and the date to the do-not-list, reply that it is removed,
+   then delete the request and the reply at once, mail from Trash too, as "Telling a new truck",
+   step 5, does (IS #540, rounds 1 and 2 of PR #541).
 3. Reply to the requester. The map drops the truck within about three minutes. The backups
    keep its rows until the latest of: about four weeks after the takedown, as the weekly
    dumps from before it age out ("Backups", above); while an incident hold is open, the held
@@ -568,8 +573,8 @@ other request goes to "Other requests":
    after the hold began ("The weekly routine", "Exporting evidence"); and after a
    restore, the old project's deletion, at most 8 weeks after the restore ("A restore", step
    6). Give the latest date that applies.
-4. Delete the truck's line from the list of trucks told, and from `candidates.txt` if it has one,
-   and add its handle and the date to the do-not-list ("Telling a new truck"). Keep the request
+4. Delete the truck's line from the list of trucks told, and add its handle and the date to the
+   do-not-list ("Telling a new truck"). Keep the request
    (its mail or its DM thread) and the reply until no copy from before the takedown is left, as
    `/integritet` says: no dump dated on or before its date in the backups folder or in `hold` (a
    dump is named by its UTC date, so one from earlier that day holds the truck), no export dated
@@ -664,8 +669,13 @@ takedown is confirmed the same way ("A takedown request").
 
 A truck on `candidates.txt` that was never entered has no row: confirm through its line's handle
 where the steps above use the row's. Access sends its line, as text in the reply; a correction
-edits the line; a restriction keeps it from being told or entered until it is settled. An entered
-truck has no line: "Telling a new truck", step 4, deleted it (IS #540, round 1 of PR #541).
+edits the line; a restriction keeps it from being told or entered until it is settled, or until
+"The weekly routine", step 5, deletes the line. A truck with neither a row nor a line (told but not
+yet entered, or never entered after "Telling a new truck", step 5) is confirmed through the thread
+it was told in ("Telling a new truck", steps 2 and 3), or through its do-not-list line's handle;
+access sends its line of the list of trucks told or of the do-not-list. An entered truck has no
+line on `candidates.txt`: "Telling a new truck", step 4, deleted it (IS #540, rounds 1 and 2 of
+PR #541).
 
 - **Access:** the truck's rows as CSV files, through the local stack's `psql` as "Exporting
   evidence" does (the SQL editor shows at most 100 rows). From the repo in Git Bash, with the
