@@ -401,9 +401,11 @@ och meddelanden"). If it doesn't, a release ("A release") ships it first.
 
 1. Pick a truck only by its Instagram handle: its data comes from its own posts, as
    `/integritet` says. A handle on the do-not-list (below) is neither told nor entered. Keep no
-   list of trucks not yet told: read a truck's posts and tell it (steps 2 to 4) the same day, so
-   the message is its notice and none of its data is held before it is told (GDPR art. 14(3); the
-   owner's call on round 4 of PR #541, IS #540).
+   list of trucks not yet told: tell a truck (step 2 or 3) and enter it (step 4) the same day its
+   posts are read, so the message is its notice at the first contact (GDPR art. 14(3)(b)) and
+   nothing read is kept past that day. Tell only a truck whose posts give a place and a time to
+   enter; for one that doesn't (off-season, say), keep nothing (the owner's calls on rounds 4 and 5
+   of PR #541, IS #540).
 2. DM it from @vararmaten, with `[truckens namn]` filled in:
 
    > Hej! Jag driver Väm – Var är maten?, en karta över var Göteborgs foodtruckar står i dag: vararmaten.vercel.app
