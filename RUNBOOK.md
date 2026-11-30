@@ -671,8 +671,10 @@ takedown is confirmed the same way ("A takedown request").
 
   `locations` leaves out `created_by`, the admin's user id. Probed on the local stack (PR #476): a
   truck with 31 places gave `EXPORT OK` with 1 and 31 lines; an id that isn't a UUID, `' or true or
-  id::text = '` among them, gave `NOT AN ID` and wrote nothing. Send both files, say that the
-  backups hold the same rows until they age out, and delete the folder once sent.
+  id::text = '` among them, gave `NOT AN ID` and wrote nothing. Send both files, and the truck's
+  line of the list of trucks told ("The two private lists", above) as text in the reply, which
+  `/integritet` says is kept (IS #542). Say that the backups hold the same rows until they age
+  out, and delete the folder once sent.
 - **Correction:** the truck, or a place that hasn't ended, in the admin screen. A place that
   has ended can't be edited there (Phase 7 plan #33), so in production's SQL editor, for example
   `update locations set label = '<the right name>' where id = '<the place's id>' returning *;`
