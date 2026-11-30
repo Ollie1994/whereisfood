@@ -391,6 +391,12 @@ said otherwise: Phase 4 plan decision #14.
   history silently (Phase 5 plan decision #7)
 - `starts_at` and `ends_at` are both required; a human always knows the end time
 
+**Trucks not yet told** (between phases, IS #540)
+- No list of trucks not yet told is kept, in a file, the repo, an issue or anywhere else: a truck
+  is told and entered the same day its posts are read, or nothing is kept (`RUNBOOK.md`, "Telling
+  a new truck", step 1, which says why). Research that names trucks, an agent's included, stays in
+  the conversation and isn't saved
+
 **Time**
 - Always store UTC, display as `Europe/Stockholm`. Stockholm wall time is read and
   converted through `src/lib/stockholm.ts` (`Intl.DateTimeFormat` with an explicit
