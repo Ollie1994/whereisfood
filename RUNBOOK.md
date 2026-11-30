@@ -307,7 +307,10 @@ it. The steps, tested once on the local stack (IS #455's record):
    first insert behind without `-1` and nothing with it.
 3. **Every takedown in the log**, whatever its date, each with its name read from the
    restored database ("Takedown", steps 1 to 4, below).
-4. **`retention.sql`**, once.
+4. **`retention.sql`**, once. Then check the handles on the list of trucks told ("The two
+   private lists") against the restored `trucks`: a line whose handle no row has, beside a row of
+   its name, is a handle changed since the dump, so set that row's handle to the line's in the
+   admin screen (IS #542, round 3 of PR #543).
 5. **Log in and enroll TOTP at once.** The dump holds no `auth` schema, so the admin comes
    back with no factor: the login shows the enroll QR code, and until it is done any `aal1`
    session, a guessed code's included, can fill the free slot (Phase 9 plan #13). Delete the
@@ -457,11 +460,11 @@ foodtruckens namn och Instagramkonto"). If it doesn't, a release ("A release") s
    ahead of the entry by that gap alone. Until #465 closes with Phase 10, add the date and the
    count to #465 too, never the name.
 5. A reply asking for removal, or objecting, goes to "A takedown request"; one that comes before
-   the truck is entered means it isn't: delete its line from the list of trucks told, add its
-   handle and the date to the do-not-list, answer, then delete the DM thread, and a request mail
-   and every reply to it, from Trash too, at once: no backup holds the truck. A request about the
-   truck's data, a correction of it included, goes to "Other requests"; a tip (a place or a time
-   it posted) to the admin screen.
+   the truck is entered means it isn't: delete its line from the list of trucks told, the one
+   with the handle it was told on, add that handle and the date to the do-not-list, answer, then
+   delete the DM thread, and a request mail and every reply to it, from Trash too, at once: no
+   backup holds the truck. A request about the truck's data, a correction of it included, goes to
+   "Other requests"; a tip (a place or a time it posted) to the admin screen.
 
 <!-- SOFT-LAUNCH GATE (Phase 10 plan #5): both texts' "Kartan är inte öppen för alla ännu, den öppnar när fler foodtruckar är med." deleted at the full launch, the owner approving the new texts (the removal list in src/app/karta/page.tsx). -->
 
@@ -471,9 +474,13 @@ the owner's machine ("Takedown", step 4, below), never in the repo, the database
 
 - **Trucks told:** one line per truck, its name, its Instagram handle and the date it was told,
   and for a truck told outside Instagram the channel's kind (step 4). A line is found by its
-  handle, the one on the truck's row (names needn't be unique; the owner's call on round 2 of PR
-  #543, IS #542), so when the admin screen changes a truck's handle, change it on its line too. A
-  truck's line is deleted when the truck is taken down ("A takedown request", step 4). A count of
+  handle (names needn't be unique; the owner's call on round 2 of PR #543, IS #542): the one on
+  the truck's row, or, for a truck not entered yet or no longer in the database, the one it was
+  told on. It is written as the row stores it, `@` and then lower-case, and matched as a whole
+  field: `grep -F '| @<handle> |' trucks-told.txt`. A told truck's handle is never cleared in the
+  admin screen; when it changes there, change it on its line too, and a restore checks them
+  ("Restoring", step 4). A truck's line is deleted when the truck is taken down ("A takedown
+  request", step 4). A count of
   trucks told is read from it; after #465, no public record keeps one (IS #511).
 - **The do-not-list:** the Instagram handle of a truck that asked to be removed (taken down, or
   never entered: step 5), and the date, no name, so it isn't told and entered again. Kept until
@@ -548,21 +555,21 @@ other request goes to "Other requests":
    after the hold began ("The weekly routine", "Exporting evidence"); and after a
    restore, the old project's deletion, at most 8 weeks after the restore ("A restore", step
    6). Give the latest date that applies.
-4. Delete the truck's line from the list of trucks told, the one with its handle, and add its
-   handle and the date to the do-not-list ("Telling a new truck"). Keep the request (its mail or
-   its DM thread) and the reply until no copy from before the takedown is left, as `/integritet`
-   says: no dump dated on or before its date in the backups folder or in `hold` (a dump is named
-   by its UTC date, so one from earlier that day holds the truck), no export dated on or before
-   it in `hold`, and, after a restore, the old project deleted. If that comes later than the date
-   given, for any reason (a week with no new good dump (`DUMP FAILED`, `NO URL`, or the routine
-   skipped) or a prune left undone (`PRUNE FAILED` until the hand deletion); a hold; a restore),
-   write to the requester with the new date. Then delete the request mail and every reply to it,
-   from Trash too, and a DM thread holding the request, by Instagram's "Delete chat" in
-   @vararmaten's inbox. When the request came by mail, delete the truck's DM thread right after
-   the takedown, since `/integritet` keeps a truck's messages only while it is listed. A takedown
-   ends any restriction ("Other requests"), so its mail and thread are deleted with these. The
-   takedown log keeps what a restore needs, the truck's id and the date ("Takedown", step 4,
-   below), not who asked.
+4. Delete the truck's line from the list of trucks told, the one with the handle "Takedown", step
+   1, read before the delete, and add that handle and the date to the do-not-list ("Telling a new
+   truck"). Keep the request (its mail or its DM thread) and the reply until no copy from before
+   the takedown is left, as `/integritet` says: no dump dated on or before its date in the
+   backups folder or in `hold` (a dump is named by its UTC date, so one from earlier that day
+   holds the truck), no export dated on or before it in `hold`, and, after a restore, the old
+   project deleted. If that comes later than the date given, for any reason (a week with no new
+   good dump (`DUMP FAILED`, `NO URL`, or the routine skipped) or a prune left undone (`PRUNE
+   FAILED` until the hand deletion); a hold; a restore), write to the requester with the new
+   date. Then delete the request mail and every reply to it, from Trash too, and a DM thread
+   holding the request, by Instagram's "Delete chat" in @vararmaten's inbox. When the request
+   came by mail, delete the truck's DM thread right after the takedown, since `/integritet` keeps
+   a truck's messages only while it is listed. A takedown ends any restriction ("Other
+   requests"), so its mail and thread are deleted with these. The takedown log keeps what a
+   restore needs, the truck's id and the date ("Takedown", step 4, below), not who asked.
 
 ---
 
@@ -681,12 +688,13 @@ takedown is confirmed the same way ("A takedown request").
   reply, which `/integritet` says is kept (IS #542): the line with the handle on the truck's row.
   Say that the backups hold the same rows until they age out, and delete the folder once sent.
 
-  A truck taken down, or never entered ("Telling a new truck", step 5), has no row and no line on
-  the list of trucks told, but has a do-not-list line, since only a truck with a handle is told
-  ("Telling a new truck", step 1): confirm it through that line's handle, as a request to be
-  listed again is ("The two private lists"), and send that line. For a truck taken down, also say
-  that the backups hold its rows until the date its takedown reply gave ("A takedown request",
-  step 3) (IS #542, rounds 1 and 2 of PR #543).
+  A truck with no row was told on a handle, since only a truck with a handle is told ("Telling a
+  new truck", step 1); confirm it through that handle, as a request to be listed again is ("The
+  two private lists"). Told but not entered yet, it has its line on the list of trucks told: send
+  that line. Taken down, or never entered ("Telling a new truck", step 5), it has no line there
+  but has a do-not-list line: send that line, and for a truck taken down say that the backups
+  hold its rows until the latest date it was given ("A takedown request", steps 3 and 4) (IS
+  #542, rounds 1 to 3 of PR #543).
 - **Correction:** the truck, or a place that hasn't ended, in the admin screen. A place that
   has ended can't be edited there (Phase 7 plan #33), so in production's SQL editor, for example
   `update locations set label = '<the right name>' where id = '<the place's id>' returning *;`
