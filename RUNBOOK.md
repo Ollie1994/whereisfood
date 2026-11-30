@@ -1282,7 +1282,8 @@ exists one found in-house, is fixed without a public issue or PR until it ships 
    - Before production, always: a branch off `dev` and a PR into `dev`, whose preview deploys
      it, wherever else the code is, so plan #9's first merge into `main` keeps its order.
    - Once production exists, the vulnerable code deployed there: a branch off `main` and a PR
-     into `main`, deployed, then `main` synced into `dev` by a PR ("A release", step 3's
+     into `main`, its head branch read before the merge as `CLAUDE.md`'s "Which branches go
+     into `main`" says, deployed, then `main` synced into `dev` by a PR ("A release", step 3's
      commands, on the branch `<the fix's branch>-sync-main`, with no issue until step 5's
      records); both rulesets refuse a direct push. Before step 4, check that `dev`'s copy is
      fixed too, the fix's test passing on `dev` after the sync: a sync can keep `dev`'s changed
@@ -1600,8 +1601,9 @@ value again, so backticks, `$` and apostrophes in the title pass as written. Tri
    IS #491). PR #489's critical alert failed it.
 
    Merge with a merge commit, `gh pr merge <n> --merge`, without `--delete-branch`: the PR's
-   branch is `dev`. A merge into `main` closes no issue by keyword, since only one into the
-   default branch, `dev`, does: close the release's issue by hand.
+   branch is `dev`, read first as `CLAUDE.md`'s "Which branches go into `main`" says. A merge
+   into `main` closes no issue by keyword, since only one into the default branch, `dev`, does:
+   close the release's issue by hand.
 2. **What the merge starts:** a Production build, which the Ignored Build Step lets through for
    `main` (`SETUP.md`, "Preview deploys"), and CodeQL's analysis of `main`. Read the build's result
    before step 3's push, from every status on the merge commit, newest first, with its time and

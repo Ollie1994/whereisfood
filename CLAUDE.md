@@ -494,12 +494,15 @@ doesn't cover:
   against the branch it merges into, don't retarget it, and re-run only its newest run.
 
 **Which branches go into `main`** (between phases, IS #493). A PR into `main` comes only from
-`dev` (a release, `RUNBOOK.md`'s "A release"), from a `probe/…` branch adding a required check
-(below), or as the fix for a vulnerability deployed in production, from a branch off `main`
-(`RUNBOOK.md`'s "A private vulnerability", step 3). Every other PR goes into `dev`. Nothing
-enforces it: GitHub's rulesets have no rule on a PR's source branch ("Available rules for
-rulesets", read 2026-11-30), and a CI job would run the PR's own copy. So before merging a PR
-into `main`, read its head branch (`gh pr view <n> --json headRefName`).
+this repository's `dev` (a release, `RUNBOOK.md`'s "A release"), from a `probe/…` branch closed
+unmerged (a required check's probe, below, or a probe of the rulesets, as PRs #355, #359 and
+#360 were), or as the fix for a vulnerability deployed in production, from a branch off `main` whose
+PR body points to its advisory (`RUNBOOK.md`'s "A private vulnerability", step 3). Every other
+PR goes into `dev`. Nothing enforces it: GitHub's rulesets have no rule on a PR's source branch
+("Available rules for rulesets", read 2026-11-30), and no CI job checks it (the owner's call on
+#493). So before merging a PR into `main`, read `gh pr view <n> --json
+headRefName,isCrossRepository`: `isCrossRepository` must be `false`, since a fork's branch can
+be named `dev` too.
 
 **Adding a required check** (Phase 8 plan #4, #5, #6, #13). The issue that adds a check is
 done when the check runs and reports correctly and has been seen to fail: on a probe PR that
