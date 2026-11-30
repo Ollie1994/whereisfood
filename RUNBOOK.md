@@ -144,7 +144,7 @@ show what changes. The labels are the screens' own.
 Once a week, at most 7 days after the last run, in this order:
 
 1. **The dump:** "Backups" → "The weekly dump", below. Step 2 runs only after `DUMP OK`; steps 3
-   to 5 run whatever the dump answered. A week with no new good dump (`DUMP FAILED`, `NO URL`, or the
+   and 4 run whatever the dump answered. A week with no new good dump (`DUMP FAILED`, `NO URL`, or the
    routine skipped) or a prune left undone (`PRUNE FAILED` until the hand deletion) keeps an old
    dump longer: check "A takedown request", step 4, for a requester whose date it moves. **While an
    incident is being investigated** (a takeover, a leaked key), first move the dumps from before it
@@ -185,7 +185,7 @@ Once a week, at most 7 days after the last run, in this order:
    - the removal mailbox `/integritet` names, its spam folder included;
    - the app's Instagram DMs, with the message requests and the hidden requests, which
      Instagram keeps apart from the main inbox;
-   - the inbox of each account in the file of step-3 accounts ("The private lists",
+   - the inbox of each account in the file of step-3 accounts ("The two private lists",
      below), its spam and message-request folders included, whatever the list of trucks told
      holds now: a takedown deletes a truck's line while its request is still kept (the owner's
      calls on rounds 2 to 4 of PR #531). A mail or a contact form sent by "Telling a new
@@ -195,16 +195,8 @@ Once a week, at most 7 days after the last run, in this order:
    request in these inboxes is seen within 7 days of its arrival, inside that month. A late
    run, or a confirmation that waits for a reply, uses more of it. A reply from a truck
    already told goes as "Telling a new truck", step 5, says; a request to be listed again as
-   its "The private lists" says; any other removal or objection to "A takedown request",
+   its "The two private lists" says; any other removal or objection to "A takedown request",
    below; the rest to "Other requests", below.
-5. **The candidates:** delete each line of `candidates.txt` ("The private lists", below)
-   whose date is 21 days or more before today's (Stockholm). With runs at most 7 days apart, a run
-   falls on a line's 21st to 27th day, inside the month `/integritet` promises (GDPR art.
-   14(3)(a)'s outer limit; the owner's call on round 3 of PR #541). A late run still deletes every
-   such line, but a run more than 7 days after the last can keep one past the month. A
-   restriction on a line ("Other requests") doesn't keep it: delete the line, and keep the
-   restriction's mail or thread until the dispute is settled; the truck isn't told or entered
-   meanwhile (the owner's call on round 3).
 
 The routine is also the project's weekly activity, though it may not be enough to keep a
 Free project from pausing ("A paused project", below).
@@ -403,15 +395,15 @@ of PR #512). Before the first DM, @vararmaten has two-factor by authenticator ap
 method or recovery phone and its recovery codes kept offline: it receives removal requests (the
 owner, IS #511 and round 4 of PR #531). And check that production serves IS #511's, IS #527's
 and IS #532's `/integritet` text, which the DM links to: the page says "eller skriv till
-@vararmaten på Instagram", names the list of trucks told and the do-not-list, says the list of
-trucks told records the kind of channel ("vilket slags kanal det skickades i"), and says where the
-messages are held ("Mejl och meddelanden"); and IS #540's, which names the list of candidates
-("Innan en foodtruck läggs in kan administratören föra upp den på en egen lista"). If it doesn't,
-a release ("A release") ships it first.
+@vararmaten på Instagram", names the two private lists, says the list of trucks told records the
+kind of channel ("vilket slags kanal det skickades i"), and says where the messages are held ("Mejl
+och meddelanden"). If it doesn't, a release ("A release") ships it first.
 
-1. Pick a truck only by its Instagram handle, usually from `candidates.txt` (below), though a truck
-   needs no line there to be told: its data comes from its own posts, as `/integritet` says. A
-   handle on the do-not-list (below) is neither told nor entered.
+1. Pick a truck only by its Instagram handle: its data comes from its own posts, as
+   `/integritet` says. A handle on the do-not-list (below) is neither told nor entered. Keep no
+   list of trucks not yet told: read a truck's posts and tell it (steps 2 to 4) the same day, so
+   the message is its notice and none of its data is held before it is told (GDPR art. 14(3); the
+   owner's call on round 4 of PR #541, IS #540).
 2. DM it from @vararmaten, with `[truckens namn]` filled in:
 
    > Hej! Jag driver Väm – Var är maten?, en karta över var Göteborgs foodtruckar står i dag: vararmaten.vercel.app
@@ -433,7 +425,7 @@ a release ("A release") ships it first.
    weekly routine checks, and give that account two-factor by authenticator app or passkey, with
    no SMS method or recovery phone and its recovery codes kept offline, before its first message:
    it receives removal requests too (the owner's calls on round 1 of PR #531). When it sends its
-   first message, add it to the file of step-3 accounts ("The private lists", below). Never by
+   first message, add it to the file of step-3 accounts ("The two private lists", below). Never by
    sms or a call: a phone number can't take that two-factor (the owner's call on round 2):
 
    > Hej! Jag driver Väm – Var är maten?, en karta över var Göteborgs foodtruckar står i dag: vararmaten.vercel.app
@@ -457,10 +449,10 @@ a release ("A release") ships it first.
    any other way where it was sent.
 4. Add its line to the list of trucks told (below) once the message is sent: its name and the
    date (Stockholm), and for a truck told by step 3, the channel's kind (`mejl`,
-   `kontaktformulär`, `Facebook`), never its address (the owner's call, IS #527), and delete its
-   line from `candidates.txt` if it has one. Then enter it in the admin screen at once, since the
-   text says it is listed; the text is ahead of the entry by that gap alone. Until #465 closes
-   with Phase 10, add the date and the count to #465 too, never the name.
+   `kontaktformulär`, `Facebook`), never its address (the owner's call, IS #527).
+   Then enter it in the admin screen at once, since the text says it is listed; the text is
+   ahead of the entry by that gap alone. Until #465 closes with Phase 10, add the date and the
+   count to #465 too, never the name.
 5. A reply asking for removal, or objecting, goes to "A takedown request"; one that comes before
    the truck is entered means it isn't: delete its line from the list of trucks told, add its
    handle and the date to the do-not-list, answer, then delete the DM thread, and a request mail
@@ -470,9 +462,9 @@ a release ("A release") ships it first.
 
 <!-- SOFT-LAUNCH GATE (Phase 10 plan #5): both texts' "Kartan är inte öppen för alla ännu, den öppnar när fler foodtruckar är med." deleted at the full launch, the owner approving the new texts (the removal list in src/app/karta/page.tsx). -->
 
-**The private lists** are plain text files kept with the weekly dumps and the takedown log on
+**The two private lists** are plain text files kept with the weekly dumps and the takedown log on
 the owner's machine ("Takedown", step 4, below), never in the repo, the database or an issue.
-`/integritet` names these two, and the candidates (below):
+`/integritet` names both:
 
 - **Trucks told:** one line per truck, its name and the date it was told, and for a truck told
   outside Instagram the channel's kind (step 4). A truck's line is deleted when the truck is taken
@@ -494,23 +486,6 @@ as the trucks' lines write it (`Facebook`), which links a truck to the account t
 weekly routine checks each ("The weekly routine", step 4). A line is kept while a truck whose line
 names its kind is on the list of trucks told, or while a thread or a request on the account is
 kept (the owner's calls on rounds 4 and 5 of PR #531).
-
-A fourth file, **the candidates** (`candidates.txt`), lists trucks not yet told, to pick from in
-step 1 (#499's step 1 and the owner's calls on IS #540). `/integritet` names it, so write the
-first line only once production serves IS #540's text (the check above step 1). A line holds the
-truck's name, its Instagram handle, how it posts where it stands, its season, and the date the line
-was written. Write a line only after reading the truck's own posts, and only for a truck that posts
-where it stands: a public list (a guide to the city's food trucks, an event's) can say a truck
-exists, but its line comes from its posts, as `/integritet` says. Never add a handle on the
-do-not-list, nor a truck already on the list of trucks told or in the admin screen's trucks, by
-its name too, since a truck can change its handle. Delete a line when the truck is told (step 4),
-when it won't be entered (it stops posting where it stands, say), when it asks to be removed or
-objects ("A takedown request"), and at the latest by "The weekly routine", step 5, which keeps no
-line past a month, so write lines close to when the truck will be told. A line step 5 deleted is
-never written again (the owner's call on round 1 of PR #541), so no truck is on the list for more
-than a month; the truck can still be told and entered from its posts, with no line. Nothing
-records a deleted line, since a record would keep what the deletion removes, so this rests on the
-owner.
 
 **What the files look like** (the owner's call on round 4 of PR #531): one entry per line, its
 fields separated by ` | `, with no header, comment or blank line, so `grep -c . trucks-told.txt`
@@ -534,12 +509,6 @@ Stockholm dates, written `YYYY-MM-DD`. The `<…>` parts are filled in; the brac
 
 ```text
 <kind, as the trucks' lines write it> | <the account, by the name it is logged in to with>
-```
-
-`candidates.txt`:
-
-```text
-<truck name> | <@handle> | <how it posts where it stands> | <season> | <date written>
 ```
 
 The DM thread with a truck stays at most while it is listed, or, when the truck asks by DM to be
@@ -566,12 +535,7 @@ other request goes to "Other requests":
    round 5 on PR #476). With no channel to confirm through at all, remove anyway: an unlisted
    truck is the safe default.
 2. "Takedown", below, steps 1 to 4: find the truck, run `supabase/manual/takedown.sql`, read
-   its row, and add the line to the takedown log. When "Takedown", step 1, finds no truck and the
-   truck is on `candidates.txt`, it was never entered and no backup holds it: skip the rest of
-   "Takedown" and steps 3 and 4 below, and instead delete its line from `candidates.txt`, add its
-   handle and the date to the do-not-list, reply that it is removed, then delete the request and
-   the reply at once, mail from Trash too, as "Telling a new truck", step 5, does (IS #540, rounds
-   1 to 3 of PR #541).
+   its row, and add the line to the takedown log.
 3. Reply to the requester. The map drops the truck within about three minutes. The backups
    keep its rows until the latest of: about four weeks after the takedown, as the weekly
    dumps from before it age out ("Backups", above); while an incident hold is open, the held
@@ -671,16 +635,6 @@ the row, when Instagram won't send the code, or when the handle itself is what's
 the same through another channel the truck publishes itself (its website, or a contact in its own
 posts); with none, answer that the request can't be verified, and what would let you verify it. A
 takedown is confirmed the same way ("A takedown request").
-
-A truck on `candidates.txt` that was never entered has no row: confirm through its line's handle
-where the steps above use the row's. Access sends its line, as text in the reply; a correction
-edits the line; a restriction keeps it from being told or entered until it is settled, even once
-"The weekly routine", step 5, has deleted the line. A truck with neither a row nor a line (told
-but not yet entered, or never entered after "Telling a new truck", step 5) is confirmed through
-the thread it was told in ("Telling a new truck", steps 2 and 3), or through its do-not-list
-line's handle; access sends its line of the list of trucks told or of the do-not-list. An entered
-truck has no line on `candidates.txt`: "Telling a new truck", step 4, deleted it (IS #540, rounds
-1 to 3 of PR #541).
 
 - **Access:** the truck's rows as CSV files, through the local stack's `psql` as "Exporting
   evidence" does (the SQL editor shows at most 100 rows). From the repo in Git Bash, with the

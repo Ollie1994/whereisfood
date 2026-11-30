@@ -26,12 +26,6 @@ import { ABOUT_PATH } from "@/lib/paths";
 // - telling a truck, the list of trucks told and the do-not-list: `RUNBOOK.md`, "Telling a new
 //   truck" (Phase 10 plan, open decision 13; the owner's calls and approved text on IS #511; the
 //   channel's kind on the list, the owner's calls and approved text on IS #527);
-// - the list of candidates, what a line holds and its month: `RUNBOOK.md`, "The private lists" and
-//   "The weekly routine", step 5 (#499's step 1; the owner's calls and approved text on IS #540 and
-//   PR #541). The month is GDPR art. 14(3)(a)'s outer limit for data not collected from the truck
-//   itself. "hur", not "om och hur", since a line is written only for a truck that posts where it
-//   stands; "Allt utom datumet … egna inlägg", since a line is written only after reading the
-//   truck's own posts and the date is the admin's;
 // - the right to object stated on its own: GDPR art. 21(4), for "berättigat intresse";
 // - the hosts: `src/lib/http/csp.ts` (R2's tiles, `protomaps.github.io`'s glyphs and sprites;
 //   no public page calls Supabase from the browser, only the admin's login);
@@ -108,13 +102,6 @@ export default function PrivacyPage() {
             fick meddelandet och, om meddelandet inte skickades på Instagram, vilket slags kanal det
             skickades i (till exempel mejl eller Facebook), men inte adressen.
           </p>
-          <p>
-            Innan en foodtruck läggs in kan administratören föra upp den på en egen lista utanför
-            tjänsten, med namn, Instagramkonto, hur den lägger ut var den står, när på året den
-            brukar stå ute och datumet då den fördes upp. Allt utom datumet kommer från foodtruckens
-            egna inlägg. Foodtrucken tas bort från listan när den har fått meddelandet ovan eller
-            inte ska läggas in, och senast en månad efter att den fördes upp.
-          </p>
         </section>
 
         <section className="flex flex-col gap-3">
@@ -166,11 +153,6 @@ export default function PrivacyPage() {
               Listan över meddelanden, och mejl och meddelanden till och från foodtrucken, sparas som
               längst så länge foodtrucken är med. Ber foodtrucken om att bli borttagen i ett
               meddelande sparas meddelandena lika länge som ett mejl om borttagning (se nedan).
-            </li>
-            <li>
-              En foodtruck på listan inför att läggas in tas bort från den när den har fått
-              meddelandet om att den läggs in eller inte ska läggas in, och senast en månad efter att
-              den fördes upp.
             </li>
             <li>En plats raderas 52 veckor efter att den har slutat.</li>
             <li>
