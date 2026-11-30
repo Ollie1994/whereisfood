@@ -397,7 +397,8 @@ owner, IS #511 and round 4 of PR #531). And check that production serves IS #511
 and IS #532's `/integritet` text, which the DM links to: the page says "eller skriv till
 @vararmaten på Instagram", names the two private lists, says the list of trucks told records the
 kind of channel ("vilket slags kanal det skickades i"), and says where the messages are held ("Mejl
-och meddelanden"). If it doesn't, a release ("A release") ships it first.
+och meddelanden"); and IS #542's, which says that list holds the truck's handle ("med
+foodtruckens namn och Instagramkonto"). If it doesn't, a release ("A release") ships it first.
 
 1. Pick a truck only by its Instagram handle: its data comes from its own posts, as
    `/integritet` says. A handle on the do-not-list (below) is neither told nor entered. Keep no
@@ -449,9 +450,9 @@ och meddelanden"). If it doesn't, a release ("A release") ships it first.
    message (below), but a request in them, which is kept as a request mail is: a mail, or a copy a
    contact form sent to the mailbox, is deleted from the mailbox and its Trash, and a message sent
    any other way where it was sent.
-4. Add its line to the list of trucks told (below) once the message is sent: its name and the
-   date (Stockholm), and for a truck told by step 3, the channel's kind (`mejl`,
-   `kontaktformulär`, `Facebook`), never its address (the owner's call, IS #527).
+4. Add its line to the list of trucks told (below) once the message is sent: its name, its
+   Instagram handle and the date (Stockholm), and for a truck told by step 3, the channel's kind
+   (`mejl`, `kontaktformulär`, `Facebook`), never its address (the owner's call, IS #527).
    Then enter it in the admin screen at once, since the text says it is listed; the text is
    ahead of the entry by that gap alone. Until #465 closes with Phase 10, add the date and the
    count to #465 too, never the name.
@@ -468,10 +469,12 @@ och meddelanden"). If it doesn't, a release ("A release") ships it first.
 the owner's machine ("Takedown", step 4, below), never in the repo, the database or an issue.
 `/integritet` names both:
 
-- **Trucks told:** one line per truck, its name and the date it was told, and for a truck told
-  outside Instagram the channel's kind (step 4). A truck's line is deleted when the truck is taken
-  down ("A takedown request", step 4), and renamed with it ("Other requests", Correction). A count
-  of trucks told is read from it; after #465, no public record keeps one (IS #511).
+- **Trucks told:** one line per truck, its name, its Instagram handle and the date it was told,
+  and for a truck told outside Instagram the channel's kind (step 4). A line is found by its
+  handle, the one on the truck's row (names needn't be unique; the owner's call on round 2 of PR
+  #543, IS #542), so when the admin screen changes a truck's handle, change it on its line too. A
+  truck's line is deleted when the truck is taken down ("A takedown request", step 4). A count of
+  trucks told is read from it; after #465, no public record keeps one (IS #511).
 - **The do-not-list:** the Instagram handle of a truck that asked to be removed (taken down, or
   never entered: step 5), and the date, no name, so it isn't told and entered again. Kept until
   the truck itself asks to be listed again: it honours the truck's objection (GDPR art. 21; IS
@@ -497,8 +500,8 @@ Stockholm dates, written `YYYY-MM-DD`. The `<…>` parts are filled in; the brac
 `trucks-told.txt`:
 
 ```text
-<truck name> | <date told>
-<truck name> | <date told> | <kind, for a truck told by step 3: mejl, kontaktformulär, Facebook>
+<truck name> | <@handle> | <date told>
+<truck name> | <@handle> | <date told> | <kind, for a truck told by step 3: mejl, kontaktformulär, Facebook>
 ```
 
 `do-not-list.txt`:
@@ -545,20 +548,21 @@ other request goes to "Other requests":
    after the hold began ("The weekly routine", "Exporting evidence"); and after a
    restore, the old project's deletion, at most 8 weeks after the restore ("A restore", step
    6). Give the latest date that applies.
-4. Delete the truck's line from the list of trucks told, and add its handle and the date to the
-   do-not-list ("Telling a new truck"). Keep the request (its mail or its DM thread) and the reply
-   until no copy from before the takedown is left, as `/integritet` says: no dump dated on or
-   before its date in the backups folder or in `hold` (a dump is named by its UTC date, so one
-   from earlier that day holds the truck), no export dated on or before it in `hold`, and, after a
-   restore, the old project deleted. If that comes later than the date given, for any reason (a
-   week with no new good dump (`DUMP FAILED`, `NO URL`, or the routine skipped) or a prune left
-   undone (`PRUNE FAILED` until the hand deletion); a hold; a restore), write to the requester
-   with the new date. Then delete the request mail and every reply to it, from Trash too, and a
-   DM thread holding the request, by Instagram's "Delete chat" in @vararmaten's inbox. When the
-   request came by mail, delete the truck's DM thread right after the takedown, since
-   `/integritet` keeps a truck's messages only while it is listed. A takedown ends any restriction
-   ("Other requests"), so its mail and thread are deleted with these. The takedown log keeps what
-   a restore needs, the truck's id and the date ("Takedown", step 4, below), not who asked.
+4. Delete the truck's line from the list of trucks told, the one with its handle, and add its
+   handle and the date to the do-not-list ("Telling a new truck"). Keep the request (its mail or
+   its DM thread) and the reply until no copy from before the takedown is left, as `/integritet`
+   says: no dump dated on or before its date in the backups folder or in `hold` (a dump is named
+   by its UTC date, so one from earlier that day holds the truck), no export dated on or before
+   it in `hold`, and, after a restore, the old project deleted. If that comes later than the date
+   given, for any reason (a week with no new good dump (`DUMP FAILED`, `NO URL`, or the routine
+   skipped) or a prune left undone (`PRUNE FAILED` until the hand deletion); a hold; a restore),
+   write to the requester with the new date. Then delete the request mail and every reply to it,
+   from Trash too, and a DM thread holding the request, by Instagram's "Delete chat" in
+   @vararmaten's inbox. When the request came by mail, delete the truck's DM thread right after
+   the takedown, since `/integritet` keeps a truck's messages only while it is listed. A takedown
+   ends any restriction ("Other requests"), so its mail and thread are deleted with these. The
+   takedown log keeps what a restore needs, the truck's id and the date ("Takedown", step 4,
+   below), not who asked.
 
 ---
 
@@ -638,10 +642,10 @@ the same through another channel the truck publishes itself (its website, or a c
 posts); with none, answer that the request can't be verified, and what would let you verify it. A
 takedown is confirmed the same way ("A takedown request").
 
-- **Access:** the truck's rows as CSV files, and its line of the list of trucks told. The rows go
-  through the local stack's `psql` as "Exporting evidence" does (the SQL editor shows at
-  most 100 rows). From the repo in Git Bash, with the truck's id from "Takedown", step 1, above,
-  and a folder outside the backups:
+- **Access:** the truck's rows as CSV files, and its line of the list of trucks told if it has one;
+  for a truck with no row, its do-not-list line (below). The rows go through the local stack's
+  `psql` as "Exporting evidence" does (the SQL editor shows at most 100 rows). From the repo in
+  Git Bash, with the truck's id from "Takedown", step 1, above, and a folder outside the backups:
 
   ```bash
   OUT="<a folder outside the backups>"
@@ -674,21 +678,21 @@ takedown is confirmed the same way ("A takedown request").
   truck with 31 places gave `EXPORT OK` with 1 and 31 lines; an id that isn't a UUID, `' or true or
   id::text = '` among them, gave `NOT AN ID` and wrote nothing. Send both files, and the truck's
   line of the list of trucks told ("The two private lists", above), if it has one, as text in the
-  reply, which `/integritet` says is kept (IS #542). The line is the one with the row's name and
-  the Stockholm date of its `created_at`, since "Telling a new truck", step 4, enters a truck the
-  day it is told; names needn't be unique. Say that the backups hold the same rows until they age
-  out, and delete the folder once sent.
+  reply, which `/integritet` says is kept (IS #542): the line with the handle on the truck's row.
+  Say that the backups hold the same rows until they age out, and delete the folder once sent.
 
   A truck taken down, or never entered ("Telling a new truck", step 5), has no row and no line on
-  the list of trucks told, but has a do-not-list line: confirm it through that line's handle, as a
-  request to be listed again is ("The two private lists"), and send that line (IS #542, round 1
-  of PR #543).
+  the list of trucks told, but has a do-not-list line, since only a truck with a handle is told
+  ("Telling a new truck", step 1): confirm it through that line's handle, as a request to be
+  listed again is ("The two private lists"), and send that line. For a truck taken down, also say
+  that the backups hold its rows until the date its takedown reply gave ("A takedown request",
+  step 3) (IS #542, rounds 1 and 2 of PR #543).
 - **Correction:** the truck, or a place that hasn't ended, in the admin screen. A place that
   has ended can't be edited there (Phase 7 plan #33), so in production's SQL editor, for example
   `update locations set label = '<the right name>' where id = '<the place's id>' returning *;`
   (the `locations_updated_at` trigger sets `updated_at`). Say that the backups hold the old
-  value until they age out. A truck's new name is also written on its line of the list of trucks
-  told, so that Access finds the line.
+  value until they age out. A new handle is also written on the truck's line of the list of
+  trucks told ("The two private lists").
 - **Restriction**, while a correction or an objection is settled: enter no new places for the truck,
   and cancel its running and upcoming ones in the admin screen, until it is settled. A cancel can't
   be undone, so note each one cancelled and enter it again when the restriction is lifted. A
