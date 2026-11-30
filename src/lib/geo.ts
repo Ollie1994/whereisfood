@@ -15,7 +15,7 @@
 // this was removed in Phase 4 together with the code that depended on it.
 
 // Approximately 11.6–12.2 E / 57.5–57.85 N. Deliberately generous: it spans from
-// Mölndal in the south to Hisingen in the north, which covers every known spot plus
+// Mölndal and Amundön in the south to Hisingen in the north, which covers every known spot plus
 // room for new places the admin pins.
 //
 // This is a coarse sanity check, NOT a service-area definition. Its job is to

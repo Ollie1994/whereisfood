@@ -416,7 +416,8 @@ move with the date the way the local stack's does after `npx supabase db reset`.
 
 That push ran at 2026-11-02 12:23 Stockholm time. The seed's history is the 28
 Stockholm days before that day, and its one live entry, Burgarbilen at Järntorget,
-runs from an hour before the push to 12 hours after it. No seed row ends after that
+runs from an hour before the push to 12 hours after it. (Since IS #549, `seed.sql` puts
+that entry at Gustaf Adolfs torg, but the preview keeps what it loaded.) No seed row ends after that
 entry, and none is added later. So the longer after the push a check runs, the older
 the seed history it finds on the preview, and a check that reads a recent window of
 past entries can find no seed rows: that is the seed's age, not a read-path bug. IS #254's
