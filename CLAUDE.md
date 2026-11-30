@@ -493,6 +493,23 @@ doesn't cover:
   from `main` to `dev` counts its run against `main` (IS #356's review). Open a PR fresh
   against the branch it merges into, don't retarget it, and re-run only its newest run.
 
+**Which branches go into `main`** (between phases, IS #493). A PR into `main` comes only from
+this repository's `dev` (a release, `RUNBOOK.md`'s "A release"), from a `probe/…` branch closed
+unmerged (a required check's probe, below, or a probe of the rulesets, as PRs #355 and #360
+were), or as the fix for a vulnerability deployed in production, from a branch off `main`, its PR
+body pointing to its advisory (`RUNBOOK.md`'s "A private vulnerability", step 3). Every other PR
+goes into `dev`. Nothing enforces it: GitHub's rulesets have no rule on a PR's source branch
+("Available rules for rulesets", read 2026-11-30), and no CI job checks it (the owner's call on
+#493). So before merging a PR into `main`, read `gh pr view <n> --json
+headRefName,isCrossRepository,body`. Always, `isCrossRepository` is `false`, since a fork's
+branch can be named `dev` too. Then either `headRefName` is `dev`, or the body links this
+repository's advisory (`/security/advisories/GHSA-…`) and GitHub's compare lists only the fix's
+own commits, so the branch was cut from `main`, not `dev`: `gh api
+"repos/{owner}/{repo}/compare/main...<head>" --jq '.commits[] | select(.parents | length == 1)
+| .sha[0:7] + " " + (.commit.message | split("\n")[0])'`. It reads GitHub, not a clone's
+refs, which may be stale or the advisory fork's, and leaves out merge commits (an update from
+`main`); `dev`'s unreleased work still shows, as its PRs' own commits. A probe PR is never merged.
+
 **Adding a required check** (Phase 8 plan #4, #5, #6, #13). The issue that adds a check is
 done when the check runs and reports correctly and has been seen to fail: on a probe PR that
 breaks it, from a branch named `probe/…`, which the ruleset then blocks, on each branch
