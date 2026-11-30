@@ -570,18 +570,19 @@ other request goes to "Other requests":
    6). Give the latest date that applies.
 4. Delete the truck's line from the list of trucks told, and from `candidates.txt` if it has one,
    and add its handle and the date to the do-not-list ("Telling a new truck"). Keep the request
-   (its mail or its DM thread) and the reply until no copy from before the takedown is left, as `/integritet` says: no dump dated on or
-   before its date in the backups folder or in `hold` (a dump is named by its UTC date, so one
-   from earlier that day holds the truck), no export dated on or before it in `hold`, and, after a
-   restore, the old project deleted. If that comes later than the date given, for any reason (a
-   week with no new good dump (`DUMP FAILED`, `NO URL`, or the routine skipped) or a prune left
-   undone (`PRUNE FAILED` until the hand deletion); a hold; a restore), write to the requester
-   with the new date. Then delete the request mail and every reply to it, from Trash too, and a
-   DM thread holding the request, by Instagram's "Delete chat" in @vararmaten's inbox. When the
-   request came by mail, delete the truck's DM thread right after the takedown, since
-   `/integritet` keeps a truck's messages only while it is listed. A takedown ends any restriction
-   ("Other requests"), so its mail and thread are deleted with these. The takedown log keeps what
-   a restore needs, the truck's id and the date ("Takedown", step 4, below), not who asked.
+   (its mail or its DM thread) and the reply until no copy from before the takedown is left, as
+   `/integritet` says: no dump dated on or before its date in the backups folder or in `hold` (a
+   dump is named by its UTC date, so one from earlier that day holds the truck), no export dated
+   on or before it in `hold`, and, after a restore, the old project deleted. If that comes later
+   than the date given, for any reason (a week with no new good dump (`DUMP FAILED`, `NO URL`, or
+   the routine skipped) or a prune left undone (`PRUNE FAILED` until the hand deletion); a hold;
+   a restore), write to the requester with the new date. Then delete the request mail and every
+   reply to it, from Trash too, and a DM thread holding the request, by Instagram's "Delete chat"
+   in @vararmaten's inbox. When the request came by mail, delete the truck's DM thread right after
+   the takedown, since `/integritet` keeps a truck's messages only while it is listed. A takedown
+   ends any restriction ("Other requests"), so its mail and thread are deleted with these. The
+   takedown log keeps what a restore needs, the truck's id and the date ("Takedown", step 4,
+   below), not who asked.
 
 ---
 
