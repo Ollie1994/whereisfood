@@ -503,9 +503,12 @@ goes into `dev`. Nothing enforces it: GitHub's rulesets have no rule on a PR's s
 #493). So before merging a PR into `main`, read `gh pr view <n> --json
 headRefName,isCrossRepository,body`. Always, `isCrossRepository` is `false`, since a fork's
 branch can be named `dev` too. Then either `headRefName` is `dev`, or the body links this
-repository's advisory (`/security/advisories/GHSA-…`) and `git log --oneline
-origin/main..origin/<head>` lists only the fix's commits, so the branch was cut from `main`, not
-`dev`. A probe PR is never merged.
+repository's advisory (`/security/advisories/GHSA-…`) and GitHub's compare lists only the fix's
+own commits, so the branch was cut from `main`, not `dev`: `gh api
+"repos/{owner}/{repo}/compare/main...<head>" --jq '.commits[] | select(.parents | length == 1)
+| .sha[0:7] + " " + (.commit.message | split("\n")[0])'`. It reads GitHub, not a clone's
+refs, which may be stale or the advisory fork's, and leaves out merge commits (an update from
+`main`); `dev`'s unreleased work still shows, as its PRs' own commits. A probe PR is never merged.
 
 **Adding a required check** (Phase 8 plan #4, #5, #6, #13). The issue that adds a check is
 done when the check runs and reports correctly and has been seen to fail: on a probe PR that

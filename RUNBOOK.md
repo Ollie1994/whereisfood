@@ -1286,10 +1286,10 @@ exists one found in-house, is fixed without a public issue or PR until it ships 
    - Before production, always: a branch off `dev` and a PR into `dev`, whose preview deploys
      it, wherever else the code is, so plan #9's first merge into `main` keeps its order.
    - Once production exists, the vulnerable code deployed there: a branch off `main` and a PR
-     into `main`, its head branch read before the merge as `CLAUDE.md`'s "Which branches go
-     into `main`" says, deployed, then `main` synced into `dev` by a PR ("A release", step 3's
-     commands, on the branch `<the fix's branch>-sync-main`, with no issue until step 5's
-     records); both rulesets refuse a direct push. Before step 4, check that `dev`'s copy is
+     into `main`, checked before the merge (its head, body and base) as `CLAUDE.md`'s "Which
+     branches go into `main`" says, deployed, then `main` synced into `dev` by a PR ("A
+     release", step 3's commands, on the branch `<the fix's branch>-sync-main`, with no issue
+     until step 5's records); both rulesets refuse a direct push. Before step 4, check that `dev`'s copy is
      fixed too, the fix's test passing on `dev` after the sync: a sync can keep `dev`'s changed
      version of the code, and the next deploy from `dev` would bring the vulnerability back.
    - Once production exists, the vulnerable code only on `dev`: a branch off `dev` and a PR
