@@ -501,8 +501,9 @@ PR body points to its advisory (`RUNBOOK.md`'s "A private vulnerability", step 3
 PR goes into `dev`. Nothing enforces it: GitHub's rulesets have no rule on a PR's source branch
 ("Available rules for rulesets", read 2026-11-30), and no CI job checks it (the owner's call on
 #493). So before merging a PR into `main`, read `gh pr view <n> --json
-headRefName,isCrossRepository`: `isCrossRepository` must be `false`, since a fork's branch can
-be named `dev` too.
+headRefName,isCrossRepository,body`: `isCrossRepository` is `false`, since a fork's branch can be
+named `dev` too, and `headRefName` is `dev`, or else the body links this repository's advisory
+(`/security/advisories/GHSA-…`). A probe PR is never merged.
 
 **Adding a required check** (Phase 8 plan #4, #5, #6, #13). The issue that adds a check is
 done when the check runs and reports correctly and has been seen to fail: on a probe PR that
