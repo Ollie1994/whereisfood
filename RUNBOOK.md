@@ -638,9 +638,10 @@ the same through another channel the truck publishes itself (its website, or a c
 posts); with none, answer that the request can't be verified, and what would let you verify it. A
 takedown is confirmed the same way ("A takedown request").
 
-- **Access:** the truck's rows as CSV files, through the local stack's `psql` as "Exporting
-  evidence" does (the SQL editor shows at most 100 rows). From the repo in Git Bash, with the
-  truck's id from "Takedown", step 1, above, and a folder outside the backups:
+- **Access:** the truck's rows as CSV files, and its line of the list of trucks told (below). The
+  rows go through the local stack's `psql` as "Exporting evidence" does (the SQL editor shows at
+  most 100 rows). From the repo in Git Bash, with the truck's id from "Takedown", step 1, above,
+  and a folder outside the backups:
 
   ```bash
   OUT="<a folder outside the backups>"
