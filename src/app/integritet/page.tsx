@@ -26,10 +26,11 @@ import { ABOUT_PATH } from "@/lib/paths";
 // - telling a truck, the list of trucks told and the do-not-list: `RUNBOOK.md`, "Telling a new
 //   truck" (Phase 10 plan, open decision 13; the owner's calls and approved text on IS #511; the
 //   channel's kind on the list, the owner's calls and approved text on IS #527);
-// - the list of candidates, what a line holds and its 6 months: `RUNBOOK.md`, "The two private
-//   lists" and "The weekly routine", step 5 (#499's step 1 and the owner's calls and approved text
-//   on IS #540); a line is written only after the truck's own posts are checked, hence "egna
-//   inlägg";
+// - the list of candidates, what a line holds and its 6 months: `RUNBOOK.md`, "The private lists"
+//   and "The weekly routine", step 5 (#499's step 1 and the owner's calls and approved text on IS
+//   #540; the date, and a line never written again once step 5 deleted it, the owner's calls on
+//   round 1 of PR #541); a line is written only after the truck's own posts are checked, hence
+//   "egna inlägg";
 // - the right to object stated on its own: GDPR art. 21(4), for "berättigat intresse";
 // - the hosts: `src/lib/http/csp.ts` (R2's tiles, `protomaps.github.io`'s glyphs and sprites;
 //   no public page calls Supabase from the browser, only the admin's login);
@@ -108,8 +109,9 @@ export default function PrivacyPage() {
           </p>
           <p>
             Innan en foodtruck läggs in kan administratören föra upp den på en egen lista utanför
-            tjänsten, med namn, Instagramkonto, om och hur den lägger ut var den står, och när på
-            året den brukar stå ute. Uppgifterna kommer från foodtruckens egna inlägg. Foodtrucken
+            tjänsten, med namn, Instagramkonto, om och hur den lägger ut var den står, när på året
+            den brukar stå ute och datumet då den fördes upp. Uppgifterna kommer från foodtruckens
+            egna inlägg. Foodtrucken
             tas bort från listan när den har fått meddelandet ovan eller inte ska läggas in, och
             senast 6 månader efter att den fördes upp.
           </p>
