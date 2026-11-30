@@ -197,6 +197,9 @@ Once a week, at most 7 days after the last run, in this order:
    already told goes as "Telling a new truck", step 5, says; a request to be listed again as
    its "The two private lists" says; any other removal or objection to "A takedown request",
    below; the rest to "Other requests", below.
+5. **The candidates:** delete each line of `candidates.txt` ("The two private lists", below)
+   whose date is 5 months or more before today's (Stockholm). With runs at most 7 days apart, no
+   line stays past the 6 months `/integritet` promises (the owner's call on IS #540).
 
 The routine is also the project's weekly activity, though it may not be enough to keep a
 Free project from pausing ("A paused project", below).
@@ -397,10 +400,13 @@ owner, IS #511 and round 4 of PR #531). And check that production serves IS #511
 and IS #532's `/integritet` text, which the DM links to: the page says "eller skriv till
 @vararmaten på Instagram", names the two private lists, says the list of trucks told records the
 kind of channel ("vilket slags kanal det skickades i"), and says where the messages are held ("Mejl
-och meddelanden"). If it doesn't, a release ("A release") ships it first.
+och meddelanden"); and IS #540's, which names the list of candidates ("Innan en foodtruck läggs in
+kan administratören föra upp den på en egen lista"). If it doesn't, a release ("A release") ships
+it first.
 
-1. Pick a truck only by its Instagram handle: its data comes from its own posts, as
-   `/integritet` says. A handle on the do-not-list (below) is neither told nor entered.
+1. Pick a truck only by its Instagram handle, from `candidates.txt` (below): its data comes from its
+   own posts, as `/integritet` says. A handle on the do-not-list (below) is neither told nor
+   entered.
 2. DM it from @vararmaten, with `[truckens namn]` filled in:
 
    > Hej! Jag driver Väm – Var är maten?, en karta över var Göteborgs foodtruckar står i dag: vararmaten.vercel.app
@@ -446,10 +452,10 @@ och meddelanden"). If it doesn't, a release ("A release") ships it first.
    any other way where it was sent.
 4. Add its line to the list of trucks told (below) once the message is sent: its name and the
    date (Stockholm), and for a truck told by step 3, the channel's kind (`mejl`,
-   `kontaktformulär`, `Facebook`), never its address (the owner's call, IS #527).
-   Then enter it in the admin screen at once, since the text says it is listed; the text is
-   ahead of the entry by that gap alone. Until #465 closes with Phase 10, add the date and the
-   count to #465 too, never the name.
+   `kontaktformulär`, `Facebook`), never its address (the owner's call, IS #527), and delete its
+   line from `candidates.txt`. Then enter it in the admin screen at once, since the text says it
+   is listed; the text is ahead of the entry by that gap alone. Until #465 closes with Phase 10,
+   add the date and the count to #465 too, never the name.
 5. A reply asking for removal, or objecting, goes to "A takedown request"; one that comes before
    the truck is entered means it isn't: delete its line from the list of trucks told, add its
    handle and the date to the do-not-list, answer, then delete the DM thread, and a request mail
@@ -484,6 +490,15 @@ weekly routine checks each ("The weekly routine", step 4). A line is kept while 
 names its kind is on the list of trucks told, or while a thread or a request on the account is
 kept (the owner's calls on rounds 4 and 5 of PR #531).
 
+A fourth file, **the candidates** (`candidates.txt`), lists trucks not yet told, to pick from in
+step 1 (#499's step 1 and the owner's calls on IS #540). `/integritet` names it. A line holds the
+truck's name, its Instagram handle, whether it posts where it stands and in what form, its season,
+and the date the line was written. Write a line only after reading the truck's own posts: a public
+list (a guide to the city's food trucks, an event's) can say a truck exists, but its line comes from
+its posts, as `/integritet` says. Never add a handle on the do-not-list. Delete a line when the
+truck is told (step 4), when it won't be entered (it doesn't post where it stands, say), and at the
+latest by "The weekly routine", step 5, which keeps no line past 6 months.
+
 **What the files look like** (the owner's call on round 4 of PR #531): one entry per line, its
 fields separated by ` | `, with no header, comment or blank line, so `grep -c . trucks-told.txt`
 (the non-empty lines, a last line with no newline included) is the count of trucks told. Dates are
@@ -506,6 +521,12 @@ Stockholm dates, written `YYYY-MM-DD`. The `<…>` parts are filled in; the brac
 
 ```text
 <kind, as the trucks' lines write it> | <the account, by the name it is logged in to with>
+```
+
+`candidates.txt`:
+
+```text
+<truck name> | <@handle> | <posts where it stands: yes or no, and the form> | <season> | <date written>
 ```
 
 The DM thread with a truck stays at most while it is listed, or, when the truck asks by DM to be
