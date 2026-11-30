@@ -31,4 +31,11 @@ describe("SPOTS", () => {
     const folded = SPOTS.map((spot) => fold(spot.name));
     expect(new Set(folded).size).toBe(folded.length);
   });
+
+  // The picker lists `SPOTS` in its own order (`PlacePicker`), so the list keeps Swedish
+  // alphabetical order: Å, Ä and Ö after Z (IS #549).
+  it("is in Swedish alphabetical order", () => {
+    const names = SPOTS.map((spot) => spot.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "sv")));
+  });
 });

@@ -19,13 +19,13 @@
 // this" from "a human placed this deliberately".
 //
 // USAGE (PowerShell or bash):
-//   node scripts/seed-dictionary.mjs                 # all seeds
-//   node scripts/seed-dictionary.mjs --only heden    # one, by id substring
-//   node scripts/seed-dictionary.mjs --json          # raw hits, for debugging a bad pin
+//   node scripts/seed-dictionary.mjs                        # all seeds
+//   node scripts/seed-dictionary.mjs --only magasinsgatan   # one, by id substring
+//   node scripts/seed-dictionary.mjs --json                 # raw hits, for debugging a bad pin
 //
 // POLITENESS. Nominatim's usage policy caps automated clients at 1 request per
 // second and requires an identifying User-Agent carrying a contact address. Both
-// are honoured below. This makes 16 requests, once, from a developer machine —
+// are honoured below. This makes one request per seed, once, from a developer machine —
 // the kind of use the policy permits, but only while it stays throttled, so the
 // delay is deliberately not exposed as a flag.
 
@@ -49,54 +49,27 @@ const TIMEOUT_MS = 10_000;
 // re-run, not a wrong coordinate in production. The test is the gate.
 const VIEWBOX = "11.6,57.85,12.2,57.5";
 
-// The seed set: the central squares, plus the office and campus clusters that
-// actually generate food-truck demand.
+// The seed set: places on PRIVATE land where trucks stand, which the city's data on its own
+// land can't hold. The city's permitted places come from `scripts/seed-city-places.mjs`
+// (IS #549), and `SPOTS` holds both.
 //
-// DELIBERATELY NOT BROADER. Until trucks are on the map, past the obvious spots
-// every entry is a guess about where trucks park. A 40-entry seed would mean ~25
-// pins nobody has checked, carried indefinitely, several for spots no truck will
-// use. The admin pins any other place by map tap; this covers the common ones.
+// DELIBERATELY NARROW. Each seed is a place a public source names as a recurring food-truck
+// spot (#499's research, 2026-11-30: Göteborg & Co's food-truck guide, the University of
+// Gothenburg's student portal); the rest wait for trucks' own posts (#529). The admin pins
+// any other place by map tap.
 //
 // `id` selects a seed with `--only` and labels failures and `--json` output; it is
 // never printed into a stub. `query` is what Nominatim is asked. `name` is the
 // spot's name as people write it, which becomes the location's label.
 //
-// SEVERAL QUERIES ARE DELIBERATELY NARROWER THAN THE PLACE NAME, and that is the
-// review from the first run baked back in rather than left as a manual patch.
-// Asking for a district returns the district's CENTROID, which for Lindholmen and
-// Eriksberg is several hundred metres from the square people mean — so the query
-// names the square. Fixing it here rather than editing coordinates in `spots.ts`
-// keeps every committed pin reproducible by re-running this file.
+// A QUERY MAY BE NARROWER THAN THE PLACE NAME, so a district's centroid isn't taken for
+// the spot: fixing it here rather than editing coordinates in `spots.ts` keeps every
+// committed pin reproducible by re-running this file.
 const SEEDS = [
-  // --- Central squares ---
-  { id: "jarntorget", query: "Järntorget, Göteborg", name: "Järntorget" },
-  { id: "masthuggstorget", query: "Masthuggstorget, Göteborg", name: "Masthuggstorget" },
-  { id: "kungsportsplatsen", query: "Kungsportsplatsen, Göteborg", name: "Kungsportsplatsen" },
-  { id: "linneplatsen", query: "Linnéplatsen, Göteborg", name: "Linnéplatsen" },
-  { id: "brunnsparken", query: "Brunnsparken, Göteborg", name: "Brunnsparken" },
-  { id: "gustaf-adolfs-torg", query: "Gustaf Adolfs torg, Göteborg", name: "Gustaf Adolfs torg" },
-
-  // --- Office and campus clusters ---
-  // "Lindholmen" alone resolves to the Hisingen district centroid, ~300 m inland
-  // from the pier the Science Park offices sit on. The pier is the destination.
-  { id: "lindholmen", query: "Lindholmspiren, Göteborg", name: "Lindholmen" },
-  // "Chalmers tekniska högskola" resolves to a node addressed on Andréegatan in
-  // Masthugget — the wrong side of town. The tram stop is the campus entrance and
-  // the reference point people mean by "Chalmers".
-  { id: "chalmers", query: "Chalmers, Johanneberg, Göteborg", name: "Chalmers" },
-  { id: "garda", query: "Gårda, Göteborg", name: "Gårda" },
-  { id: "heden", query: "Heden, Göteborg", name: "Heden" },
-  { id: "sahlgrenska", query: "Sahlgrenska universitetssjukhuset, Göteborg", name: "Sahlgrenska" },
-  // "Mölndals centrum" returns Mölndalsvägen — a road in Gothenburg, not Mölndal.
-  // Naming the county pins the town itself.
-  { id: "molndal", query: "Mölndal, Västra Götalands län", name: "Mölndal" },
-
-  // --- Further hubs, held to the same "obvious spot" bar ---
-  { id: "korsvagen", query: "Korsvägen, Göteborg", name: "Korsvägen" },
-  { id: "nordstan", query: "Nordstan, Göteborg", name: "Nordstan" },
-  { id: "backaplan", query: "Backaplan, Göteborg", name: "Backaplan" },
-  // As with Lindholmen: the district centroid is not the square.
-  { id: "eriksberg", query: "Eriksbergstorget, Göteborg", name: "Eriksberg" },
+  // The courtyard and car park at Magasinsgatan 17, a recurring food-truck spot.
+  { id: "magasinsgatan", query: "Magasinsgatan 17, Göteborg", name: "Magasinsgatan" },
+  // Academicum, Medicinaregatan 3: the weekday-lunch turnaround on Medicinareberget.
+  { id: "medicinareberget", query: "Medicinaregatan 3, Göteborg", name: "Medicinareberget" },
 ];
 
 // NOT SEEDED, and the reason is worth keeping next to the list that excludes it.
@@ -112,12 +85,12 @@ const SEEDS = [
 
 // EVERY FAILURE MODE HERE HAS THE SAME CONSEQUENCE, which is why the parsing is
 // stricter than a one-off script's usually is: anything that leaves `only` unset
-// falls through to the unfiltered list and fires all sixteen requests at Nominatim.
+// falls through to the unfiltered list and fires a request for every seed at Nominatim.
 // That is the exact opposite of what someone typing `--only` wants, it is rude to a
 // free service, and it is silent. A first pass here rejected only the trailing
-// `--only` and still let `--only=heden`, a bare `heden` and `--only ""` through —
-// so the rule is now "recognise everything, reject anything else", rather than a
-// list of the mistakes that had been thought of.
+// `--only` and still let `--only=heden`, a bare `heden` (a seed since removed) and
+// `--only ""` through — so the rule is now "recognise everything, reject anything else",
+// rather than a list of the mistakes that had been thought of.
 function parseArgs(argv) {
   const args = { only: null, json: false };
 
@@ -137,16 +110,16 @@ function parseArgs(argv) {
     } else if (arg.startsWith("--only=")) {
       value = arg.slice("--only=".length);
     } else {
-      // Anything unrecognised — including a bare `heden` with no flag — is a
+      // Anything unrecognised — including a bare `magasinsgatan` with no flag — is a
       // usage error, not something to ignore. Ignoring it is what turned a typo
-      // into sixteen requests.
+      // into a request for every seed.
       throw new Error(`unknown argument: ${arg}`);
     }
 
     // Covers the trailing `--only` (undefined), `--only --json` (the next flag
     // swallowed as a value), and `--only ""` (empty, falsy, filters to nothing).
     if (value === undefined || value === "" || value.startsWith("--")) {
-      throw new Error("--only needs a seed id (e.g. --only heden)");
+      throw new Error("--only needs a seed id (e.g. --only magasinsgatan)");
     }
     args.only = value;
   }
@@ -182,8 +155,8 @@ async function lookup(query) {
 //
 // Printed in the same one-line shape as `SPOTS`, so a re-run diffs line by line.
 // The OSM feature the query resolved to goes on the line ABOVE, as a comment: it is
-// what the review step reads to catch a query that hit the wrong place (the Chalmers
-// and Mölndal notes in `SEEDS`), and a bounding-box test cannot catch that.
+// what the review step reads to catch a query that hit the wrong place (a district's
+// centroid, as `SEEDS`'s header says), and a bounding-box test cannot catch that.
 function printEntry(seed, hit) {
   console.log("  // OSM: " + hit.display_name);
   console.log(
