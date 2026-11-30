@@ -470,7 +470,7 @@ the owner's machine ("Takedown", step 4, below), never in the repo, the database
 
 - **Trucks told:** one line per truck, its name and the date it was told, and for a truck told
   outside Instagram the channel's kind (step 4). A truck's line is deleted when the truck is taken
-  down ("A takedown request", step 4). A count of trucks told is read from it; after #465, no
+  down ("A takedown request", step 4), and renamed with it ("Other requests", Correction). A count of trucks told is read from it; after #465, no
   public record keeps one (IS #511).
 - **The do-not-list:** the Instagram handle of a truck that asked to be removed (taken down, or
   never entered: step 5), and the date, no name, so it isn't told and entered again. Kept until
