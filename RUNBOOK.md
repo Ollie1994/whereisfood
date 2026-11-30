@@ -1280,8 +1280,8 @@ exists one found in-house, is fixed without a public issue or PR until it ships 
    run, and the full controls set on a PR into `main` or one touching a `TRIGGERS` path (the
    set's time: `CLAUDE.md`, "Schema controls"). So push only when ready to ship, and push the
    branch to this repository, not to the advisory's fork (in the fork's clone, add this
-   repository as a remote): a PR from the fork is a cross-repository one, which the merge into
-   `main` refuses (`CLAUDE.md`, "Which branches go into `main`").
+   repository as a remote), since a PR into `main` comes from a branch of this repository
+   (`CLAUDE.md`, "Which branches go into `main`").
    - Before production, always: a branch off `dev` and a PR into `dev`, whose preview deploys
      it, wherever else the code is, so plan #9's first merge into `main` keeps its order.
    - Once production exists, the vulnerable code deployed there: a branch off `main` and a PR
