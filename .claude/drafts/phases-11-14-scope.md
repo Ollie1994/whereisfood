@@ -7,10 +7,10 @@ and reviewed in #551's PR, it takes effect when #552 writes its decisions into
 current plan") and renumbers the full launch from Phase 11 to 14. Until #552 merges, every
 other doc's "Phase 11" means the full launch. This draft stays the detail those rows point to;
 where a row or the Phase map summarises it, a difference between the two is a stale hit to
-fix by the sweep, not a choice between them: a row #552 writes from this draft is corrected
-to it, since the draft records what the owner decided. A decision the owner changes later goes
-into a new row, by `CLAUDE.md`'s procedure, not into this draft, and that newer row wins over
-the draft.
+fix by the sweep, not a choice between them. A row that doesn't match this draft when #552
+writes it is a transcription error, fixed in #552's PR. Once #552 merges, `project-context.md`
+is current and wins (`CLAUDE.md`'s header), and a decision the owner changes later goes into a
+new row by `CLAUDE.md`'s procedure, not into this draft.
 
 Every question (Q1–Q5) was put to the owner on 2026-12-01 and decided then. Where Claude
 recommended an option, the owner chose it, Q3 after asking whether Vercel Pro already alerts
@@ -21,7 +21,7 @@ reconciliation of `project-context.md`, not repeated below.
 
 | # | Decision |
 |---|---|
-| D1 | The work before the Owners phase is four phases: **11 · Map → 12 · Data entry → 13 · Prep → 14 · Full launch**. Map first, since it needs nothing from the owner; Data entry second, since it is scoped from the owner's notes on real mornings, which build up while Phase 11 runs. Prep is the full launch's infrastructure, done behind the gate so a mistake reaches only the admin; Phase 14 keeps the switch itself. Amends the IS #373 (Phase 11) row, which made the full launch Phase 11; #552 replaces that row. Cost accepted: three more plans, retrospectives and reconciliations, against one winter milestone before a spring launch |
+| D1 | The work before the Owners phase is four phases: **11 · Map → 12 · Data entry → 13 · Prep → 14 · Full launch**. Map first, since it needs nothing from the owner but browser checks and the palette's look; Data entry second, since it is scoped from the owner's notes on real mornings, which build up while Phase 11 runs. Prep is the full launch's infrastructure, done behind the gate so a mistake reaches only the admin; Phase 14 keeps the switch itself. Amends the IS #373 (Phase 11) row, which made the full launch Phase 11; #552 replaces that row. Cost accepted: three more plans, retrospectives and reconciliations, against one winter milestone before a spring launch |
 | D2 | **"Nearest first" is out.** Phase 11's list view is "open now" only and reads no browser location, so `/integritet` gains no new personal data. A later issue can take it up if visitors ask |
 | D3 | **Two issues:** #551 writes and settles this draft; #552, blocked by it, carries it into the docs, the renumbering included (as #278 and #279 did for the Phase 8–10 draft) |
 | D4 | **This draft lives in `.claude/drafts/`**, tracked, next to `phases-8-10-scope.md` |
@@ -57,9 +57,10 @@ and the list don't show with a handful of real ones.
   production's on R2 (the same 11,577,272 bytes, uploaded 2026-11-02), reads 11.78–12.15 E,
   57.6–57.8 N, while `GOTHENBURG_BBOX` and `SETUP.md`'s extract command say 11.6–12.2 E,
   57.5–57.85 N. An extract keeps every whole tile touching its box, so the drawn edge depends
-  on the zoom: computed from the header, the map goes grey west of 11.7773 E from zoom 11, in
-  the archipelago, and the spot Amundön (57.5944 N) is drawn to zoom 13 and grey from zoom 14,
-  whose tiles end at 57.5983 N. The picker admits pins where no map is drawn. The re-cut follows `RUNBOOK.md`'s "Refreshing the map tiles". The docs'
+  on the zoom. Computed from the header, the zoom-14 tiles end at 11.7773 E, 12.1509 E,
+  57.5983 N and 57.8097 N, all inside the box, so the map is grey near every side of it when
+  zoomed in: west of 11.7773 E from zoom 11, in the archipelago, and the spot Amundön
+  (57.5944 N) drawn to zoom 13 and grey from 14. The picker admits pins where no map is drawn. The re-cut follows `RUNBOOK.md`'s "Refreshing the map tiles". The docs'
   claim that the deployed file was cut from `geo.ts`'s box has its process-log row and its
   correction in `project-context.md`'s "Map tiles" from #551's PR.
 - **A slim header on `/karta`** (Small to Medium): Väm's name and links to `/om` and
@@ -111,10 +112,11 @@ target, and Phase 14 is then ready the day the target holds.
 
 - **The app's custom domain on Vercel, and Supabase Auth's Site and Redirect URLs** (Medium).
   The domains are bought (`vararmaten.se`, `varärmaten.se`, IS #452); which one the app
-  serves, and whether the other redirects, is the plan's call.
-- **The tiles' custom domain on R2** through Cloudflare DNS (Medium): the CORS rule keeps the
-  app's origins and gains the new one, `NEXT_PUBLIC_PMTILES_URL` moves, and the CSP's tiles
-  host follows (`csp.ts`). Claude suggested one domain with the tiles on a subdomain (the IS
+  serves, and whether the other redirects, is the plan's call. The app's new origin is added to
+  R2's CORS rule, or the map loads blank.
+- **The tiles' custom domain on R2** through Cloudflare DNS (Medium): the CORS rule's origins
+  stay the app's (the tiles' own domain doesn't go in it), `NEXT_PUBLIC_PMTILES_URL` moves,
+  and the CSP's tiles host follows (`csp.ts`). Claude suggested one domain with the tiles on a subdomain (the IS
   #373 (Phase 11) row); still open for the plan.
 - **HSTS** (Small), once the custom domain serves.
 - **Link previews** (Small): an Open Graph image and `metadataBase`; `src/app/layout.tsx` has
@@ -151,7 +153,7 @@ held for two weeks and checked against their posts (the IS #373 (Phase 11) row; 
 ## Questions
 
 - **Q1 · Phase 11: what the map says on a day nothing is entered.** Options: (a) honest
-  wording, "Inga foodtruckar inlagda idag" (Small, a text in `live.ts` and its test); (b) also
+  wording, "Inga foodtruckar inlagda idag" (Small, a text in `live.ts`, its test, and `useLocations.ts`'s comment quoting it); (b) also
   when the admin last updated the map (a stored timestamp, so a schema change); (c) a
   switch the admin flips when away (storage too, and remembered on a sick day). Claude
   recommended (a). **The owner chose (a)**, and, asked on round 1 of #558 whether the text was
@@ -162,9 +164,9 @@ held for two weeks and checked against their posts (the IS #373 (Phase 11) row; 
   a line in `/integritet`; (c) left to the acquisition plan. Claude recommended (a), revisited
   only if the acquisition plan finds it can't work without more. **The owner chose (a).** A limit
   for whoever computes the estimate: the divisor is #187's count of "one reload without
-  clicking" on the map, so the result is skewed both ways. Up: Q3's monitor's requests, which
-  are subtracted first (its interval times a month, about 8,640 at 5 minutes, 21,600 at 2),
-  bots, and a visible map polling `/api/live` once a minute (`POLL_MS`, `useLocations.ts`), so
+  clicking" on the map. First, Q3's monitor's requests are subtracted (its checks in a month:
+  about 8,640 at 5 minutes, 21,600 at 2). What is left is skewed both ways. Up: bots, and a
+  visible map polling `/api/live` once a minute (`POLL_MS`, `useLocations.ts`), so
   a long visit reads as several. Down: a returning visit with cached files, and a visit that
   sees only `/om`, make fewer requests than #187's. Neither direction is measured, so the
   estimate is a rough order of size unless the requests per visit are counted again across
@@ -189,7 +191,7 @@ held for two weeks and checked against their posts (the IS #373 (Phase 11) row; 
   1% of Hobby's 1M CDN requests (a 2-minute one about 21,600, about 2%); and `/api/live` is cached 60 s with 60 s stale
   (`CLAUDE.md`, "`/api/live`"), so a check minutes after the last request runs the function,
   which reads the database. Probed on production, 2026-12-01 13:30 UTC: a GET after an idle
-  spell answered `X-Vercel-Cache: MISS` and `Age: 0`. So the monitor would also count as the
+  spell answered `X-Vercel-Cache: MISS` and `Age: 0`. So the monitor may also count as the
   activity that keeps production's Supabase Free from pausing: Supabase says "Typically a
   few user requests to the database each day over the previous week is enough" (`RUNBOOK.md`,
   "A paused project", #448's 1c). Whether the monitor's reads, made by the server with the

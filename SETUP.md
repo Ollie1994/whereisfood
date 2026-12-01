@@ -70,9 +70,10 @@ Replace `YYYYMMDD` with a recent build date from
 [maps.protomaps.com/builds](https://maps.protomaps.com/builds/), which lists one row
 per daily build. Only recent builds are kept, so an old date returns 404. **Don't use
 that page's "download" link:** it's the whole planet (about 140 GB). The extract
-command fetches only the tiles inside the box. `--maxzoom=14` matches the file deploys use
+command fetches only the tiles that touch the box. `--maxzoom=14` matches the file deploys use
 ("Map tiles on R2", below): its header says `maxzoom` 14, and it is 11.6 MB. Its box doesn't
-match: it was cut smaller than this command's, `project-context.md`'s "Map tiles" says how.
+match: it was cut smaller than this command's, and `project-context.md`'s "Map tiles" gives its
+box.
 Without the flag the file is larger, with more street-level detail.
 
 ### 3. Environment
