@@ -76,7 +76,7 @@ and the list don't show with a handful of real ones.
 **Kept out:** a second marker style for "opens later today", which would re-add the grey
 markers `transition.md` §0 removed. A text in the popup is fine.
 
-**From the owner:** the browser checks; the palette's look; the empty-day text's wording.
+**From the owner:** the browser checks; the palette's look.
 
 ## Phase 12 · Data entry
 
@@ -152,7 +152,8 @@ held for two weeks and checked against their posts (the IS #373 (Phase 11) row; 
   wording, "Inga foodtruckar inlagda idag" (Small, a text in `live.ts` and its test); (b) also
   when the admin last updated the map (a stored timestamp, so a schema change); (c) a
   switch the admin flips when away (storage too, and remembered on a sick day). Claude
-  recommended (a). **The owner chose (a).**
+  recommended (a). **The owner chose (a)**, and, asked on round 1 of #558 whether the text was
+  an example, settled the text itself: "Inga foodtruckar inlagda idag".
 - **Q2 · Analytics, against "no login and no tracking".** Options: (a) no analytics code:
   visits estimated from Vercel's request counts, which the weekly routine reads, divided by
   the requests per visit counted on #187; (b) cookieless aggregate analytics in Phase 13, with
