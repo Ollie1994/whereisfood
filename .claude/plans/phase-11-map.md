@@ -12,9 +12,10 @@ points to), and the `/create-milestone` conversation of 2026-12-01. The rows mar
 `project-context.md` disagree, **this plan wins** until the reconciliation (step 12).
 
 **Purpose of the phase:** the public map ready for the public, while the soft-launch gate still
-hides it. It needs nothing from the owner but browser checks and the palette's look (#11), so it
-runs while the owner tells and enters the first trucks and notes what is slow, which Phase 12
-is scoped from.
+hides it. It needs little from the owner (#11): the browser checks, the palette's look, step 1's
+R2 upload and production look, a dependency call if step 8 chooses one, and step 10's checkpoint
+(Prerequisites). So it runs while the owner tells and enters the first trucks and notes what is
+slow, which Phase 12 is scoped from.
 
 ---
 
@@ -86,7 +87,7 @@ New files are marked **new**; each `src/lib` module gets its co-located test.
 - `src/components/Map/styles.ts`, `src/app/globals.css`: Väm's tokens on the map, the popups and
   MapLibre's controls.
 - `src/lib/live.ts` (+ `live.test.ts`), `src/hooks/useLocations.ts` (its comment quoting the
-  text): "Inga foodtruckar inlagda idag", which stays in `live.ts`'s `noticeText` (step 2), and
+  text): "Inga foodtruckar på kartan just nu" (#21), which stays in `live.ts`'s `noticeText` (step 2), and
   `live.ts`'s `planMarkers` and #248's fan-out, which step 8 extends or replaces (#20). The public
   map's new Swedish texts go beside the code that shows them; `src/lib/map-texts.ts` keeps only
   text both maps show (its header).
@@ -118,12 +119,12 @@ New files are marked **new**; each `src/lib` module gets its co-located test.
 | Function | Does |
 |---|---|
 | `mapBounds()` (`geo.ts`) | `GOTHENBURG_BBOX` as `[[west, south], [east, north]]`, for `maxBounds` |
-| `clusterMarkers(markers, zoom, viewport)` (`clusters.ts`) | Groups today's markers that crowd at that zoom: single markers and clusters, each cluster with its count, position and members |
+| `clusterMarkers(markers, zoom)` (`clusters.ts`) | Groups today's markers that crowd at that zoom, by screen distance, which depends on the zoom alone (so a pan needs no recompute): single markers and clusters, each cluster with its count, position and members |
 | `diffClusters(prev, next)` (`clusters.ts`) | What to add, move or remove, so only changed elements update (`CLAUDE.md`, "UI Rules"); it extends `live.ts`'s `planMarkers` (with `diffMarkers` and #248's `fanOffsets`, `changedOffsets`), or replaces it, decided at step 8's start, never a second copy of it |
-| `firstView(markers)` (`first-view.ts`) | The bounds to open on: fitted to today's markers; Göteborg at zoom 13 with none; a zoom cap for one marker or one spot. Applied once, on the first good `/api/live` answer, never on a later poll |
-| `listRows(markers, now)` (`truck-list.ts`) | One row per truck, from `markerFor`'s map, so each row shows the same entry as its marker (the open one, else the next today): name, place, time text, status, Instagram link; the open ones first, then by start time |
+| `firstView(markers)` (`first-view.ts`) | The bounds to open on: fitted to today's markers; Göteborg at zoom 13 with none; a zoom cap for one marker or one spot. Applied once, on the first good `/api/live` answer, and only if the visitor hasn't moved the map yet; never on a later poll |
+| `listRows(markers, now)` (`truck-list.ts`) | One row per truck, from `markerFor`'s map, so each row shows the same entry as its marker (the open one, else the next today): name, place, time text, status, Instagram link; the open ones first, then by start time, ties by Swedish collation of the name (`live.ts`'s `Intl.Collator("sv")`), then truck id, as `fanOffsets` orders them, so rows don't swap between polls |
 | `directionsUrl(lat, lng)` (`truck-list.ts`) | Google Maps' universal directions link to the coordinates (#19) |
-| `noticeText` (`live.ts`, changed) | "Inga foodtruckar inlagda idag" with no entry today |
+| `noticeText` (`live.ts`, changed) | "Inga foodtruckar på kartan just nu" with no marker to show: nothing entered today, or every entry today already ended (#21) |
 
 **Map setup:** `createBaseMap` (`map-setup.ts`, changed) adds `maxBounds`, turns `dragRotate`,
 `touchPitch`, the touch rotation and the keyboard's rotation and pitch (`keyboard.disableRotation()`,
@@ -155,8 +156,9 @@ No API, service, db or migration changes: the map reads `/api/live` as it does t
 
 Each step is an issue, a branch off `dev` and a PR into `dev`, with `CLAUDE.md`'s review rounds.
 Each step that changes the map gets the browser check of `CLAUDE.md`'s "Testing" at phone width,
-signed in at `aal2`: basemap, markers, a popup. Steps 2 to 7 are mostly independent once 3 and 4
-are in; the order below avoids restyling and rework (#18).
+signed in at `aal2`: basemap, markers, a popup. Steps 2, 5, 6 and 7 are mostly independent once 3
+and 4 are in; step 8 needs steps 5 (`focusTruck`) and 7 (the zoom cap its split zoom stays under);
+step 9 needs every feature, step 8 included. The order below avoids restyling and rework (#18).
 
 0. **This plan.** The plan file, and `CLAUDE.md`'s bold "Current phase plan" line naming it, where
    between phases it reads `none (the last one: .claude/plans/phase-10-launch.md)`. Only that line
@@ -175,7 +177,8 @@ are in; the order below avoids restyling and rework (#18).
    archipelago and Amundön (`project-context.md`, "Map tiles") from the upload, and is held to the
    box from the next release.
 2. **The empty-day text** (`live.ts` `noticeText`, `live.test.ts`, `useLocations.ts`'s comment):
-   "Inga foodtruckar inlagda idag", the owner's settled text (#12).
+   "Inga foodtruckar på kartan just nu", true both on a day nothing is entered and in the evening
+   once every entry has ended, which `/api/live` no longer returns (#21).
 
 **B. The map's look and frame**
 
@@ -191,14 +194,16 @@ are in; the order below avoids restyling and rework (#18).
 5. **The list** (`truck-list.ts` `listRows`, `TruckList.tsx`, `useMapMode.ts`, `useMapLibre`'s
    `focusTruck`): a "Karta / Lista" toggle on `/karta`, all of today's trucks, the open ones first,
    then by start time (#14), one row per truck with the same entry as its marker; a row's tap shows
-   the truck on the map with its popup open. Its empty and failed states are open decision 6. Step
-   8 extends `focusTruck` for a clustered truck.
+   the truck on the map with its popup open. The map stays mounted while the list shows, and is
+   resized when shown again, before `focusTruck` or the first view act on it (a hidden container
+   measures 0×0). Its empty and failed states are open decision 6. Step 8 extends `focusTruck` for
+   a clustered truck.
 6. **"Vägbeskrivning"** (`truck-list.ts` `directionsUrl`, `TruckPopup.tsx`, `TruckList.tsx`): the
    link in the popup and each row (#19).
 7. **The first view** (`first-view.ts` `firstView`, `useMapLibre`): `/karta` opens fitted to today's
    markers, on Göteborg at zoom 13 with none, and at the zoom cap with one marker or one spot (open
-   decision 3), applied once on the first good answer and never on a later poll, so a visitor's
-   pan or zoom stays. Before clustering, so clusters are tuned against the view people open on.
+   decision 3), applied once on the first good answer, only if the visitor hasn't moved the map
+   yet, and never on a later poll, so a visitor's pan or zoom stays. Before clustering, so clusters are tuned against the view people open on.
 
 **D. Crowding**
 
@@ -210,8 +215,8 @@ are in; the order below avoids restyling and rework (#18).
    trucks at one spot keeping #248's fan-out (#20); a list tap on a clustered truck zooms to the
    split zoom and opens its popup; the split zoom is no higher than the first view's zoom cap, so
    a day with every truck at one spot opens fanned out, not on a cluster; `CLAUDE.md`'s "one marker
-   each" amended in the same PR (#15). Last of the features: the largest and riskiest, and nothing
-   waits on it but step 5's `focusTruck`, which it extends.
+   each" amended in the same PR (#15). Last of the features: the largest and riskiest; it needs
+   steps 5 and 7, and only step 9 waits on it.
 
 **E. Finishing**
 
@@ -230,17 +235,20 @@ are in; the order below avoids restyling and rework (#18).
     planned issue; its follow-ups block step 12.
 12. **The reconciliation of `project-context.md`**, blocked by step 11 and its follow-ups. It
     replaces the twelve between-phases markers this plan takes up with #1–#12 (the IS #551 (Phase
-    11) row's "the 'open now' list view" with #14's list); rewrites Part 1 for the map as built
+    11) row's "the 'open now' list view" with #14's list, and its empty-day text with #21's);
+    rewrites Part 1 for the map as built
     ("What runs", "Map tiles": the new file's bounds, the old file's paragraph gone; "Modules kept
     on purpose"' `live.ts` row, for what step 8 does to `diffMarkers` and `planMarkers`; "Folder
     structure", for `clusters.ts`, `first-view.ts`, `truck-list.ts`, `useMapMode.ts`,
     `TruckList.tsx` and `MapHeader.tsx`), the Roadmap
     and the Phase map's Phase 11 row, "Scaling limits"' HTML-marker line, Part 2's "Read path"
-    client items ("One marker per truck", the marker diffing) for clusters, Part 3's "Map
-    behaviour" (Göteborg at zoom 13, now the empty day's view) and "Hooks" (`useMapMode`), and the
+    client items ("One marker per truck", the marker diffing) for clusters and its item 2's
+    quoted empty-day text, Part 3's "Map behaviour" (Göteborg at zoom 13, now the empty day's view)
+    and "Hooks" (`useMapMode`, and `useMapLibre`'s description, which gains clusters, the first
+    view and `focusTruck`), and the
     "Phase 6 #12, #14…" carried-forward row's "one marker per truck", which #15 amends; carries forward each
     decision that outlives the phase (#15's rule is in `CLAUDE.md` from step 8, with #20, which
-    qualifies it; #16, #17, #19);
+    qualifies it; #16, #17, #19, #21);
     brings README's status parts in line; and sets `CLAUDE.md`'s bold line to `none (the last one:
     .claude/plans/phase-11-map.md)`.
 
@@ -326,8 +334,8 @@ the draft.
 ### #12 — Phase 11's scope (IS #551 (Phase 11))
 
 The draft's "Phase 11 · Map", as steps 1–9 hold it: the palette, clustering over HTML markers, the
-list, the accessibility pass with zoom buttons, the empty-day text "Inga foodtruckar inlagda idag"
-(Q1, the text settled by the owner on round 1 of PR #558), the tiles cut again and the map held to
+list, the accessibility pass with zoom buttons, the empty-day text (Q1; the text the owner
+settled on round 1 of PR #558, "Inga foodtruckar inlagda idag", #21 replaces), the tiles cut again and the map held to
 them, the header, rotation and pitch off, "Vägbeskrivning", and the fitted first view. Kept out: a
 second marker style for "opens later today" (`transition.md` §0). #14 amends the row's "open now"
 list.
@@ -387,9 +395,9 @@ to move the map. **Not chosen:** a compass button to reset.
 Tiles and bounds first, so everything after is checked inside them and production's grey edges are
 fixed soonest; the palette before the header, list and clusters, so they are built in it; the
 header before the list, whose toggle sits in it; the first view before clustering, which is tuned
-against it; clustering last of the features, the largest, with nothing waiting on it but the
-list's `focusTruck`, which step 8 extends for a clustered truck; the accessibility pass after every
-feature, since it audits them.
+against it and sets the cap the split zoom stays under; clustering last of the features, the
+largest, after the list's `focusTruck`, which it extends for a clustered truck; the accessibility
+pass after every feature, clustering included, since it audits them.
 
 ### #19 — "Vägbeskrivning" uses Google Maps' universal directions link
 
@@ -407,6 +415,21 @@ truck zooms to the split zoom and opens its popup. The cluster code extends `pla
 replaces it, never a copy (round 1 of PR #562; the owner's yes, 2026-12-01). **Not chosen:** a cluster that lists its trucks on a
 tap instead of splitting, which leaves the co-located case to a list at every zoom.
 
+**A limit** (round 3 of PR #562): `fanOffsets` fans only identical coordinates (an exact
+latitude-longitude key), so two trucks pinned by map tap a few metres apart, from the split zoom
+on, are neither clustered nor fanned and can overlap. Step 8's browser check tries such a pair;
+whether the fan also groups markers by screen distance is open decision 2.
+
+### #21 — The empty-day text is "Inga foodtruckar på kartan just nu"
+
+The owner's call on round 3 of PR #562, replacing Q1's "Inga foodtruckar inlagda idag" (#12).
+`noticeText` shows its text when `markerFor` gives no marker, and `/api/live` returns only entries
+that haven't ended, so the map can't tell a day with nothing entered from an evening after the last
+entry ended; "inlagda idag" would be false at 19:30 on a day three trucks were entered. The new text
+is true in both cases and still doesn't claim no truck is out, Q1's point. **Not chosen:** keeping
+"inlagda idag" and adding the day's ended entries to `/api/live`, an API, service and test change
+this plan keeps out.
+
 ---
 
 ## Acceptance Criteria
@@ -418,11 +441,15 @@ tap instead of splitting, which leaves the co-located case to a list at every zo
   desktop; Amundön is drawn at zoom 14 and up; the picker can't be panned past the box.
 - [ ] **Rotation and pitch:** a two-finger twist, a right-drag and Shift+arrow keys neither rotate
   nor tilt either map.
-- [ ] **Empty-day text:** with no entry today, `/karta` says "Inga foodtruckar inlagda idag";
-  `live.test.ts` and `useLocations.ts`'s comment say the same.
-- [ ] **Palette:** the map's popups, controls and notices use Väm's tokens, with no `gray-*`,
-  `blue-*` or plain `bg-white` left in `src/components/Map/`; the close button is a normal-sized
-  button, checked in a browser.
+- [ ] **Empty-day text:** with no marker to show, both with no entry today and after the day's last
+  entry has ended, `/karta` says "Inga foodtruckar på kartan just nu"; `live.test.ts` covers both
+  cases, and `useLocations.ts`'s comment says the same text.
+- [ ] **Palette:** the map's popups, controls, notices and cluster icon use Väm's tokens: no
+  Tailwind default colour class (`gray-*`, `blue-*`, `green-*`, plain `bg-white` and the like) and
+  no hard-coded hex colour outside the tokens is left in `src/components/Map/` or
+  `src/hooks/useMapLibre.tsx` (today `text-green-700`, `MARKER_COLOR` and `#ffffff`; the markers'
+  own colour as open decision 5 decides); the close button is a normal-sized button, checked in a
+  browser.
 - [ ] **Header:** `/karta` shows Väm's name and links to `/om` and `/integritet` at phone width,
   without covering the map's controls or notices.
 - [ ] **List:** the toggle switches map and list; the list shows all of today's trucks, the open
@@ -432,8 +459,8 @@ tap instead of splitting, which leaves the co-located case to a list at every zo
 - [ ] **Vägbeskrivning:** the popup and each row link to Google Maps' directions to the truck's
   coordinates, in a new tab.
 - [ ] **First view:** `/karta` opens fitted to today's markers; with none, on Göteborg at zoom 13;
-  with one marker or one spot, at the zoom cap; `firstView` is unit-tested for each; a later poll
-  doesn't move a view the visitor has panned or zoomed; after step 8, a day with every truck at one
+  with one marker or one spot, at the zoom cap; `firstView` is unit-tested for each; neither a later
+  poll nor a first good answer that comes after the visitor moved the map moves the view; after step 8, a day with every truck at one
   spot opens on its fanned-out markers, not a cluster.
 - [ ] **Clustering:** at city zoom, crowding trucks show as one counted icon that splits as you zoom
   in, trucks at one spot included (from the split zoom on they show fanned out, #20); a list tap on
@@ -459,7 +486,8 @@ tap instead of splitting, which leaves the co-located case to a list at every zo
    `supercluster`, adding it is the owner's call (`CLAUDE.md`, "Dependencies").
 2. **Cluster tuning** (step 8): the pixel distance that groups markers and the split zoom from which
    they always split (#20), no higher than open decision 3's zoom cap; a tap on a cluster zooms in
-   towards it.
+   towards it; and whether #248's fan-out also groups markers a few metres apart, by screen
+   distance, from the split zoom on (#20's limit).
 3. **The first view's zoom cap** (step 7): the value, tuned in a browser; something like 14, where
    a district still shows. Step 8's split zoom is set no higher, so a one-spot day opens fanned out.
 4. **The header's shape** (step 4): a slim bar above the map, which takes height, or an overlay on
@@ -467,8 +495,8 @@ tap instead of splitting, which leaves the co-located case to a list at every zo
 5. **How far the palette goes** (step 3): the popups, controls and notices for sure; the markers'
    colour too, or today's; the basemap's colours are Protomaps' "light" flavour, and restyling
    them is a bigger choice.
-6. **The list's empty and failed states** (step 5): what it says on an empty day (the same "Inga
-   foodtruckar inlagda idag"?) and when a poll fails (the map keeps its last good markers, Phase 6
+6. **The list's empty and failed states** (step 5): what it says with no row (the same "Inga
+   foodtruckar på kartan just nu", #21?) and when a poll fails (the map keeps its last good markers, Phase 6
    #16; the list likely the same).
 7. **The tiles' build** (step 1): which Protomaps daily build. The new file's size is read after
    the extract: the boxes' areas give at most about 2.8× today's 11,577,272 bytes (roughly 33 MB),
