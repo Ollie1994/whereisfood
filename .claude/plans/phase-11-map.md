@@ -69,17 +69,20 @@ R2's one object serves production too, so the new file is live there at its uplo
 New files are marked **new**; each `src/lib` module gets its co-located test.
 
 **The map**
-- `src/lib/geo.ts`: `mapBounds()`, `GOTHENBURG_BBOX` as MapLibre's bounds; the box stays its one copy.
-- `src/lib/map-setup.ts` (+ `map-setup.test.ts`): `createBaseMap` with `maxBounds`, rotation and
-  pitch off, and the zoom control, shared by the public map and the picker.
+- `src/lib/geo.ts`: unchanged; `GOTHENBURG_BBOX` stays the box's one copy, latitude-first, since
+  its header keeps MapLibre's `[lng, lat]` order at the map boundary.
+- `src/lib/map-setup.ts` (+ `map-setup.test.ts`): `mapBounds()`, the box in MapLibre's order;
+  `createBaseMap` with `maxBounds` and rotation and pitch off, shared by the public map and the
+  picker; the zoom control on the public map only.
 - `src/hooks/useMapLibre.tsx`: clusters drawn and updated, the first view, `focusTruck` for the list.
-- `src/hooks/usePickerMap.ts`: the bounds, through `createBaseMap`.
+- `src/hooks/usePickerMap.ts`: the bounds and rotation off, through `createBaseMap`; no zoom
+  control, since the admin screens are out of scope beyond the bounds.
 - **new** `src/lib/clusters.ts` (+ test): the grouping and its diff, pure.
 - **new** `src/lib/first-view.ts` (+ test): the fitted view, its fallback and zoom cap, pure.
 
 **The list and the header**
 - **new** `src/lib/truck-list.ts` (+ test): `listRows`, `directionsUrl`.
-- **new** `src/components/Map/TruckList.tsx`, **new** `src/components/Map/MapHeader.tsx`.
+- **new** `src/components/Map/MapTruckList.tsx`, **new** `src/components/Map/MapHeader.tsx`.
 - **new** `src/hooks/useMapMode.ts`: the "Karta / Lista" toggle's state.
 - `src/components/Map/MapClient.tsx`, `src/components/Map/MapView.tsx`: the layout.
 
@@ -95,9 +98,10 @@ New files are marked **new**; each `src/lib` module gets its co-located test.
   text both maps show (its header).
 
 **The page**
-- `src/app/karta/page.tsx`, `src/app/karta/page.test.tsx`: only if the header sits in the page,
-  not in `MapClient`. The gate's lines and markers stay as they are (`CLAUDE.md`, "The
-  soft-launch gate").
+- `src/app/karta/page.tsx`: unchanged. The header lives in `MapClient`, not the page: the page's
+  removal list tells the full launch to put `MapPage` "back to `return <MapClient />`", which
+  would drop a header rendered there. The gate's lines and markers stay as they are (`CLAUDE.md`,
+  "The soft-launch gate").
 
 **Tiles**
 - The tile file, cut again: `public/gothenburg.pmtiles` (gitignored) and the object on R2.
@@ -120,24 +124,25 @@ New files are marked **new**; each `src/lib` module gets its co-located test.
 
 | Function | Does |
 |---|---|
-| `mapBounds()` (`geo.ts`) | `GOTHENBURG_BBOX` as `[[west, south], [east, north]]`, for `maxBounds` |
-| `clusterMarkers(markers, zoom)` (`clusters.ts`) | Groups today's markers that crowd at that zoom, by screen distance, which depends on the zoom alone (so a pan needs no recompute): single markers and clusters, each cluster with its count, position and members |
+| `clusterMarkers(markers, zoom)` (`clusters.ts`) | Groups today's markers that crowd at that zoom, by screen distance, which depends on the zoom alone (so a pan needs no recompute), taking the floored integer zoom so a pinch doesn't regroup every frame: single markers and clusters, each cluster with its count, position and members |
 | `diffClusters(prev, next)` (`clusters.ts`) | What to add, move or remove, so only changed elements update (`CLAUDE.md`, "UI Rules"); it extends `live.ts`'s `planMarkers` (with `diffMarkers` and #248's `fanOffsets`, `changedOffsets`), or replaces it, decided at step 8's start, never a second copy of it |
-| `firstView(markers)` (`first-view.ts`) | The bounds to open on: fitted to today's markers; Göteborg at zoom 13 with none; a zoom cap for one marker or one spot. Applied once, on the first good `/api/live` answer once the map is visible, and only if no visitor gesture has moved it yet (a move event carrying `originalEvent`; a `resize()`, `focusTruck`'s `easeTo` or `maxBounds`' constraint doesn't count) and `focusTruck` hasn't positioned it; never on a later poll |
+| `firstView(markers)` (`first-view.ts`) | The bounds to open on: fitted to today's markers, padded for the header, the status notice and #248's largest fan offset; Göteborg at zoom 13 with none; the zoom cap on every fit (`fitBounds`' `maxZoom`), so one marker, one spot or two trucks metres apart all open at it at most. Applied once, on the first good `/api/live` answer once the map is visible, and only if no visitor gesture has moved it yet (a move event carrying `originalEvent`; a `resize()`, `focusTruck`'s `easeTo` or `maxBounds`' constraint doesn't count) and `focusTruck` hasn't positioned it; never on a later poll |
 | `listRows(markers, now)` (`truck-list.ts`) | One row per truck, from `markerFor`'s map, so each row shows the same entry as its marker (the open one, else the next today): name, place, time text, status, Instagram link; the open ones first, then by start time, ties by Swedish collation of the name, then truck id, by one comparator `live.ts` exports and both `fanOffsets` and `listRows` use (today `fanOffsets`' inline sort on the module's private `SWEDISH` collator), so rows don't swap between polls |
 | `directionsUrl(lat, lng)` (`truck-list.ts`) | Google Maps' universal directions link to the coordinates (#19) |
 | `noticeText` (`live.ts`, changed) | "Inga foodtruckar på kartan just nu" with no marker to show: nothing entered today, or every entry today already ended (#21) |
 
-**Map setup:** `createBaseMap` (`map-setup.ts`, changed) adds `maxBounds`, turns `dragRotate`,
-`touchPitch`, the touch rotation and the keyboard's rotation and pitch (`keyboard.disableRotation()`,
-which in MapLibre 6.11.2 also stops Shift+Up/Down's pitch) off, and adds MapLibre's zoom control
-without a compass.
+**Map setup (`map-setup.ts`, the map boundary):** `mapBounds()` gives `GOTHENBURG_BBOX` as
+`[[west, south], [east, north]]` for `maxBounds`, so `geo.ts` stays latitude-first. `createBaseMap`
+(changed) adds `maxBounds` and turns `dragRotate`, `touchPitch`, the touch rotation and the
+keyboard's rotation and pitch (`keyboard.disableRotation()`, which in MapLibre 6.11.2 also stops
+Shift+Up/Down's pitch) off, for both maps; the public map alone adds MapLibre's zoom control
+without a compass, in step 1, so steps 3 and 4 style it and place the header around it.
 
 **Hooks (state and effects, `CLAUDE.md`, "UI Rules")**
 
 | Hook | Does |
 |---|---|
-| `useMapLibre` (changed) | Draws clusters and markers from `clusterMarkers`, updates them through `diffClusters` on zoom and on new data, opens on `firstView`, exposes `focusTruck(id)` |
+| `useMapLibre` (changed) | Draws clusters and markers from `clusterMarkers`, updates them through `diffClusters` on `zoomend` (or a change in the floored zoom) and on new data, opens on `firstView`, exposes `focusTruck(id)`. When a truck's marker merges into a cluster, its open popup closes and keyboard focus moves to the cluster icon |
 | `useMapMode` (new) | The "Karta / Lista" toggle, with focus handled on switching |
 
 **Components (render only)**
@@ -145,7 +150,7 @@ without a compass.
 | Component | Renders |
 |---|---|
 | `MapHeader` (new) | Väm's name, the toggle, links to `/om` and `/integritet` |
-| `TruckList` (new) | `listRows` as a list; a tap switches to the map and calls `focusTruck` |
+| `MapTruckList` (new) | `listRows` as a list; a tap switches to the map and calls `focusTruck` |
 | The cluster icon (new; an HTML element built in `useMapLibre`, as markers are today) | A round counted icon with a Swedish accessible name ("3 foodtruckar") |
 | `TruckPopup` (changed) | The palette, the fixed close button, "Vägbeskrivning" |
 | `MapClient` (changed) | Header, map and list |
@@ -159,10 +164,11 @@ No API, service, db or migration changes: the map reads `/api/live` as it does t
 Each step is an issue, a branch off `dev` and a PR into `dev`, with `CLAUDE.md`'s review rounds.
 Each step that changes the map gets the browser check of `CLAUDE.md`'s "Testing" at phone width,
 signed in at `aal2`: basemap, markers, a popup. Every step after step 1 comes after it, inside its
-bounds. Steps 2, 5 and 7 are mostly independent once 3 and 4 are in; step 6 needs step 5 (it adds to
-`truck-list.ts` and `TruckList.tsx`); step 8 needs steps 5 (`focusTruck`) and 7 (the zoom cap its
-split zoom stays under); step 9 needs every feature, step 8 included. The order below avoids
-restyling and rework (#18).
+bounds. Step 2 needs only step 1. Step 5 needs 3 and 4; step 6 needs step 5 (it adds to
+`truck-list.ts` and `MapTruckList.tsx`); step 7 needs step 5 (its first view yields to
+`focusTruck` and waits for the list's hidden map); step 8 needs steps 5 (`focusTruck`) and 7 (the
+zoom cap its split zoom stays under); steps 9 and 10 need every feature, step 8 included. The order
+below avoids restyling and rework (#18).
 
 0. **This plan.** The plan file, and `CLAUDE.md`'s bold "Current phase plan" line naming it, where
    between phases it reads `none (the last one: .claude/plans/phase-10-launch.md)`. Only that line
@@ -170,13 +176,14 @@ restyling and rework (#18).
 
 **A. The map's ground**
 
-1. **Tiles and bounds** (`geo.ts` `mapBounds`, `map-setup.ts` `createBaseMap`, `usePickerMap.ts`;
+1. **Tiles and bounds** (`map-setup.ts` `mapBounds` and `createBaseMap`, `usePickerMap.ts`;
    the tile file). Cut the tiles again to `GOTHENBURG_BBOX` from a current Protomaps build by
    `RUNBOOK.md`'s "Refreshing the map tiles" (open decision 7), all of its steps: keep the file
    production serves, check the new file's header and look at it locally, upload it to R2 under the
    same name with the `curl` checks, and look at production's `/karta`, since the upload is live
-   there at once (#13); if it draws wrong, the kept file goes back. `createBaseMap` takes `maxBounds` from `mapBounds()` (#16) and turns rotation
-   and pitch off (#17), for both maps. `SETUP.md` and `RUNBOOK.md` corrected where the re-cut shows
+   there at once (#13); if it draws wrong, the kept file goes back. `createBaseMap` takes
+   `maxBounds` from `mapBounds()` (#16) and turns rotation and pitch off (#17), for both maps, and
+   the public map gets its zoom control now, so steps 3 and 4 style and place around it. `SETUP.md` and `RUNBOOK.md` corrected where the re-cut shows
    them stale. First, so every later step is checked inside the final bounds; production draws the
    archipelago and Amundön (`project-context.md`, "Map tiles") from the upload, and is held to the
    box from the next release.
@@ -190,23 +197,25 @@ restyling and rework (#18).
    the popups, notices and MapLibre's controls, and the popup's close button fixed, checked in a
    browser first. How far it goes is open decision 5. Before the header, list and clusters, so they
    are built in it.
-4. **The header** (`MapHeader.tsx`, `MapClient.tsx`; `karta/page.tsx` only if it sits there): Väm's
-   name, links to `/om` and `/integritet`, and the toggle's place. Its shape is open decision 4.
+4. **The header** (`MapHeader.tsx`, `MapClient.tsx`): Väm's name, links to `/om` and
+   `/integritet`, and the toggle's place, rendered in `MapClient`, never in `karta/page.tsx`, whose
+   gate removal returns the page to `<MapClient />` alone. Its shape is open decision 4, placed so
+   it doesn't cover step 1's zoom control or the notices.
 
 **C. Finding a truck**
 
-5. **The list** (`truck-list.ts` `listRows`, `TruckList.tsx`, `useMapMode.ts`, `useMapLibre`'s
+5. **The list** (`truck-list.ts` `listRows`, `MapTruckList.tsx`, `useMapMode.ts`, `useMapLibre`'s
    `focusTruck`): a "Karta / Lista" toggle on `/karta`, all of today's trucks, the open ones first,
    then by start time (#14), one row per truck with the same entry as its marker; a row's tap shows
    the truck on the map with its popup open. The map stays mounted while the list shows, and is
    resized when shown again, before `focusTruck` or the first view act on it (a hidden container
    measures 0×0). Its empty and failed states are open decision 6. Step 8 extends `focusTruck` for
    a clustered truck.
-6. **"Vägbeskrivning"** (`truck-list.ts` `directionsUrl`, `TruckPopup.tsx`, `TruckList.tsx`): the
+6. **"Vägbeskrivning"** (`truck-list.ts` `directionsUrl`, `TruckPopup.tsx`, `MapTruckList.tsx`): the
    link in the popup and each row (#19).
 7. **The first view** (`first-view.ts` `firstView`, `useMapLibre`): `/karta` opens fitted to today's
-   markers, on Göteborg at zoom 13 with none, and at the zoom cap with one marker or one spot (open
-   decision 3), applied once on the first good answer once the map is visible, only if no visitor
+   markers, padded for the header, the notice and the fan's offset, on Göteborg at zoom 13 with
+   none, and never closer than the zoom cap (open decision 3), on any fit, applied once on the first good answer once the map is visible, only if no visitor
    gesture has moved it and no `focusTruck` has placed it (a resize or a programmatic move isn't a
    gesture), and never on a later poll, so a visitor's pan or zoom stays. Before clustering, so clusters are tuned against the view people open on.
 
@@ -219,14 +228,16 @@ restyling and rework (#18).
    clusters form only below a fixed split zoom, and from it on every truck has its own marker,
    trucks at one spot keeping #248's fan-out (#20); a list tap on a clustered truck zooms to the
    split zoom and opens its popup; the split zoom is no higher than the first view's zoom cap, so
-   a day with every truck at one spot opens fanned out, not on a cluster; `CLAUDE.md`'s "one marker
-   each" amended in the same PR (#15). Last of the features: the largest and riskiest; it needs
-   steps 5 and 7, and only step 9 waits on it.
+   a day with every truck at one spot opens fanned out, not on a cluster; clusters recomputed on
+   `zoomend` or a change in the floored zoom, not every frame of a pinch; an open popup whose
+   marker merges into a cluster closes, and keyboard focus moves to the cluster icon;
+   `CLAUDE.md`'s "one marker each" amended in the same PR (#15). Last of the features: the largest
+   and riskiest; it needs steps 5 and 7, and steps 9 and 10 wait on it.
 
 **E. Finishing**
 
-9. **The accessibility pass, with zoom buttons** (every component above, `createBaseMap`'s zoom
-   control): keyboard reach and use of every control, the toggle, the rows, the markers and the
+9. **The accessibility pass, with zoom buttons** (every component above, and step 1's zoom
+   control, made keyboard-usable and named here): keyboard reach and use of every control, the toggle, the rows, the markers and the
    clusters; a Swedish accessible name on each; focus between map and list; text contrast at WCAG
    AA; the findings and their fixes recorded in the PR. After every feature, since it audits them.
 10. **The checkpoint** on `dev`'s preview: the owner checks the phase on the phone, signed in at
@@ -245,7 +256,7 @@ restyling and rework (#18).
     ("What runs", "Map tiles": the new file's bounds, the old file's paragraph gone; "Modules kept
     on purpose"' `live.ts` row, for what step 8 does to `diffMarkers` and `planMarkers`; "Folder
     structure", for `clusters.ts`, `first-view.ts`, `truck-list.ts`, `useMapMode.ts`,
-    `TruckList.tsx` and `MapHeader.tsx`), the Roadmap
+    `MapTruckList.tsx` and `MapHeader.tsx`), the Roadmap
     and the Phase map's Phase 11 row, "Scaling limits"' HTML-marker line, Part 2's "Read path"
     client items ("One marker per truck", the marker diffing) for clusters and its item 2's
     quoted empty-day text, Part 3's "Map behaviour" (Göteborg at zoom 13, now the empty day's view)
@@ -446,8 +457,8 @@ test change this plan keeps out.
   R2; production's `/karta` was looked at after the upload, signed in at `aal2`, and draws the
   archipelago; on the preview, zooming and panning can't show grey at any edge, at phone width and on a wide
   desktop; Amundön is drawn at zoom 14 and up; the picker can't be panned past the box.
-- [ ] **Rotation and pitch:** a two-finger twist, a right-drag and Shift+arrow keys neither rotate
-  nor tilt either map.
+- [ ] **Rotation and pitch:** a two-finger twist, a two-finger drag up or down, a right-drag and
+  Shift+arrow keys neither rotate nor tilt either map; the picker has no zoom control.
 - [ ] **Empty-day text:** with no marker to show, both with no entry today and after the day's last
   entry has ended, `/karta` says "Inga foodtruckar på kartan just nu"; `live.test.ts` tests the
   evening case through `todaysEntries` and `markerFor` (every entry ended gives no marker, so the
@@ -461,7 +472,8 @@ test change this plan keeps out.
   decision 5 keeps them; the close button is a normal-sized button, checked in a
   browser.
 - [ ] **Header:** `/karta` shows Väm's name and links to `/om` and `/integritet` at phone width,
-  without covering the map's controls or notices.
+  without covering the zoom control or the notices; it is rendered in `MapClient`, and
+  `karta/page.tsx` still returns `<MapClient />` alone.
 - [ ] **List:** the toggle switches map and list; the list shows all of today's trucks, the open
   ones first, then by start time, one row per truck showing the same entry as its marker; a row's
   tap shows the truck on the map with its popup open; `listRows` is unit-tested for the order,
@@ -469,7 +481,8 @@ test change this plan keeps out.
 - [ ] **Vägbeskrivning:** the popup and each row link to Google Maps' directions to the truck's
   coordinates, in a new tab.
 - [ ] **First view:** `/karta` opens fitted to today's markers; with none, on Göteborg at zoom 13;
-  with one marker or one spot, at the zoom cap; `firstView` is unit-tested for each; neither a later
+  with one marker, one spot or two trucks metres apart, at the zoom cap, never closer; padded so no
+  marker sits under the header or past the edge; `firstView` is unit-tested for each; neither a later
   poll nor a first good answer that comes after a visitor's gesture moved the map, or after a list
   tap placed it, moves the view, while a resize on switching back from the list doesn't count as a
   move; after step 8, a day with every truck at one
@@ -477,8 +490,10 @@ test change this plan keeps out.
 - [ ] **Clustering:** at city zoom, crowding trucks show as one counted icon that splits as you zoom
   in, trucks at one spot included (from the split zoom on they show fanned out, #20); a list tap on
   a clustered truck zooms in and opens its popup; a poll that changes one truck updates only the
-  affected elements, by a unit test of `diffClusters`; `CLAUDE.md`'s marker rule is amended in the same PR; checked in a browser with
-  several made-up trucks on the local stack.
+  affected elements, by a unit test of `diffClusters`; a pinch doesn't regroup every frame; an open
+  popup whose marker merges into a cluster closes, focus moving to the cluster icon;
+  `CLAUDE.md`'s marker rule is amended in the same PR; checked in a browser with several made-up
+  trucks on the local stack.
 - [ ] **Accessibility and zoom buttons:** every control, the toggle, the rows, the markers and the
   clusters are reachable and usable by keyboard and have a Swedish accessible name; the zoom
   buttons work; focus moves sensibly between map and list; text contrast meets WCAG AA; the
