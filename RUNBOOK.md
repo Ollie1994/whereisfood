@@ -1278,13 +1278,18 @@ exists one found in-house, is fixed without a public issue or PR until it ships 
    request(s)": GitHub's docs say it doesn't enforce the branch's protection rules.
 3. **Ship it.** From the push of the fix's branch the fix is public, until it is deployed: CI's
    run, and the full controls set on a PR into `main` or one touching a `TRIGGERS` path (the
-   set's time: `CLAUDE.md`, "Schema controls"). So push only when ready to ship.
+   set's time: `CLAUDE.md`, "Schema controls"). So push only when ready to ship, and push the
+   branch to this repository, not to the advisory's fork (in the fork's clone, add this
+   repository as a remote), so its PR runs CI, which can't reach the fork (step 2), and a PR
+   into `main` comes from a branch of this repository (`CLAUDE.md`, "Which branches go into
+   `main`").
    - Before production, always: a branch off `dev` and a PR into `dev`, whose preview deploys
      it, wherever else the code is, so plan #9's first merge into `main` keeps its order.
    - Once production exists, the vulnerable code deployed there: a branch off `main` and a PR
-     into `main`, deployed, then `main` synced into `dev` by a PR ("A release", step 3's
-     commands, on the branch `<the fix's branch>-sync-main`, with no issue until step 5's
-     records); both rulesets refuse a direct push. Before step 4, check that `dev`'s copy is
+     into `main`, checked before the merge (its head, body and base) as `CLAUDE.md`'s "Which
+     branches go into `main`" says, deployed, then `main` synced into `dev` by a PR ("A release",
+     step 3's commands, on the branch `<the fix's branch>-sync-main`, with no issue until step
+     5's records); both rulesets refuse a direct push. Before step 4, check that `dev`'s copy is
      fixed too, the fix's test passing on `dev` after the sync: a sync can keep `dev`'s changed
      version of the code, and the next deploy from `dev` would bring the vulnerability back.
    - Once production exists, the vulnerable code only on `dev`: a branch off `dev` and a PR
@@ -1600,8 +1605,9 @@ value again, so backticks, `$` and apostrophes in the title pass as written. Tri
    IS #491). PR #489's critical alert failed it.
 
    Merge with a merge commit, `gh pr merge <n> --merge`, without `--delete-branch`: the PR's
-   branch is `dev`. A merge into `main` closes no issue by keyword, since only one into the
-   default branch, `dev`, does: close the release's issue by hand.
+   branch is `dev`, read first as `CLAUDE.md`'s "Which branches go into `main`" says. A merge
+   into `main` closes no issue by keyword, since only one into the default branch, `dev`, does:
+   close the release's issue by hand.
 2. **What the merge starts:** a Production build, which the Ignored Build Step lets through for
    `main` (`SETUP.md`, "Preview deploys"), and CodeQL's analysis of `main`. Read the build's result
    before step 3's push, from every status on the merge commit, newest first, with its time and
@@ -1624,7 +1630,8 @@ value again, so backticks, `$` and apostrophes in the title pass as written. Tri
      change through its own issue, as plan step 16 does when `dev` has nothing new ("When"
      above says how to tell).
    - **A fix shipped straight to `main`** ("A private vulnerability", step 3): a new PR into
-     `main`.
+     `main`, from a branch off `main`, its PR body linking the advisory, as `CLAUDE.md`'s "Which
+     branches go into `main`" says.
 
    The sync in step 3 goes ahead either way.
 3. **The sync back into `dev`.** `main` now holds a merge commit `dev` lacks. Both rulesets

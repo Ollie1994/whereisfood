@@ -70,8 +70,10 @@ Replace `YYYYMMDD` with a recent build date from
 [maps.protomaps.com/builds](https://maps.protomaps.com/builds/), which lists one row
 per daily build. Only recent builds are kept, so an old date returns 404. **Don't use
 that page's "download" link:** it's the whole planet (about 140 GB). The extract
-command fetches only the tiles inside the box. `--maxzoom=14` matches the file deploys use
-("Map tiles on R2", below): it was cut that way and is 11.6 MB (its header says `maxzoom` 14).
+command fetches only the tiles that touch the box. `--maxzoom=14` matches the file deploys use
+("Map tiles on R2", below): its header says `maxzoom` 14, and it is 11.6 MB. Its box doesn't
+match: it was cut smaller than this command's, and `project-context.md`'s "Map tiles" gives its
+box.
 Without the flag the file is larger, with more street-level detail.
 
 ### 3. Environment
@@ -416,7 +418,8 @@ move with the date the way the local stack's does after `npx supabase db reset`.
 
 That push ran at 2026-11-02 12:23 Stockholm time. The seed's history is the 28
 Stockholm days before that day, and its one live entry, Burgarbilen at Järntorget,
-runs from an hour before the push to 12 hours after it. No seed row ends after that
+runs from an hour before the push to 12 hours after it. (Since IS #549, `seed.sql` puts
+that entry at Gustaf Adolfs torg, but the preview keeps what it loaded.) No seed row ends after that
 entry, and none is added later. So the longer after the push a check runs, the older
 the seed history it finds on the preview, and a check that reads a recent window of
 past entries can find no seed rows: that is the seed's age, not a read-path bug. IS #254's

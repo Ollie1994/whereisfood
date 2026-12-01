@@ -145,9 +145,17 @@ save-triggered cache purges, grey markers) without a concrete problem that needs
 empty background. `SETUP.md` ("Get the map tiles") gives the command: `pmtiles
 extract` from a recent Protomaps daily build, with the bounding box from
 `src/lib/geo.ts`. Development uses the local file,
-`NEXT_PUBLIC_PMTILES_URL=/gothenburg.pmtiles`.
+`NEXT_PUBLIC_PMTILES_URL=/gothenburg.pmtiles`. **The file deploys use wasn't cut that way:**
+its PMTiles header on R2, and on the owner's local copy (the same 11,577,272 bytes, uploaded
+2026-11-02), reads 11.78–12.15 E, 57.6–57.8 N, inside `geo.ts`'s 11.6–12.2 E, 57.5–57.85 N
+(read 2026-12-01). An extract keeps every whole tile touching its box, so the drawn edge
+depends on the zoom. Computed from the header, the zoom-14 tiles end at 11.7773 E, 12.1509 E,
+57.5983 N and 57.8097 N, all inside `geo.ts`'s box, so a pin near any side of the box can sit
+on grey when zoomed in; the west edge is 11.7773 E from zoom 11, and the spot Amundön (57.5944
+N) is drawn to zoom 13 and grey from 14. The re-cut is in the map section of
+`.claude/drafts/phases-11-14-scope.md` (IS #551).
 
-**Deploys read an extract cut the same way, from Cloudflare R2** (Phase 6 plan decision #7: pulled forward from the
+**Deploys read the same file, from Cloudflare R2** (Phase 6 plan decision #7: pulled forward from the
 launch, so a preview tests the launch tile path). The bucket is served from its `r2.dev` URL, for
 previews and production (open decision 1); Phase 11, the full launch, moves it to a custom domain
 (IS #373 (Phase 11)). Its CORS rule admits `http://localhost:3000`, a pattern for this project's
@@ -293,7 +301,8 @@ with no error (PR #167 round 5). The rule is `CLAUDE.md`'s ("db layer").
 | `src/lib/database.types.ts` | generated from the baseline (see "Database") | regenerated with each migration |
 | `src/lib/types.ts` | row types **derived** from the generated ones, no narrowing by hand (`source` is an enum, Phase 5 plan #18) | `live.ts`, the db layer, the services and the admin modules |
 | `src/lib/maplibre-worker.mjs` | worker folder and file list (+ test) | — |
-| `scripts/seed-dictionary.mjs` | prints `Spot` stubs from OpenStreetMap for **human review**; never paste its output over `SPOTS`, which reverts hand-corrected pins | when adding spots |
+| `scripts/seed-city-places.mjs` | prints `Spot` stubs for the city's permitted food-truck places, from Göteborgs Stad's open WFS (IS #549), for **human review**; never paste its output over `SPOTS`, which also holds the places on private land and reverts hand-corrected pins | when the city's places change |
+| `scripts/seed-dictionary.mjs` | prints `Spot` stubs from OpenStreetMap for **human review**, for places on private land; never paste its output over `SPOTS`, which reverts hand-corrected pins | when adding spots |
 | `scripts/test-all.mjs` | the `test:all` gate | — |
 | `scripts/controls.mjs`, `tests/controls/*.sql` | the schema's negative controls, which CI's required `controls` check runs: `--check` on every PR, the full set on a trigger path or a PR into `main` | `ci.yml`'s `controls`; by hand when `CLAUDE.md` "Testing" says |
 | `scripts/controls-trigger.mjs` | `TRIGGERS`, `changedPaths` and `needsFullControls`: whether a PR gets the full controls (+ tests; `controls-trigger-coverage.test.mjs` guards the list, Phase 8 plan #8) | `ci.yml`'s `controls` |
@@ -360,7 +369,7 @@ src/
 │   ├── types.ts, database.types.ts
 │   └── maplibre-worker.mjs       ← (+ test)
 └── proxy.ts                      ← (+ test)
-scripts/                          ← copy-maplibre-worker.mjs, seed-dictionary.mjs, test-all.mjs,
+scripts/                          ← copy-maplibre-worker.mjs, seed-city-places.mjs, seed-dictionary.mjs, test-all.mjs,
                                     controls.mjs, controls-trigger.mjs, write-env-local.mjs,
                                     smoke.mjs, audit-report.mjs, closing-keywords.mjs,
                                     post-body.mjs (tests: audit-report, closing-keywords,
@@ -487,8 +496,8 @@ first (Supabase's built-in email reaches only org members, 2/hour).
 Next.js 16 · React 19 · TypeScript · Tailwind v4 · MapLibre GL + PMTiles (Cloudflare R2
 at launch, the local file for development) · Supabase Postgres + Auth (cookie sessions
 through `@supabase/ssr`) · `Intl` for Stockholm time · Vercel. **No** Realtime, cron,
-Upstash, Mailgun or Make.com, and no Nominatim at runtime (`scripts/seed-dictionary.mjs`
-queries it by hand, as a dev-only authoring tool for `SPOTS`).
+Upstash, Mailgun or Make.com, and no Nominatim or city WFS at runtime (`scripts/seed-dictionary.mjs`
+and `scripts/seed-city-places.mjs` query them by hand, as dev-only authoring tools for `SPOTS`).
 
 ## Phase map
 
@@ -511,7 +520,7 @@ columns come with the Owners phase.
 
 **`locations`:**
 - `id`, `truck_id`, `latitude`, `longitude`
-- `label` text, nullable (e.g. "Heden": a known spot, a recent place, or typed; a pin
+- `label` text, nullable (e.g. "Kungstorget": a known spot, a recent place, or typed; a pin
   dropped on the map may have none)
 - `starts_at` **NOT NULL**, `ends_at` **NOT NULL**, `CHECK (ends_at > starts_at)`
 - `cancelled_at` (nullable)
@@ -1202,3 +1211,5 @@ says.
 | **between phases**, 2026-11-24, IS #527 | The weekly routine runs at most 7 days after the last run and checks the request inboxes: the removal mailbox with its spam folder, the app's Instagram DMs with their message and hidden requests, and the inbox of each account in the owner's private file of step-3 accounts, a line kept while a truck told from it is listed or a thread or request on it is kept (the owner's calls on rounds 2 to 5 of PR #531). So a request is seen within 7 days, inside the month `/integritet` promises (the owner's calls on #525, 2026-11-24; this row replaces IS #525 (D1)). A truck told outside Instagram gets its channel's kind on its line of the private list of trucks told, never the address, and `/integritet` says so in the text the owner approved (the owner's calls on #527, the same day). A mail is sent from the removal mailbox, and a contact form that can't take it as its reply address isn't used; each other kind is sent from one account of the owner's, with two-factor by authenticator app or passkey and no SMS method or recovery phone (the owner's calls on round 1 of PR #531; round 3), so never by sms or a call (round 2) | `RUNBOOK.md` "The weekly routine", step 4, and "Telling a new truck"; `/integritet` |
 | **between phases**, 2026-11-30, IS #540 | No list of trucks not yet told is kept: a truck is told and entered the same day its posts are read, so the message is its notice at the first contact (GDPR art. 14(3)(b)) and nothing read is kept past that day; a truck whose posts give no place and time to enter isn't told, and nothing is kept. This replaces #499's step-1 call for a private `candidates.txt`: PR #541's review rounds found that a list held before telling needed its own notice, time limit, and removal, access and restriction paths, and that deleting an untold line at a month still left the truck uninformed (the owner's calls on rounds 4 and 5 of PR #541, 2026-11-30). `/integritet` is unchanged | `RUNBOOK.md` "Telling a new truck", step 1; `CLAUDE.md` "Trucks not yet told" |
 | **between phases**, 2026-11-30, IS #542 | Each line of the private list of trucks told holds the truck's Instagram handle too (name, handle, date told and, for a truck told outside Instagram, the channel's kind), and a line is found by its handle, written `@` and the row's lower-case value: the row's, or for a truck with no row or no handle on its row the one it was told on, since names needn't be unique and a name can change. A handle changed in the admin screen is changed on the line too, and a restore checks them after its login; a told truck's handle is cleared only by a correction that disputes it, and its line keeps the handle it was told on (rounds 3 and 4). `/integritet` names the handle among the list's fields, released before the first DM (the owner's call on round 2 of PR #543, 2026-11-30; production had told no truck, so no line needed changing; rounds 2 and 3 for the lookups). An access answer sends the truck's line, or for a truck taken down or never entered its do-not-list line (round 1 of PR #543) | `RUNBOOK.md` "Telling a new truck" ("The two private lists") and "Other requests"; `/integritet` |
+| **between phases**, 2026-11-30, IS #493 | A PR into `main` comes only from this repository's `dev` (a release), a `probe/…` branch closed unmerged (a required check's probe or a probe of the rulesets), or a production vulnerability's fix from a branch off `main`, its PR body pointing to the advisory; its head branch, `isCrossRepository` and body are read before the merge, and a fix's branch is checked to be cut from `main` by GitHub's compare, merge commits left out. A written rule, not a check (the owner's call on #493): GitHub's rulesets can't restrict a PR's source branch, and no PR into `main` has come by accident. Of the 11 PRs into `main` by 2026-11-30, the 5 merged came from `dev` and the 6 others were `probe/…` PRs closed unmerged (by their titles: #354, #358 and #489 a required check's, #355 and #360 the rulesets', #359 both, a retarget with `base (main)` required). Round 1 of PR #548 named a `pull_request_target` job, which runs `main`'s copy, as an option first left out; the owner kept the rule (the owner's calls on #493 and PR #548) | `CLAUDE.md` "Testing" ("Which branches go into `main`"); `RUNBOOK.md` "A release", steps 1 and 2, and "A private vulnerability", step 3 |
+| **between phases**, 2026-11-30, IS #549 | The place picker's known spots (`SPOTS`) are the city's permitted places for mobile street food, every active place with an area a food truck may use, from Göteborgs Stad's open WFS (`open.geodata.tkgbg.se/wfs/v2`; 25 on 2026-11-30), plus recurring spots on private land that public sources name, from OpenStreetMap (Magasinsgatan, Medicinareberget). They replace the 16 OpenStreetMap guesses; other places are pinned by map tap, and #529 adds what real mornings show. The service states no licence, so the names and coordinates are used as facts with the source named. Three city names are written as people say them (the owner's calls on #549) | `src/lib/spots.ts`'s header; `scripts/seed-city-places.mjs`, `scripts/seed-dictionary.mjs` |

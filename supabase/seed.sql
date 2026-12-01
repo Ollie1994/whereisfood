@@ -47,11 +47,11 @@ from days
 cross join lateral (
   -- isodow: 1 = Monday … 7 = Sunday.
   select * from (values
-    ('22222222-2222-2222-2222-222222222222'::uuid, 57.7043702::float8, 11.9697598::float8, 'Kungsportsplatsen'),
+    ('22222222-2222-2222-2222-222222222222'::uuid, 57.7029::float8, 11.9684::float8, 'Kungstorget'),
     ('11111111-1111-1111-1111-111111111111'::uuid,
-     case when extract(isodow from days.d) in (2, 4) then 57.7024223 else 57.7066083 end,
-     case when extract(isodow from days.d) in (2, 4) then 11.9789581 else 11.9409449 end,
-     case when extract(isodow from days.d) in (2, 4) then 'Heden' else 'Lindholmen' end)
+     case when extract(isodow from days.d) in (2, 4) then 57.697 else 57.7056 end,
+     case when extract(isodow from days.d) in (2, 4) then 11.9798 else 11.9401 end,
+     case when extract(isodow from days.d) in (2, 4) then 'Götaplatsen' else 'Lindholmen hållplats' end)
   ) as v (truck_id, latitude, longitude, label)
   where v.truck_id = '22222222-2222-2222-2222-222222222222'
      or extract(isodow from days.d) between 1 and 5
@@ -62,5 +62,5 @@ cross join lateral (
 -- can't overlap it.
 insert into locations (truck_id, latitude, longitude, label, starts_at, ends_at)
 values
-  ('11111111-1111-1111-1111-111111111111', 57.6998935, 11.952503, 'Järntorget',
+  ('11111111-1111-1111-1111-111111111111', 57.7072, 11.9671, 'Gustaf Adolfs torg',
    now() - interval '1 hour', now() + interval '12 hours');
