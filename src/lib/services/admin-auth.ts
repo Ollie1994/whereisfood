@@ -65,7 +65,7 @@ function claimsOf(token: string): Claims | null {
 
 // How long a session lasts, from its first factor's sign-in (Phase 9 plan step 6, #4, open
 // decision 2: 12 hours, the owner, 2026-11-18). Supabase's own session timeouts are Pro's,
-// which replace this in Phase 11.
+// which replace this in Phase 14.
 export const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 // The session's first factor's sign-in, in epoch seconds, if the factor is allowed: exactly

@@ -206,7 +206,7 @@ Free project from pausing ("A paused project", below).
 
 ## Backups
 
-Supabase Free has no backups, so until Pro (Phase 11) the backup is a weekly dump of the
+Supabase Free has no backups, so until Pro (Phase 14) the backup is a weekly dump of the
 `public` schema's data, made by hand (Phase 10 plan, #11). Never the `auth` schema: its
 sessions and refresh tokens are credentials. The dumps live on the owner's machine outside
 the repo, next to the takedown log ("Takedown", step 4, below), and **the newest four are kept**
@@ -386,7 +386,7 @@ To refresh it:
    renders"). Check the basemap, and a real marker's popup if there is one: make no test entry,
    since `/api/live` publishes to anyone every entry overlapping the next 26 hours, and the
    entry stays in the history and the dumps. With no real entry, step 3 was the check of the
-   markers and popups. A session past the time-box (12 hours until Phase 11, `CLAUDE.md`, "The
+   markers and popups. A session past the time-box (12 hours until Phase 14, `CLAUDE.md`, "The
    session time-box") or a private window needs a new login, the link and then the TOTP code;
    production sends 2 emails an hour ("A login link that doesn't come", below). If it draws
    wrong, upload the kept file under the same name, and run step 4's checks (its `etag` now
@@ -534,7 +534,7 @@ removed, as long as a removal mail, as `/integritet` says: "Other requests" dele
 request in it is closed, and "A takedown request", step 4, right after the takedown, or, for a
 request made by DM, once no copy from before the takedown is left.
 
-At the full launch (Phase 11), each truck on the list of trucks told gets one short second
+At the full launch (Phase 14), each truck on the list of trucks told gets one short second
 message saying the map is open, with the `/integritet` link, by DM, or by step 3's channel if
 Instagram won't send it, its address found again in what the truck publishes, since the list
 keeps only its kind; its text is approved in that phase's launch issue (IS #511).

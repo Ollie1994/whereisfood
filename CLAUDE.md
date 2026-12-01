@@ -298,7 +298,7 @@ said otherwise: Phase 4 plan decision #14.
   reaches without a session; `next.config.test.ts` which paths get which; `proxy.test.ts` the
   nonce CSP's answers
 - Limits: the public pages' CSP admits inline scripts (plan #6); no HSTS until the custom
-  domain (Phase 11); `/admin.rsc` and `/_next/data/<id>/admin.json`, which a server turns into
+  domain (Phase 13); `/admin.rsc` and `/_next/data/<id>/admin.json`, which a server turns into
   `/admin` before the proxy, get both CSPs, of which `next start` sent only the proxy's
   (`next.config.ts`, `isAdminPagePath`); Next's own trailing-slash redirect (`/admin/login/`, a
   308 with no body) carries no CSP, since Next answers it before the proxy. On the preview
@@ -324,7 +324,7 @@ said otherwise: Phase 4 plan decision #14.
   first factor (the `amr` entry that isn't `totp`) isn't `magiclink` is signed out at
   Auth (`scope: "local"`) and answered as no session, or as unavailable (503) if that
   sign-out failed, so a later request tries again
-- **The session time-box, until Phase 11** (Phase 9 plan step 6, #4, open decision 2): a
+- **The session time-box, until Phase 14** (Phase 9 plan step 6, #4, open decision 2): a
   session is refused 12 hours (`SESSION_MAX_AGE_MS`) after its first factor's sign-in, the
   timestamp of that `amr` entry, never the newest entry, which a later TOTP verify adds. The
   refusal is the first factor's: signed out at Auth with `scope: "local"`, answered as no
@@ -333,7 +333,7 @@ said otherwise: Phase 4 plan decision #14.
   clock, so a skew either way moves the box by up to a token's life (`admin-auth.ts`).
   Their integration tests age a sign-in at Auth by SQL, not by moving `now`, which would
   read as skew. A limit: only a session presented to the app is signed out, so a stolen
-  token used only against Supabase stays good until Phase 11's Pro session timeouts, which
+  token used only against Supabase stays good until Phase 14's Pro session timeouts, which
   replace this
 - **Logout ends every session** (Phase 9 plan step 7, #5): `POST /auth/logout` signs out with
   `scope: "global"`, so logging out on one device ends the admin's others, then deletes every
@@ -358,7 +358,7 @@ said otherwise: Phase 4 plan decision #14.
   column list, never `*`**, so
   `created_by` and future columns can't leak
 
-**The soft-launch gate** (Phase 10 plan #5, #6; until the full launch, Phase 11)
+**The soft-launch gate** (Phase 10 plan #5, #6; until the full launch, Phase 14)
 <!-- SOFT-LAUNCH GATE (Phase 10 plan #5): this section is deleted at the full launch (the removal list in src/app/karta/page.tsx). -->
 - `/karta` shows only to the admin at `aal2` and sends everyone else to `/om`; `/` sends
   everyone there, the admin included.

@@ -6,7 +6,7 @@ import { ABOUT_PATH } from "@/lib/paths";
 import { requireAdmin } from "@/lib/services/admin-auth";
 import { createSessionClient, readOnlyCookies } from "@/lib/supabase-session";
 
-// SOFT-LAUNCH GATE (Phase 10 plan #5). Until the full launch (Phase 11), `/karta` shows only to
+// SOFT-LAUNCH GATE (Phase 10 plan #5). Until the full launch (Phase 14), `/karta` shows only to
 // the admin at `aal2`; everyone else is sent to `/om`. The check is `withAdmin`'s
 // (`src/lib/http/admin.ts`): `requireAdmin` with `readOnlyCookies`, here with no proxy before
 // it to refresh the session, which IS #448's probe showed the session survives (plan #6,
