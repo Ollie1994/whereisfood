@@ -7,9 +7,10 @@ and reviewed in #551's PR, it takes effect when #552 writes its decisions into
 current plan") and renumbers the full launch from Phase 11 to 14. Until #552 merges, every
 other doc's "Phase 11" means the full launch. This draft stays the detail those rows point to;
 where a row or the Phase map summarises it, a difference between the two is a stale hit to
-fix by the sweep, not a choice between them: the row is corrected to this draft, which
-records what the owner decided. A decision the owner changes later goes into a new row, by
-`CLAUDE.md`'s procedure, not into this draft.
+fix by the sweep, not a choice between them: a row #552 writes from this draft is corrected
+to it, since the draft records what the owner decided. A decision the owner changes later goes
+into a new row, by `CLAUDE.md`'s procedure, not into this draft, and that newer row wins over
+the draft.
 
 Every question (Q1–Q5) was put to the owner on 2026-12-01 and decided then. Where Claude
 recommended an option, the owner chose it, Q3 after asking whether Vercel Pro already alerts
@@ -55,9 +56,10 @@ and the list don't show with a handful of real ones.
   zoom. **The tiles are cut again first:** the header of the tile file, local and
   production's on R2 (the same 11,577,272 bytes, uploaded 2026-11-02), reads 11.78–12.15 E,
   57.6–57.8 N, while `GOTHENBURG_BBOX` and `SETUP.md`'s extract command say 11.6–12.2 E,
-  57.5–57.85 N. So the map goes grey west of about 11.76 E, in the archipelago, the spot
-  Amundön (57.5944 N) lies south of the tiles' bounds, and the picker admits pins where no
-  map is drawn. The re-cut follows `RUNBOOK.md`'s "Refreshing the map tiles". The docs'
+  57.5–57.85 N. An extract keeps every whole tile touching its box, so the drawn edge depends
+  on the zoom: computed from the header, the map goes grey west of 11.7773 E from zoom 11, in
+  the archipelago, and the spot Amundön (57.5944 N) is drawn to zoom 13 and grey from zoom 14,
+  whose tiles end at 57.5983 N. The picker admits pins where no map is drawn. The re-cut follows `RUNBOOK.md`'s "Refreshing the map tiles". The docs'
   claim that the deployed file was cut from `geo.ts`'s box has its process-log row and its
   correction in `project-context.md`'s "Map tiles" from #551's PR.
 - **A slim header on `/karta`** (Small to Medium): Väm's name and links to `/om` and
@@ -159,11 +161,14 @@ held for two weeks and checked against their posts (the IS #373 (Phase 11) row; 
   the requests per visit counted on #187; (b) cookieless aggregate analytics in Phase 13, with
   a line in `/integritet`; (c) left to the acquisition plan. Claude recommended (a), revisited
   only if the acquisition plan finds it can't work without more. **The owner chose (a).** A limit
-  for whoever computes the estimate: Vercel's count holds more than visits. Q3's monitor adds
-  about 8,640 requests a month, which are subtracted first; and #187 counted "one reload
-  without clicking", while a visible map polls `/api/live` once a minute (`POLL_MS`,
-  `useLocations.ts`), so a long visit reads as several. The estimate is an upper bound unless the requests per
-  visit are counted again with polling.
+  for whoever computes the estimate: the divisor is #187's count of "one reload without
+  clicking" on the map, so the result is skewed both ways. Up: Q3's monitor's requests, which
+  are subtracted first (its interval times a month, about 8,640 at 5 minutes, 21,600 at 2),
+  bots, and a visible map polling `/api/live` once a minute (`POLL_MS`, `useLocations.ts`), so
+  a long visit reads as several. Down: a returning visit with cached files, and a visit that
+  sees only `/om`, make fewer requests than #187's. Neither direction is measured, so the
+  estimate is a rough order of size unless the requests per visit are counted again across
+  those kinds of visit.
 - **Q3 · An external uptime monitor.** The owner asked whether Vercel Pro already alerts. Not on
   its own: Vercel's alerts need Pro **and** the Observability Plus add-on, and they are anomaly
   alerts, a route's 5xx count in a five-minute window unusually high against its baseline,
@@ -181,12 +186,14 @@ held for two weeks and checked against their posts (the IS #373 (Phase 11) row; 
   15 minutes or 10 at 5, sources conflict). Out: Uptime Kuma (needs a server) and a GitHub
   Actions schedule (runs can be delayed or dropped, and it puts a scheduler in the repo).
   Two effects for the plan to check: a 5-minute check is about 8,640 requests a month, under
-  1% of Hobby's 1M CDN requests; and `/api/live` is cached 60 s with 60 s stale
+  1% of Hobby's 1M CDN requests (a 2-minute one about 21,600, about 2%); and `/api/live` is cached 60 s with 60 s stale
   (`CLAUDE.md`, "`/api/live`"), so a check minutes after the last request runs the function,
   which reads the database. Probed on production, 2026-12-01 13:30 UTC: a GET after an idle
   spell answered `X-Vercel-Cache: MISS` and `Age: 0`. So the monitor would also count as the
-  activity that keeps production's Supabase Free from pausing, though Supabase doesn't say
-  how much activity is enough (`RUNBOOK.md`, "A paused project").
+  activity that keeps production's Supabase Free from pausing: Supabase says "Typically a
+  few user requests to the database each day over the previous week is enough" (`RUNBOOK.md`,
+  "A paused project", #448's 1c). Whether the monitor's reads, made by the server with the
+  service role, count as "user requests" isn't said; the plan checks it.
 - **Q4 · Phase 14: the coverage target's N.** Options: (a) set in Phase 14's plan, from what
   Phases 11 and 12 show about how many trucks post reliably, with 5 as the working number
   until then; (b) fixed now. Claude recommended (a). **The owner chose (a).**

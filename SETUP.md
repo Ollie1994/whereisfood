@@ -71,7 +71,8 @@ Replace `YYYYMMDD` with a recent build date from
 per daily build. Only recent builds are kept, so an old date returns 404. **Don't use
 that page's "download" link:** it's the whole planet (about 140 GB). The extract
 command fetches only the tiles inside the box. `--maxzoom=14` matches the file deploys use
-("Map tiles on R2", below): it was cut that way and is 11.6 MB (its header says `maxzoom` 14).
+("Map tiles on R2", below): its header says `maxzoom` 14, and it is 11.6 MB. Its box doesn't
+match: it was cut smaller than this command's, `project-context.md`'s "Map tiles" says how.
 Without the flag the file is larger, with more street-level detail.
 
 ### 3. Environment

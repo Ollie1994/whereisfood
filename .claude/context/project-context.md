@@ -147,10 +147,11 @@ extract` from a recent Protomaps daily build, with the bounding box from
 `src/lib/geo.ts`. Development uses the local file,
 `NEXT_PUBLIC_PMTILES_URL=/gothenburg.pmtiles`. **The file in use wasn't cut that way:** its
 PMTiles header, locally and on R2 (the same 11,577,272 bytes, uploaded 2026-11-02), reads
-11.78–12.15 E, 57.6–57.8 N, inside `geo.ts`'s 11.6–12.2 E, 57.5–57.85 N (read 2026-12-01). So
-the map goes grey west of about 11.76 E, and the spot Amundön lies south of the tiles. The
-re-cut is in `.claude/drafts/phases-11-14-scope.md`'s "Phase 11 · Map" (IS #551), where
-Phase 11 is the map, before #552 renumbers this file.
+11.78–12.15 E, 57.6–57.8 N, inside `geo.ts`'s 11.6–12.2 E, 57.5–57.85 N (read 2026-12-01). An
+extract keeps every whole tile touching its box, so the drawn edge depends on the zoom: computed
+from the header, the map goes grey west of 11.7773 E from zoom 11, and the spot Amundön (57.5944
+N) is drawn to zoom 13 and grey from zoom 14, whose tiles end at 57.5983 N. The re-cut is in
+the map section of `.claude/drafts/phases-11-14-scope.md` (IS #551).
 
 **Deploys read the same file, from Cloudflare R2** (Phase 6 plan decision #7: pulled forward from the
 launch, so a preview tests the launch tile path). The bucket is served from its `r2.dev` URL, for
