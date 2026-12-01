@@ -83,8 +83,8 @@ markers `transition.md` §0 removed. A text in the popup is fine.
 Faster entry on the phone, which the coverage target depends on. **Scoped from the owner's
 notes on real mornings in production during Phase 11**, so the candidates below are where to
 look, and the plan's step 0 replaces them with what the notes show. Those mornings need trucks
-told and entered while Phase 11 runs (`RUNBOOK.md`, "Telling a new truck"); production held
-none on 2026-12-01. If step 0 finds no notes, the candidates stand as they are, and each
+told and entered while Phase 11 runs (`RUNBOOK.md`, "Telling a new truck"); `project-context.md`'s
+"What runs" records production holding none (2026-11-23). If step 0 finds no notes, the candidates stand as they are, and each
 issue times its own change first, as #256 does.
 
 - **#256, faster time pickers** (Medium). Phase 7's walkthrough (#232) timed 14 s, 22 s and
