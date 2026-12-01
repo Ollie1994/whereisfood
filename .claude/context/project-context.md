@@ -145,9 +145,17 @@ save-triggered cache purges, grey markers) without a concrete problem that needs
 empty background. `SETUP.md` ("Get the map tiles") gives the command: `pmtiles
 extract` from a recent Protomaps daily build, with the bounding box from
 `src/lib/geo.ts`. Development uses the local file,
-`NEXT_PUBLIC_PMTILES_URL=/gothenburg.pmtiles`.
+`NEXT_PUBLIC_PMTILES_URL=/gothenburg.pmtiles`. **The file deploys use wasn't cut that way:**
+its PMTiles header on R2, and on the owner's local copy (the same 11,577,272 bytes, uploaded
+2026-11-02), reads 11.78–12.15 E, 57.6–57.8 N, inside `geo.ts`'s 11.6–12.2 E, 57.5–57.85 N
+(read 2026-12-01). An extract keeps every whole tile touching its box, so the drawn edge
+depends on the zoom. Computed from the header, the zoom-14 tiles end at 11.7773 E, 12.1509 E,
+57.5983 N and 57.8097 N, all inside `geo.ts`'s box, so a pin near any side of the box can sit
+on grey when zoomed in; the west edge is 11.7773 E from zoom 11, and the spot Amundön (57.5944
+N) is drawn to zoom 13 and grey from 14. The re-cut is in the map section of
+`.claude/drafts/phases-11-14-scope.md` (IS #551).
 
-**Deploys read an extract cut the same way, from Cloudflare R2** (Phase 6 plan decision #7: pulled forward from the
+**Deploys read the same file, from Cloudflare R2** (Phase 6 plan decision #7: pulled forward from the
 launch, so a preview tests the launch tile path). The bucket is served from its `r2.dev` URL, for
 previews and production (open decision 1); Phase 11, the full launch, moves it to a custom domain
 (IS #373 (Phase 11)). Its CORS rule admits `http://localhost:3000`, a pattern for this project's
