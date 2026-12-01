@@ -339,7 +339,7 @@ while the dump runs (not seen in `docker inspect`).
 ## Renewing the domains
 
 `vararmaten.se` and `varärmaten.se` are registered at Oderland (IS #452), unused until Phase
-11. Oderland renews them automatically, but payment is by hand (the owner, 2026-11-24, IS
+13. Oderland renews them automatically, but payment is by hand (the owner, 2026-11-24, IS
 #525), so each renewal sends an invoice to pay. They were settled as bought on 2026-11-21
 (IS #452), so the renewal comes around November each year; Oderland's account shows the exact
 date.

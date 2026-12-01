@@ -56,7 +56,7 @@ import { ABOUT_PATH } from "@/lib/paths";
 //   view, which shows client IPs; Supabase Free states 1 day for its API and database logs, and
 //   "Auth Audit Logs: 24 hours" on its pricing page without saying which logs. None of these pages
 //   names an IP field, hence "kan innehålla". All read 2026-11-21, on the plans in use until Phase
-//   11.
+//   14.
 export const metadata: Metadata = {
   title: "Integritet",
 };
