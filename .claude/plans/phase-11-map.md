@@ -86,10 +86,10 @@ New files are marked **new**; each `src/lib` module gets its co-located test.
 - `src/components/Map/styles.ts`, `src/app/globals.css`: Väm's tokens on the map, the popups and
   MapLibre's controls.
 - `src/lib/live.ts` (+ `live.test.ts`), `src/hooks/useLocations.ts` (its comment quoting the
-  text): "Inga foodtruckar inlagda idag", which stays in `live.ts`'s `noticeText`. The public
+  text): "Inga foodtruckar inlagda idag", which stays in `live.ts`'s `noticeText` (step 2), and
+  `live.ts`'s `planMarkers` and #248's fan-out, which step 8 extends or replaces (#20). The public
   map's new Swedish texts go beside the code that shows them; `src/lib/map-texts.ts` keeps only
   text both maps show (its header).
-- `src/lib/live.ts` (+ `live.test.ts`): `planMarkers` and #248's fan-out, for step 8 (#20).
 
 **The page**
 - `src/app/karta/page.tsx`, `src/app/karta/page.test.tsx`: only if the header sits in the page,
@@ -206,8 +206,10 @@ are in; the order below avoids restyling and rework (#18).
    `useMapLibre` and its `focusTruck`, `live.ts`'s `planMarkers` and fan-out; `CLAUDE.md`'s UI
    rule): the grouping chosen at the step's start (open decision 1), tuned in the browser (open
    decision 2) with several made-up trucks on the local stack, only changed elements updated;
-   clusters split from a fixed zoom, above which trucks at one spot keep #248's fan-out (#20); a
-   list tap on a clustered truck zooms to that zoom and opens its popup; `CLAUDE.md`'s "one marker
+   clusters form only below a fixed split zoom, and from it on every truck has its own marker,
+   trucks at one spot keeping #248's fan-out (#20); a list tap on a clustered truck zooms to the
+   split zoom and opens its popup; the split zoom is no higher than the first view's zoom cap, so
+   a day with every truck at one spot opens fanned out, not on a cluster; `CLAUDE.md`'s "one marker
    each" amended in the same PR (#15). Last of the features: the largest and riskiest, and nothing
    waits on it but step 5's `focusTruck`, which it extends.
 
@@ -229,12 +231,16 @@ are in; the order below avoids restyling and rework (#18).
 12. **The reconciliation of `project-context.md`**, blocked by step 11 and its follow-ups. It
     replaces the twelve between-phases markers this plan takes up with #1–#12 (the IS #551 (Phase
     11) row's "the 'open now' list view" with #14's list); rewrites Part 1 for the map as built
-    ("What runs", "Map tiles": the new file's bounds, the old file's paragraph gone), the Roadmap
+    ("What runs", "Map tiles": the new file's bounds, the old file's paragraph gone; "Modules kept
+    on purpose"' `live.ts` row, for what step 8 does to `diffMarkers` and `planMarkers`; "Folder
+    structure", for `clusters.ts`, `first-view.ts`, `truck-list.ts`, `useMapMode.ts`,
+    `TruckList.tsx` and `MapHeader.tsx`), the Roadmap
     and the Phase map's Phase 11 row, "Scaling limits"' HTML-marker line, Part 2's "Read path"
     client items ("One marker per truck", the marker diffing) for clusters, Part 3's "Map
     behaviour" (Göteborg at zoom 13, now the empty day's view) and "Hooks" (`useMapMode`), and the
     "Phase 6 #12, #14…" carried-forward row's "one marker per truck", which #15 amends; carries forward each
-    decision that outlives the phase (#15's rule is in `CLAUDE.md` from step 8; #16, #17, #19);
+    decision that outlives the phase (#15's rule is in `CLAUDE.md` from step 8, with #20, which
+    qualifies it; #16, #17, #19);
     brings README's status parts in line; and sets `CLAUDE.md`'s bold line to `none (the last one:
     .claude/plans/phase-11-map.md)`.
 
@@ -276,8 +282,10 @@ after real mornings, in Phase 12 (the owner's call). `RUNBOOK.md`, "The daily ro
 At most 7 days after the last run: the removal mailbox, the app's Instagram DMs and the step-3
 accounts' inboxes, so a request is seen inside the month `/integritet` promises; a truck told
 outside Instagram keeps only its channel's kind on the list of trucks told; a mail is sent from
-the removal mailbox, and each other kind from one account of the owner's with two-factor by
-authenticator app or passkey, never SMS (the owner's calls on #525, #527 and PR #531).
+the removal mailbox, a contact form that can't take it as its reply address isn't used, and each
+other kind is sent from one account of the owner's with two-factor by authenticator app or
+passkey and no SMS method or recovery phone, so never by SMS or a call (the owner's calls on #525,
+#527 and PR #531; the IS #527 row holds the full text).
 `RUNBOOK.md`, "The weekly routine", step 4, and "Telling a new truck".
 
 ### #7 — No list of trucks not yet told (IS #540)
@@ -332,8 +340,11 @@ phase by a release when the owner chooses, by `RUNBOOK.md`'s "A release". **The 
 step 1's tiles** (the owner's call on round 1 of PR #562): R2's single `gothenburg.pmtiles` object
 serves previews and production (`project-context.md`, "Map tiles"), so the new file is live in
 production at its upload. Step 1 follows "Refreshing the map tiles" in full, its look at
-production's `/karta` and its way back included; the new file covers all of the old one's area, so
-production only gains (the archipelago, Amundön at zoom 14). **Not chosen for the tiles:** a second
+production's `/karta` and its way back included. The new file's box contains the old one's, so it
+covers all of its area and adds the archipelago and Amundön at zoom 14; a current build can still
+draw differently (`RUNBOOK.md`, "Refreshing the map tiles", step 3), so step 1 looks at production
+after the upload, and the kept file is the way back (the wording the owner approved on round 2 of
+PR #562). **Not chosen for the tiles:** a second
 object under a new name for the preview until a release, which needs a second
 `NEXT_PUBLIC_PMTILES_URL` per environment and a switch at the release. **Not chosen:** a release
 as the last step, which would tie the phase's end to a release and production's `/karta` is gated,
@@ -367,7 +378,8 @@ until the bounds fill the viewport across and down, so each screen shape gets it
 A flat city map: a two-finger twist rotates it by accident, with no compass to reset it (nothing in
 `src/` sets `dragRotate`, `touchPitch` or `pitch` today, read 2026-12-01). The keyboard too: MapLibre
 6.11.2's `KeyboardHandler` turns the map on Shift+Left/Right and tilts it on Shift+Up/Down until
-`keyboard.disableRotation()` (its source, around line 21802), and step 9 makes the keyboard a way
+`keyboard.disableRotation()` (`node_modules/maplibre-gl/dist/maplibre-gl-dev.mjs`, 6.11.2, around
+line 21802), and step 9 makes the keyboard a way
 to move the map. **Not chosen:** a compass button to reset.
 
 ### #18 — The order of steps
@@ -421,7 +433,8 @@ tap instead of splitting, which leaves the co-located case to a list at every zo
   coordinates, in a new tab.
 - [ ] **First view:** `/karta` opens fitted to today's markers; with none, on Göteborg at zoom 13;
   with one marker or one spot, at the zoom cap; `firstView` is unit-tested for each; a later poll
-  doesn't move a view the visitor has panned or zoomed.
+  doesn't move a view the visitor has panned or zoomed; after step 8, a day with every truck at one
+  spot opens on its fanned-out markers, not a cluster.
 - [ ] **Clustering:** at city zoom, crowding trucks show as one counted icon that splits as you zoom
   in, trucks at one spot included (from the split zoom on they show fanned out, #20); a list tap on
   a clustered truck zooms in and opens its popup; a poll that changes one truck updates only the
@@ -445,9 +458,10 @@ tap instead of splitting, which leaves the co-located case to a list at every zo
    our own, since a few dozen markers need no library and there is no dependency to audit; if
    `supercluster`, adding it is the owner's call (`CLAUDE.md`, "Dependencies").
 2. **Cluster tuning** (step 8): the pixel distance that groups markers and the split zoom from which
-   they always split (#20); a tap on a cluster zooms in towards it.
+   they always split (#20), no higher than open decision 3's zoom cap; a tap on a cluster zooms in
+   towards it.
 3. **The first view's zoom cap** (step 7): the value, tuned in a browser; something like 14, where
-   a district still shows.
+   a district still shows. Step 8's split zoom is set no higher, so a one-spot day opens fanned out.
 4. **The header's shape** (step 4): a slim bar above the map, which takes height, or an overlay on
    the map's top edge, which keeps the map but mustn't cover the notices or controls.
 5. **How far the palette goes** (step 3): the popups, controls and notices for sure; the markers'
