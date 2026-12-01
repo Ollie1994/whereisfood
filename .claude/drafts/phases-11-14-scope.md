@@ -7,7 +7,9 @@ and reviewed in #551's PR, it takes effect when #552 writes its decisions into
 current plan") and renumbers the full launch from Phase 11 to 14. Until #552 merges, every
 other doc's "Phase 11" means the full launch. This draft stays the detail those rows point to;
 where a row or the Phase map summarises it, a difference between the two is a stale hit to
-fix by the sweep, not a choice between them.
+fix by the sweep, not a choice between them: the row is corrected to this draft, which
+records what the owner decided. A decision the owner changes later goes into a new row, by
+`CLAUDE.md`'s procedure, not into this draft.
 
 Every question (Q1–Q5) was put to the owner on 2026-12-01 and decided then. Where Claude
 recommended an option, the owner chose it, Q3 after asking whether Vercel Pro already alerts
@@ -55,8 +57,9 @@ and the list don't show with a handful of real ones.
   57.6–57.8 N, while `GOTHENBURG_BBOX` and `SETUP.md`'s extract command say 11.6–12.2 E,
   57.5–57.85 N. So the map goes grey west of about 11.76 E, in the archipelago, the spot
   Amundön (57.5944 N) lies south of the tiles' bounds, and the picker admits pins where no
-  map is drawn. The re-cut follows `RUNBOOK.md`'s "Refreshing the map tiles", with a
-  process-log row for the docs' claim that the tiles were cut from `geo.ts`'s box.
+  map is drawn. The re-cut follows `RUNBOOK.md`'s "Refreshing the map tiles". The docs'
+  claim that the deployed file was cut from `geo.ts`'s box has its process-log row and its
+  correction in `project-context.md`'s "Map tiles" from #551's PR.
 - **A slim header on `/karta`** (Small to Medium): Väm's name and links to `/om` and
   `/integritet`. `src/app/karta/page.tsx` renders only `MapClient`, so the map links to
   neither; after the full launch it is the page most visitors land on.
@@ -66,7 +69,9 @@ and the list don't show with a handful of real ones.
 - **"Vägbeskrivning" in the popup** (Small): a link handing the truck's coordinates to a maps
   app. `TruckPopup.tsx` links only to Instagram. The app reads no location, so D2 holds.
 - **The first view on today's trucks** (Small): fitted to today's markers in place of
-  Göteborg at zoom 13 (`src/lib/map-setup.ts`'s default view).
+  Göteborg at zoom 13 (`src/lib/map-setup.ts`'s default view). With no marker it keeps that
+  default, and with one marker, or several at one spot, the fit is capped at a zoom that
+  still shows the district around it.
 
 **Kept out:** a second marker style for "opens later today", which would re-add the grey
 markers `transition.md` §0 removed. A text in the popup is fine.
@@ -77,7 +82,10 @@ markers `transition.md` §0 removed. A text in the popup is fine.
 
 Faster entry on the phone, which the coverage target depends on. **Scoped from the owner's
 notes on real mornings in production during Phase 11**, so the candidates below are where to
-look, and the plan's step 0 replaces them with what the notes show.
+look, and the plan's step 0 replaces them with what the notes show. Those mornings need trucks
+told and entered while Phase 11 runs (`RUNBOOK.md`, "Telling a new truck"); production held
+none on 2026-12-01. If step 0 finds no notes, the candidates stand as they are, and each
+issue times its own change first, as #256 does.
 
 - **#256, faster time pickers** (Medium). Phase 7's walkthrough (#232) timed 14 s, 22 s and
   38 s per update against `project-context.md`'s "under ~10 seconds"; a normal morning update
@@ -113,8 +121,9 @@ target, and Phase 14 is then ready the day the target holds.
 - **An external uptime monitor** (Small, Q3): one HTTP check on `/api/live`.
 - **The create-next-app files** (Small): `public/` still holds `file.svg`, `globe.svg`,
   `next.svg`, `vercel.svg` and `window.svg`; `git grep` found no reference in `src/`,
-  `scripts/` or README (2026-12-01). `vercel.svg` is the one file RUNBOOK's Ignored Build Step
-  match prints (`RUNBOOK.md`, "A release", step 1), so that note changes with it.
+  `scripts/` or README (2026-12-01). `vercel.svg` is the one file the Ignored Build Step
+  match prints, and two docs say so: `RUNBOOK.md`'s "A release", step 1, and `SETUP.md`'s
+  re-read of the Ignored Build Step. Both change with it.
 
 **From the owner:** the domain choice; the registrar's and Cloudflare's DNS; the monitor's
 account.
@@ -148,7 +157,12 @@ held for two weeks and checked against their posts (the IS #373 (Phase 11) row; 
   visits estimated from Vercel's request counts, which the weekly routine reads, divided by
   the requests per visit counted on #187; (b) cookieless aggregate analytics in Phase 13, with
   a line in `/integritet`; (c) left to the acquisition plan. Claude recommended (a), revisited
-  only if the acquisition plan finds it can't work without more. **The owner chose (a).**
+  only if the acquisition plan finds it can't work without more. **The owner chose (a).** A limit
+  for whoever computes the estimate: Vercel's count holds more than visits. Q3's monitor adds
+  about 8,640 requests a month, which are subtracted first; and #187 counted "one reload
+  without clicking", while a visible map polls `/api/live` once a minute (`POLL_MS`,
+  `useLocations.ts`), so a long visit reads as several. The estimate is an upper bound unless the requests per
+  visit are counted again with polling.
 - **Q3 · An external uptime monitor.** The owner asked whether Vercel Pro already alerts. Not on
   its own: Vercel's alerts need Pro **and** the Observability Plus add-on, and they are anomaly
   alerts, a route's 5xx count in a five-minute window unusually high against its baseline,
@@ -167,8 +181,11 @@ held for two weeks and checked against their posts (the IS #373 (Phase 11) row; 
   Actions schedule (runs can be delayed or dropped, and it puts a scheduler in the repo).
   Two effects for the plan to check: a 5-minute check is about 8,640 requests a month, under
   1% of Hobby's 1M CDN requests; and `/api/live` is cached 60 s with 60 s stale
-  (`CLAUDE.md`, "`/api/live`"), so a check probably reaches the database each time, which
-  would also keep production's Supabase Free from pausing.
+  (`CLAUDE.md`, "`/api/live`"), so a check minutes after the last request runs the function,
+  which reads the database. Probed on production, 2026-12-01 13:30 UTC: a GET after an idle
+  spell answered `X-Vercel-Cache: MISS` and `Age: 0`. So the monitor would also count as the
+  activity that keeps production's Supabase Free from pausing, though Supabase doesn't say
+  how much activity is enough (`RUNBOOK.md`, "A paused project").
 - **Q4 · Phase 14: the coverage target's N.** Options: (a) set in Phase 14's plan, from what
   Phases 11 and 12 show about how many trucks post reliably, with 5 as the working number
   until then; (b) fixed now. Claude recommended (a). **The owner chose (a).**
