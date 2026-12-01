@@ -211,8 +211,8 @@ Cloudflare dashboard (no API token needed):
 - **Public access:** the bucket's *Public Development URL* (`https://pub-<id>.r2.dev`),
   under Settings. Deploys set `NEXT_PUBLIC_PMTILES_URL` to
   `https://pub-<id>.r2.dev/gothenburg.pmtiles`. Cloudflare rate-limits `r2.dev` and
-  says it isn't for production, so the full launch moves the tiles to a custom domain
-  (Phase 11).
+  says it isn't for production, so Phase 13, before the full launch, moves the tiles to a
+  custom domain.
 - **CORS policy** (Settings): without it R2's responses carry no
   `Access-Control-Allow-Origin`, so the browser refuses them (the curl check below shows
   the header).
@@ -277,7 +277,7 @@ Cloudflare dashboard (no API token needed):
       on the alias with no tiles, on an address nobody uses. Any of these brings the question
       back: Vercel Authentication turned off, or set to a mode that leaves production deployment
       URLs public; a Shareable Link or a Deployment Protection Exception (both in the "Hosted
-      settings checklist", which points here); or the gate's removal (Phase 11), when `/karta`
+      settings checklist", which points here); or the gate's removal (Phase 14), when `/karta`
       shows the map to anyone who reaches the alias.
       <!-- SOFT-LAUNCH GATE (Phase 10 plan #5): the alias's no-origin call is asked again at the full launch (the removal list in src/app/karta/page.tsx). -->
     - A production deployment's commit-form URL is in the pattern like a preview's, and so is
@@ -548,7 +548,7 @@ or addresses (`CLAUDE.md`, Secrets).
 | Multi-Factor → Limit duration of AAL1 sessions | On | Found on, 2026-11-18, and kept, but not relied on: on the preview, an enrolled admin's `aal1` session still reached the code page at a reload at least 17 minutes after its sign-in (sign-in at 20:12, reload at 20:30, read off a clock in whole minutes; IS #390's probe comment), though the dashboard says such a session "will be terminated unless they verify one of their factors within 15 minutes" |
 | Sessions → Access token expiry time | 3600 s | A token's life, which bounds how far a clock skew moves the session time-box (`admin-auth.ts`); the same as `config.toml`'s `jwt_expiry` |
 | Sessions → Detect and revoke potentially compromised refresh tokens; Refresh token reuse interval | On; 10 s | Kept as found |
-| Sessions → Enforce single session per user; Time-box user sessions; Inactivity timeout | Off; 0; 0 | Pro only. The app's 12-hour box stands in for the time-box until Phase 11 (`CLAUDE.md`, "The session time-box"). Nothing in the app limits how many sessions run at once; a logout ends them all, within the limits `CLAUDE.md`'s "Logout ends every session" names |
+| Sessions → Enforce single session per user; Time-box user sessions; Inactivity timeout | Off; 0; 0 | Pro only. The app's 12-hour box stands in for the time-box until Phase 14 (`CLAUDE.md`, "The session time-box"). Nothing in the app limits how many sessions run at once; a logout ends them all, within the limits `CLAUDE.md`'s "Logout ends every session" names |
 | Rate Limits | Emails 2/h, SMS 30/h, token refreshes 150/5 min, token verifications 30/5 min, anonymous sign-ins 30/h, sign-ups and sign-ins 30/5 min, Web3 30/5 min, minimum interval per user 60 s | Kept, IS #386. The dashboard says the 60 s "only applies when Custom SMTP is configured" |
 | Rate Limits → Enable IP address forwarding | Off | Kept, IS #386 |
 | Attack Protection → CAPTCHA | Off | Decided against in IS #386 |

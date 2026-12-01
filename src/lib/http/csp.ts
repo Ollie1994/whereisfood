@@ -22,8 +22,8 @@
 //   email step and the TOTP steps, `supabase-browser.ts`). No public page does.
 //
 // No `upgrade-insecure-requests` (Next's guide has it): it would upgrade the local stack's
-// `http://127.0.0.1` requests too, and HSTS with the custom domain is Phase 11's (the plan's
-// Out of Scope).
+// `http://127.0.0.1` requests too, and HSTS with the custom domain is Phase 13's (the Phase 10
+// plan's Out of Scope, renumbered by IS #551).
 
 export const BASEMAP_ASSETS = "https://protomaps.github.io";
 
@@ -46,7 +46,7 @@ export function cspEnv(): CspEnv {
   };
 }
 
-// Every path, `/admin` included. HSTS is Phase 11's (the custom domain). `geolocation=(self)`:
+// Every path, `/admin` included. HSTS is Phase 13's (the custom domain). `geolocation=(self)`:
 // the place picker asks for the admin's position (`useGeolocation.ts`).
 export const STATIC_HEADERS: ReadonlyArray<{ key: string; value: string }> = [
   { key: "X-Content-Type-Options", value: "nosniff" },
