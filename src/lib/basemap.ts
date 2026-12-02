@@ -20,8 +20,16 @@ export const SPRITE_URL = "https://protomaps.github.io/basemaps-assets/sprites/v
 // Swedish labels. For Latin-script places (all of Gothenburg) the generated
 // `text-field` is `name:sv`, then `pgf:name`, then the local `name`; `name:en`
 // is only a fallback for places in other scripts.
+//
+// The background layer, painted wherever no tile is drawn yet, takes the flavour's land
+// colour (`earth`) for its grey (`background`), so a load reads as a blank map filling in
+// (open decision 5, the owner's answer on #566).
 export function basemapLayers(): LayerSpecification[] {
-  return layers(BASEMAP_SOURCE, namedFlavor("light"), { lang: "sv" }).map((layer) => {
+  const flavor = namedFlavor("light");
+  return layers(BASEMAP_SOURCE, flavor, { lang: "sv" }).map((layer) => {
+    if (layer.id === "background" && layer.type === "background") {
+      return { ...layer, paint: { ...layer.paint, "background-color": flavor.earth } };
+    }
     if (layer.id !== "pois" || layer.type !== "symbol") return layer;
     const iconImage = [
       "match",

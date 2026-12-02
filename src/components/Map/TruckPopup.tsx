@@ -16,40 +16,47 @@ export default function TruckPopup({ marker, now, onClose }: TruckPopupProps) {
   const handle = truck.instagram_handle?.replace(/^@/, "");
 
   return (
-    <div className="relative w-64 rounded-lg bg-white p-4 text-gray-900 shadow-lg">
+    <div className="relative w-64 rounded-lg border border-line bg-card p-4 text-ink shadow-lg">
       <button
+        type="button"
         onClick={onClose}
         aria-label="Stäng"
-        className="absolute right-2 top-2 text-gray-400 hover:text-gray-600"
+        className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-xl leading-none text-muted hover:bg-paper hover:text-ink"
       >
         ×
       </button>
 
-      <h2 className="text-lg font-semibold">{truck.name}</h2>
+      <h2 className="pr-8 text-lg font-semibold">{truck.name}</h2>
 
       {truck.cuisine_type && (
-        <p className="text-sm text-gray-500">{truck.cuisine_type}</p>
+        <p className="text-sm text-muted">{truck.cuisine_type}</p>
       )}
 
       {/* Plan #13: a NULL label leaves the line out. */}
       {entry.label && <p className="mt-2 text-sm font-medium">{entry.label}</p>}
 
       <p className="mt-2 text-sm">
-        <span className={marker.status === "open" ? "font-medium text-green-700" : "font-medium"}>
-          {statusText(marker)}
-        </span>
+        {/* Open: a saffron dot and semibold text (open decision 5, #566). */}
+        {marker.status === "open" ? (
+          <span className="font-semibold">
+            <span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full bg-saffron align-middle" />
+            {statusText(marker)}
+          </span>
+        ) : (
+          <span className="font-medium">{statusText(marker)}</span>
+        )}
         {" · "}
         {hoursText(entry, now)}
       </p>
 
-      <p className="mt-1 text-xs text-gray-500">{freshnessText(entry.updated_at, now)}</p>
+      <p className="mt-1 text-xs text-muted">{freshnessText(entry.updated_at, now)}</p>
 
       {handle && (
         <a
           href={`https://instagram.com/${handle}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 inline-block text-sm text-blue-600 hover:underline"
+          className="mt-2 inline-block text-sm underline decoration-saffron decoration-2 underline-offset-4"
         >
           @{handle}
         </a>

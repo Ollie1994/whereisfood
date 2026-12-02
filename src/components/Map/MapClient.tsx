@@ -26,8 +26,10 @@ export default function MapClient() {
   // line at 360 px (Chrome's device mode, `/api/live` blocked, IS #565's PR).
   // `pointer-events-none` on the region and the notice: a tap or a drag on it reaches
   // the marker or the map beneath.
+  // `map-light` (globals.css): the map, its popups and markers, and the notices keep the
+  // light tokens in dark mode (open decision 5, #566).
   return (
-    <div className="relative">
+    <div className="map-light relative">
       <MapView ref={containerRef} />
       <div role="status" className="pointer-events-none absolute inset-x-4 top-4 z-10 flex justify-center">
         {notice && (
