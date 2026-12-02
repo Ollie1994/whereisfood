@@ -9,8 +9,9 @@ export const MAP_UNSUPPORTED = "Kartan kan inte visas i den här webbläsaren.";
 // MapLibre's own UI strings that these maps show, in Swedish (`createBaseMap`'s `locale`):
 // the canvas's accessible name and the attribution button on both maps, the picker's
 // default pin, and the public map's zoom buttons. Its keys and English defaults are
-// `defaultLocale` in maplibre-gl-dev.mjs 6.11.2, and `map-setup.test.ts` checks each key
-// against it, since `locale` is typed `Record<string, string>`. Keys left out stay English,
+// `defaultLocale` in maplibre-gl-dev.mjs 6.11.2, and `map-setup.test.ts` checks each key is
+// defined in the build the app imports, since `locale` is typed `Record<string, string>`.
+// Keys left out stay English,
 // and none of those is shown here (the public popups have their own close button,
 // `closeButton: false`).
 export const MAP_LOCALE = {
