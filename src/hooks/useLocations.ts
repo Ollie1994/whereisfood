@@ -64,9 +64,9 @@ export function useLocations(): {
       if (document.visibilityState === "visible") {
         // Set neither `now` nor `fetchState` here: the map keeps what it showed until
         // this refetch answers. A `now` set here drops entries that ended while hidden
-        // before the new data comes, so the map blinks empty, with the empty-day notice,
-        // even when the refetch then brings markers; and `loading` hides open decision 6's
-        // notice before a good response (both probed in Chrome, PR #192).
+        // before the new data comes: with every entry ended, the map blinked empty with the
+        // empty-day notice, though the refetch could bring markers. And `loading` hides open
+        // decision 6's notice before a good response (both probed in Chrome, PR #192).
         void loader.load();
         startTimers();
       } else {
