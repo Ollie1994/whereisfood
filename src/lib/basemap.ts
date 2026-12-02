@@ -23,8 +23,8 @@ export const SPRITE_URL = "https://protomaps.github.io/basemaps-assets/sprites/v
 //
 // What shows before a tile is drawn: the light flavour's land colour (`earth`), for its grey
 // (`background`), by open decision 5 (the owner's answer on #566). Both maps get it: the
-// style's background layer here, and the map's container (`createBaseMap`), which shows
-// before MapLibre's first frame. The place picker builds its map through `createBaseMap` too.
+// style's background layer here (the picker builds its map through `createBaseMap` too), and
+// their boxes' markup (`MapView`, `PickerMap`), which shows before MapLibre's first frame.
 const FLAVOR = namedFlavor("light");
 export const BASEMAP_BACKGROUND = FLAVOR.earth;
 

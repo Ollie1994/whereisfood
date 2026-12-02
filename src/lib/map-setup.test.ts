@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { namedFlavor } from "@protomaps/basemaps";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GOTHENBURG_BBOX } from "@/lib/geo";
@@ -42,12 +41,12 @@ vi.mock("maplibre-gl", () => {
   };
 });
 
-// `PMTILES_URL` is read when the module loads, so each test loads it afresh.
-// A container with the one property `createBaseMap` touches itself.
+// The container `createBaseMap` passes to the mocked `Map`, which reads nothing of it.
 function container(): HTMLElement {
-  return { style: {} } as HTMLElement;
+  return {} as HTMLElement;
 }
 
+// `PMTILES_URL` is read when the module loads, so each test loads it afresh.
 async function load(tilesUrl = "https://tiles.example/gothenburg.pmtiles") {
   vi.resetModules();
   vi.stubEnv("NEXT_PUBLIC_PMTILES_URL", tilesUrl);
@@ -144,16 +143,6 @@ describe("createBaseMap's Swedish UI strings", () => {
 });
 
 describe("createBaseMap", () => {
-  // Open decision 5 (#566): the land colour shows before MapLibre's first frame too.
-  it("paints the container in the basemap's background colour", async () => {
-    const { createBaseMap } = await load();
-    const { BASEMAP_BACKGROUND } = await import("@/lib/basemap");
-    const el = container();
-    createBaseMap(el);
-    expect(el.style.backgroundColor).toBe(BASEMAP_BACKGROUND);
-    expect(BASEMAP_BACKGROUND).toBe(namedFlavor("light").earth);
-  });
-
   it("returns the map when MapLibre builds one", async () => {
     const { createBaseMap, maplibregl } = await load();
     expect(createBaseMap(container())).toBeInstanceOf(maplibregl.Map);
