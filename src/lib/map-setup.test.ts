@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GOTHENBURG_BBOX } from "@/lib/geo";
@@ -50,6 +50,17 @@ async function load(tilesUrl = "https://tiles.example/gothenburg.pmtiles") {
   return { maplibregl, ...setup };
 }
 
+// One reset for every test, so none depends on the order they run in.
+beforeEach(() => {
+  state.mapError = null;
+  state.options = null;
+  state.calls = [];
+  state.controls = [];
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 describe("mapBounds", () => {
   it("gives GOTHENBURG_BBOX as [[west, south], [east, north]], longitude first", async () => {
     const { mapBounds } = await load();
@@ -66,16 +77,6 @@ describe("mapBounds", () => {
 });
 
 describe("createBaseMap's bounds, rotation and zoom control", () => {
-  beforeEach(() => {
-    state.mapError = null;
-    state.options = null;
-    state.calls = [];
-    state.controls = [];
-  });
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("holds the map to mapBounds() with drag rotation and touch pitch off", async () => {
     const { createBaseMap, mapBounds } = await load();
     createBaseMap({} as HTMLElement);
@@ -109,52 +110,34 @@ describe("createBaseMap's bounds, rotation and zoom control", () => {
 });
 
 describe("createBaseMap's Swedish UI strings", () => {
-  beforeEach(() => {
-    state.mapError = null;
-    state.options = null;
-  });
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("passes MAP_LOCALE as MapLibre's locale", async () => {
     const { createBaseMap } = await load();
     createBaseMap({} as HTMLElement);
-    expect(state.options).toMatchObject({
-      locale: {
-        "Map.Title": "Karta",
-        "AttributionControl.ToggleAttribution": "Visa eller dölj källor",
-        "Marker.Title": "Nål",
-        "NavigationControl.ZoomIn": "Zooma in",
-        "NavigationControl.ZoomOut": "Zooma ut",
-      },
+    // The exact set: a key added to or dropped from `MAP_LOCALE` is a change to this test.
+    expect(state.options?.locale).toEqual({
+      "Map.Title": "Karta",
+      "AttributionControl.ToggleAttribution": "Visa eller dölj källor",
+      "Marker.Title": "Nål",
+      "NavigationControl.ZoomIn": "Zooma in",
+      "NavigationControl.ZoomOut": "Zooma ut",
     });
   });
 
   // `locale` is typed `Record<string, string>` and MapLibre doesn't export its keys, so a
-  // misspelled or renamed key would silently stay English: each is looked up in the installed
-  // package's `defaultLocale`.
-  it("uses only keys of the installed MapLibre's defaultLocale", () => {
-    const source = readFileSync(
-      join(process.cwd(), "node_modules/maplibre-gl/dist/maplibre-gl-dev.mjs"),
+  // misspelled or renamed key would silently stay English: each is looked up as `"<key>":` in
+  // the build the app imports (the package's `.` export, `dist/maplibre-gl.mjs`), found from
+  // this file, not the working directory.
+  it("uses only keys the installed MapLibre's shipped build defines", () => {
+    const shipped = readFileSync(
+      fileURLToPath(new URL("../../node_modules/maplibre-gl/dist/maplibre-gl.mjs", import.meta.url)),
       "utf8",
     );
-    const block = source.match(/const defaultLocale = \{([\s\S]*?)\n\};/)?.[1];
-    expect(block).toBeDefined();
-    const keys = new Set([...block!.matchAll(/^\s*"([^"]+)":/gm)].map((match) => match[1]));
-    expect(keys.has("NavigationControl.ZoomIn")).toBe(true);
-    for (const key of Object.keys(MAP_LOCALE)) expect(keys, key).toContain(key);
+    expect(shipped).toContain(`"NavigationControl.ZoomIn":`);
+    for (const key of Object.keys(MAP_LOCALE)) expect(shipped, key).toContain(`"${key}":`);
   });
 });
 
 describe("createBaseMap", () => {
-  beforeEach(() => {
-    state.mapError = null;
-  });
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("returns the map when MapLibre builds one", async () => {
     const { createBaseMap, maplibregl } = await load();
     expect(createBaseMap({} as HTMLElement)).toBeInstanceOf(maplibregl.Map);

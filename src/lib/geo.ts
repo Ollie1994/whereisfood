@@ -8,7 +8,9 @@
 //      outside it (`pinFrom`, `admin-place.ts`), and the admin routes refuse a
 //      location outside it (`validators/location.ts`).
 //   3. Both maps: `mapBounds()` (`map-setup.ts`) holds them to it as `maxBounds`, and the
-//      tile file is cut to it (`SETUP.md`, "2. Get the map tiles"; IS #563, #564).
+//      tile file is cut to it (IS #563, #564). The cut takes a copy: the `--bbox` in
+//      `SETUP.md`'s "2. Get the map tiles" command, which nothing checks against this one,
+//      so a change here changes that command too, and the tiles are cut again.
 //
 // Two copies would drift, and a drifted box fails silently in the direction that
 // matters least visibly: it accepts a wrong pin rather than rejecting a right one.
