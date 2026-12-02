@@ -380,7 +380,6 @@ To refresh it:
 4. Upload it to the bucket under the same name, and run the two `curl` checks, both as
    `SETUP.md`'s "Map tiles on R2" says. They pass with the old file too, so also run step 1's
    `etag` command again: it must answer a different `etag`, or R2 still serves the old object.
-   Then correct the size `SETUP.md`'s "2. Get the map tiles" gives for the deploys' file.
 5. Look at production's `/karta` in the window already signed in: open DevTools, tick "Disable
    cache", then reload `/karta`, so the map loads afresh, and check in the Network tab that the
    `.pmtiles` responses don't come from the cache (`CLAUDE.md`, "Green gates don't show the map

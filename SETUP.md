@@ -71,15 +71,17 @@ Replace `YYYYMMDD` with a recent build date from
 per daily build. Only recent builds are kept, so an old date returns 404. **Don't use
 that page's "download" link:** it's the whole planet (about 140 GB). The extract
 command fetches only the tiles that touch the box. `--maxzoom=14` matches the file deploys use
-("Map tiles on R2", below), which this command cut: its header's bounds are this command's box,
-`GOTHENBURG_BBOX`, its `maxzoom` 14, and it is 17.4 MB (IS #563).
+("Map tiles on R2", below). That file was cut by this command: its header gives the `--bbox`
+above as its bounds, and `maxzoom` 14.
 Without the flag the file is larger, with more street-level detail.
 
 ### 3. Environment
 
 Start the local Supabase stack first with `npx supabase start` (needs Docker). On a
 fresh database it applies the migrations and `supabase/seed.sql`; `npx supabase db
-reset` re-applies both later. A local database created before Phase 5 still records
+reset` re-applies both later, replacing every local row: the trucks and entries made on the
+local `/admin`, and the Auth users, the admin and its TOTP factor among them ("5. Create the
+admin user"). A local database created before Phase 5 still records
 the old migrations as applied: run `npx supabase db reset` once. Then:
 
 ```bash
@@ -96,9 +98,8 @@ cp .env.example .env.local
 Without the stack, the URL or the service-role key, the basemap still draws, but
 `/api/live` fails, so the map shows no markers and says it couldn't fetch the
 trucks. The seed's one entry for today spans the hour before `npx supabase db reset`
-to 12 hours after it, so run a reset first to see a marker. The reset also deletes the local
-admin and its TOTP factor ("5. Create the admin user"); with an admin set up, enter an entry
-for today on the local `/admin` instead.
+to 12 hours after it, so run a reset first to see a marker, or, with an admin set up, enter an
+entry for today on the local `/admin` instead.
 
 ### 4. Run
 
