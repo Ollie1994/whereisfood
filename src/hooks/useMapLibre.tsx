@@ -148,7 +148,11 @@ export function useMapLibre(
   useEffect(() => {
     const layer = layerRef.current;
     if (!containerRef.current) return;
-    const created = createBaseMap(containerRef.current);
+    // The zoom buttons are the public map's only: the picker has none (the Phase 11 plan).
+    // A limit until the header issue (#567) places the header and notices around them: at
+    // phone width the status notice (`MapClient`, `z-10`) can lie over them; taps pass
+    // through it (`pointer-events-none`).
+    const created = createBaseMap(containerRef.current, undefined, { zoomControl: true });
     // Each run's own outcome: a dev re-run (StrictMode, Fast Refresh) that builds a map
     // clears an earlier failure.
     setFailed(created === NO_WEBGL2);

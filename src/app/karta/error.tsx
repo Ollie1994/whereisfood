@@ -14,7 +14,8 @@ import { pageTitle } from "@/lib/titles";
 // A limit: MapLibre cleans up only a throw from its `_setupPainter` (maplibre-gl-dev.mjs
 // 6.11.2, 24552–24557). A throw later in its constructor leaves that half-built map, which
 // `createBaseMap` never gets to remove, and each "Försök igen" that throws again leaves one
-// more.
+// more. So does a throw from `createBaseMap`'s own calls on the built map (turning rotation
+// off, adding the zoom control), which run before it returns the map (IS #564).
 //
 // The message takes focus on mount and `<title>` names the page, as `ErrorNotice` does (IS
 // #438). A "Försök igen" that threw again focused it again (headless Chrome on `npm start`,
