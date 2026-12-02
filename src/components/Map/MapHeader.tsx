@@ -10,21 +10,26 @@ import { ABOUT_PATH, PRIVACY_PATH } from "@/lib/paths";
 // `MapClient`, never by `karta/page.tsx`, whose gate removal returns it to `<MapClient />`
 // alone (`CLAUDE.md`, "The soft-launch gate"). #569's "Karta / Lista" toggle goes between the
 // name and the links.
+//
+// The name is the page's one heading. Each link is 44 px tall (`min-h-11`), the bar's height
+// less its padding, so a tap above or below the word still lands on it.
+const LINK = "inline-flex min-h-11 items-center px-1 underline decoration-saffron decoration-2 underline-offset-4";
+
 export default function MapHeader() {
   return (
     <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-paper px-4 text-ink">
-      <p className="inline-flex items-center gap-2 font-semibold">
+      <h1 className="inline-flex items-center gap-2 font-semibold">
         <VamLogo size={32} />
         Var är maten
-      </p>
-      <nav className="flex items-center gap-2 text-sm">
-        <Link href={ABOUT_PATH} className="underline decoration-saffron decoration-2 underline-offset-4">
+      </h1>
+      <nav className="flex items-center gap-1 text-sm">
+        <Link href={ABOUT_PATH} className={LINK}>
           Om
         </Link>
         <span aria-hidden="true" className="text-muted">
           ·
         </span>
-        <Link href={PRIVACY_PATH} className="underline decoration-saffron decoration-2 underline-offset-4">
+        <Link href={PRIVACY_PATH} className={LINK}>
           Integritet
         </Link>
       </nav>
