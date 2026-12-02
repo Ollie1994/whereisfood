@@ -572,8 +572,8 @@ so it is no substitute (PR #138).
 **Schema controls: `node scripts/controls.mjs`.** Each `tests/controls/*.sql`
 removes or narrows one term of a guard in the schema; the runner applies it, runs the
 integration tests its header names, checks they went red (or, for a `green:` control,
-stayed green), and restores the database with `npx supabase db reset`, which deletes the local
-admin too (`SETUP.md`, "5. Create the admin user"). CI's required
+stayed green), and restores the database with `npx supabase db reset`, which replaces every local
+row, the local admin included (`SETUP.md`, "3. Environment"). CI's required
 `controls` check runs the full set on a PR that changes a path a `TRIGGERS` entry in
 `scripts/controls-trigger.mjs` covers, and on every PR into `main`, and `--check` (parses
 the files, touches nothing) on the rest (#288). Run it by hand while writing a control or a

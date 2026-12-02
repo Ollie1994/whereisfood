@@ -1266,7 +1266,8 @@ exists one found in-house, is fixed without a public issue or PR until it ships 
    (GitHub's docs). First stop the main clone's local stack (`npx supabase stop` there) and run
    `npx supabase start` and `npx supabase db reset` from the fork's clone: both clones share
    `config.toml`'s `project_id`, so a running stack would be the main clone's, without the
-   fix's migrations. Then: `npx next typegen`, then `npx tsc --noEmit`; `npm run lint`;
+   fix's migrations. The reset replaces every local row, the main clone's local admin included
+   (`SETUP.md`, "3. Environment"). Then: `npx next typegen`, then `npx tsc --noEmit`; `npm run lint`;
    `npm audit --omit=dev --audit-level=high` and `npm audit --audit-level=critical`;
    `npm run test:all`; Supabase's security advisor as the `integration` job runs it;
    `npm run build`, then `node scripts/smoke.mjs <Local: URL>` against `npm start`;

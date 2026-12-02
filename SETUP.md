@@ -71,8 +71,7 @@ Replace `YYYYMMDD` with a recent build date from
 per daily build. Only recent builds are kept, so an old date returns 404. **Don't use
 that page's "download" link:** it's the whole planet (about 140 GB). The extract
 command fetches only the tiles that touch the box. `--maxzoom=14` matches the file deploys use
-("Map tiles on R2", below). That file was cut by this command: its header gives the `--bbox`
-above as its bounds, and `maxzoom` 14.
+("Map tiles on R2", below), which was cut by this command.
 Without the flag the file is larger, with more street-level detail.
 
 ### 3. Environment
@@ -98,8 +97,10 @@ cp .env.example .env.local
 Without the stack, the URL or the service-role key, the basemap still draws, but
 `/api/live` fails, so the map shows no markers and says it couldn't fetch the
 trucks. The seed's one entry for today spans the hour before `npx supabase db reset`
-to 12 hours after it, so run a reset first to see a marker, or, with an admin set up, enter an
-entry for today on the local `/admin` instead.
+to 12 hours after it. With an admin set up ("5. Create the admin user"), enter an entry for
+today on the local `/admin` to see a marker. Without one, a reset brings the seed's entry back,
+and section 5 then creates the admin `/karta` needs (it shows only to the admin until the full
+launch, "4. Run").
 
 ### 4. Run
 
