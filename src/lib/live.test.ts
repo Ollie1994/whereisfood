@@ -694,11 +694,38 @@ describe("noticeText", () => {
     ["loading", 0, null],
     ["loading", 2, null],
     ["ok", 2, null],
-    ["ok", 0, "Inga foodtrucks idag"],
+    ["ok", 0, "Inga foodtruckar på kartan just nu"],
     ["failing", 2, "Kunde inte uppdatera"],
-    ["failing", 0, "Kunde inte hämta foodtrucks. Försöker igen…"],
+    ["failing", 0, "Kunde inte hämta foodtruckar. Försöker igen…"],
   ] as const)("%s with %i markers → %s", (fetchState, markerCount, text) => {
     expect(noticeText(fetchState, markerCount)).toBe(text);
+  });
+
+  // The plan's #21: in the evening, once every entry of the day has ended, `todaysEntries`
+  // drops them all, so `markerFor` gives no marker and the map says the empty-day text, which
+  // must be true then too. The count `MapClient` passes is the size of `useLocations`'
+  // `markerFor(entries, now)`.
+  it("says the empty-day text in the evening, after the day's last entry has ended", () => {
+    const day = [
+      truck("a", { starts_at: "2026-10-31T11:00:00+01:00", ends_at: "2026-10-31T14:00:00+01:00" }),
+      truck("b", { starts_at: "2026-10-31T16:00:00+01:00", ends_at: "2026-10-31T19:00:00+01:00" }),
+    ];
+    const noon = new Date("2026-10-31T12:00:00+01:00");
+    expect(markerFor(day, noon).size).toBe(2);
+    expect(noticeText("ok", markerFor(day, noon).size)).toBeNull();
+
+    const evening = new Date("2026-10-31T19:30:00+01:00");
+    expect(todaysEntries(day, evening)).toEqual([]);
+    expect(markerFor(day, evening).size).toBe(0);
+    expect(noticeText("ok", markerFor(day, evening).size)).toBe("Inga foodtruckar på kartan just nu");
+  });
+
+  // Ended exactly at `now` counts as ended (`ends_at > now` keeps an entry).
+  it("counts an entry ending exactly at now as ended", () => {
+    const day = [truck("a", { starts_at: "2026-10-31T16:00:00+01:00", ends_at: "2026-10-31T19:00:00+01:00" })];
+    const end = new Date("2026-10-31T19:00:00+01:00");
+    expect(markerFor(day, end).size).toBe(0);
+    expect(noticeText("ok", markerFor(day, end).size)).toBe("Inga foodtruckar på kartan just nu");
   });
 
   // A map the browser can't draw wins over every fetch notice, and over none (IS #246).

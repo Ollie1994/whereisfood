@@ -369,8 +369,11 @@ export function freshnessText(updatedAt: string, now: Date): string {
 export function noticeText(fetchState: FetchState, markerCount: number, mapFailed = false): string | null {
   if (mapFailed) return MAP_UNSUPPORTED;
   if (fetchState === "failing") {
-    return markerCount === 0 ? "Kunde inte hämta foodtrucks. Försöker igen…" : "Kunde inte uppdatera";
+    return markerCount === 0 ? "Kunde inte hämta foodtruckar. Försöker igen…" : "Kunde inte uppdatera";
   }
-  if (fetchState === "ok" && markerCount === 0) return "Inga foodtrucks idag";
+  // True both on a day with nothing entered and in the evening once every entry has ended:
+  // `/api/live` and `todaysEntries` drop ended entries, so the two look alike here (the
+  // Phase 11 plan's #21; `live.test.ts`, the evening case).
+  if (fetchState === "ok" && markerCount === 0) return "Inga foodtruckar på kartan just nu";
   return null;
 }
