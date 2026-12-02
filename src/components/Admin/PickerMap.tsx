@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { ALERT } from "@/components/Admin/styles";
 import { usePickerMap } from "@/hooks/usePickerMap";
 import { PICKER_TEXTS, type Pin } from "@/lib/admin-place";
+import { BASEMAP_BACKGROUND } from "@/lib/basemap";
 
 export interface PickerMapProps {
   pin: Pin | null;
@@ -21,5 +22,12 @@ export default function PickerMap({ pin, onTap }: PickerMapProps) {
       </p>
     );
   }
-  return <div ref={containerRef} className="h-72 w-full overflow-hidden rounded-md border border-foreground/30" />;
+  // The basemap's background colour before MapLibre's first frame, as `MapView`'s (#566).
+  return (
+    <div
+      ref={containerRef}
+      className="h-72 w-full overflow-hidden rounded-md border border-foreground/30"
+      style={{ backgroundColor: BASEMAP_BACKGROUND }}
+    />
+  );
 }

@@ -7,9 +7,11 @@ import TruckPopup from "@/components/Map/TruckPopup";
 import { planMarkers, statusText, type MarkerEntry, type PixelOffset, type TruckId } from "@/lib/live";
 import { NO_WEBGL2, createBaseMap } from "@/lib/map-setup";
 
-// Open is filled, later is outlined (plan, open decision 8). The colour and size are
-// placeholders until the owner has looked at them on the map.
-const MARKER_COLOR = "#16a34a";
+// Open is filled, later is outlined (plan, open decision 8), in Väm's saffron with the
+// card's white, 18 px (open decision 5 and the size, the owner's answers on #566). The
+// variables are globals.css', read through `map-light` on `MapClient`.
+const MARKER_COLOR = "var(--saffron)";
+const MARKER_RING = "var(--card)";
 
 type OpenPopup = { truckId: TruckId; popup: maplibregl.Popup; root: Root };
 
@@ -34,8 +36,8 @@ function lngLatOf({ entry }: MarkerEntry): [number, number] {
 // The look and the accessible name follow the entry: "Burgarbilen, Öppet nu".
 function styleMarkerElement(el: HTMLElement, marker: MarkerEntry) {
   const open = marker.status === "open";
-  el.style.background = open ? MARKER_COLOR : "#ffffff";
-  el.style.border = open ? "2px solid #ffffff" : `3px solid ${MARKER_COLOR}`;
+  el.style.background = open ? MARKER_COLOR : MARKER_RING;
+  el.style.border = open ? `2px solid ${MARKER_RING}` : `3px solid ${MARKER_COLOR}`;
   el.setAttribute("aria-label", `${marker.entry.truck.name}, ${statusText(marker)}`);
 }
 

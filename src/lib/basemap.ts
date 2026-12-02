@@ -20,8 +20,19 @@ export const SPRITE_URL = "https://protomaps.github.io/basemaps-assets/sprites/v
 // Swedish labels. For Latin-script places (all of Gothenburg) the generated
 // `text-field` is `name:sv`, then `pgf:name`, then the local `name`; `name:en`
 // is only a fallback for places in other scripts.
+//
+// What shows before a tile is drawn: the light flavour's land colour (`earth`), for its grey
+// (`background`), by open decision 5 (the owner's answer on #566). Both maps get it: the
+// style's background layer here (the picker builds its map through `createBaseMap` too), and
+// their boxes' markup (`MapView`, `PickerMap`), which shows before MapLibre's first frame.
+const FLAVOR = namedFlavor("light");
+export const BASEMAP_BACKGROUND = FLAVOR.earth;
+
 export function basemapLayers(): LayerSpecification[] {
-  return layers(BASEMAP_SOURCE, namedFlavor("light"), { lang: "sv" }).map((layer) => {
+  return layers(BASEMAP_SOURCE, FLAVOR, { lang: "sv" }).map((layer) => {
+    if (layer.id === "background" && layer.type === "background") {
+      return { ...layer, paint: { ...layer.paint, "background-color": BASEMAP_BACKGROUND } };
+    }
     if (layer.id !== "pois" || layer.type !== "symbol") return layer;
     const iconImage = [
       "match",
