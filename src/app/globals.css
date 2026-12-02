@@ -6,8 +6,8 @@
 }
 
 /* The public pages' warm palette (IS #483), from the logo's charcoal, cream and saffron (IS
-   #481), used by `PublicShell`, `/om` and `/karta`'s header (`MapHeader`, IS #567), which follow
-   dark mode (`git grep`, PR for IS #483), and by the map's
+   #481), used by `PublicShell` and `/om` (`git grep`, PR for IS #483), and `/karta`'s header
+   (`MapHeader`, IS #567), all following dark mode, and by the map's
    popup, notices, markers and zoom buttons and `/karta`'s error page, through `.map-light`
    below (IS #566). `--background` and `--foreground` are `body`'s (every page's backdrop)
    and the admin's colours. Dark

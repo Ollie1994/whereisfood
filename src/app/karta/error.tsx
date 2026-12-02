@@ -17,10 +17,12 @@ import { pageTitle } from "@/lib/titles";
 // more. So does a throw from `createBaseMap`'s own calls on the built map (turning rotation
 // off, adding the zoom control), which run before it returns the map (IS #564).
 //
-// A limit: it replaces the page, `MapClient`'s header with it (#567), so it shows no name and
-// no links to `/om` or `/integritet`; the browser's back button and address bar remain.
+// A limit: it replaces the page, `MapClient`'s header with it (#567), so it shows no name, no
+// heading and no links to `/om` or `/integritet`; the browser's back button and address bar
+// remain.
 //
-// The message takes focus on mount and `<title>` names the page, as `ErrorNotice` does (IS
+// The message (a `<p>`, where `ErrorNotice` focuses an `<h1>`) takes focus on mount and
+// `<title>` names the page, as `ErrorNotice` does (IS
 // #438). A "Försök igen" that threw again focused it again (headless Chrome on `npm start`,
 // IS #438's PR); one that succeeds wasn't probed here.
 export default function MapError({ retry }: { retry: () => void }) {

@@ -11,9 +11,12 @@ import { ABOUT_PATH, PRIVACY_PATH } from "@/lib/paths";
 // alone (`CLAUDE.md`, "The soft-launch gate"). #569's "Karta / Lista" toggle goes between the
 // name and the links.
 //
-// The name is the page's one heading. Each link is 44 px tall (`min-h-11`), the bar's height
-// less its padding, so a tap above or below the word still lands on it.
-const LINK = "inline-flex min-h-11 items-center px-1 underline decoration-saffron decoration-2 underline-offset-4";
+// The name is the page's `h1` (an open popup adds the truck's name as an `h2`). The logo inside
+// it is labelled "Väm", so the heading's name is "Väm Var är maten", as `PublicShell`'s link's
+// is. Each link is at least 44 by 44 px (`min-h-11 min-w-11`), inside the bar's 56 px, so a tap
+// beside or above the word still lands on it.
+const LINK =
+  "inline-flex min-h-11 min-w-11 items-center justify-center px-1 underline decoration-saffron decoration-2 underline-offset-4";
 
 export default function MapHeader() {
   return (
