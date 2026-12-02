@@ -1,7 +1,7 @@
 "use client";
 
 import MapHeader from "@/components/Map/MapHeader";
-import { MAP_NOTICE } from "@/components/Map/styles";
+import { MAP_FRAME, MAP_NOTICE } from "@/components/Map/styles";
 import { useFocusOnMount } from "@/hooks/useFocusOnMount";
 import { pageTitle } from "@/lib/titles";
 
@@ -19,8 +19,10 @@ import { pageTitle } from "@/lib/titles";
 // off, adding the zoom control), which run before it returns the map (IS #564).
 //
 // It replaces the page, `MapClient`'s header with it, so it renders `MapHeader` itself, in
-// `MapClient`'s frame (`h-dvh`, no page scroll): the name, the page's `h1`, and the links to
-// `/om` and `/integritet` stay (#567).
+// `MAP_FRAME` as `MapClient` does; a notice taller than the space left scrolls inside its own
+// region (`overflow-auto`). The name, the page's `h1`, and the links to `/om` and
+// `/integritet` stay (#567; `error.test.tsx`). A limit: a throw from `MapHeader` itself throws
+// again here and reaches the root error page, which has no header.
 //
 // The message (a `<p>`, where `ErrorNotice` focuses an `<h1>`) takes focus on mount and
 // `<title>` names the page, as `ErrorNotice` does (IS
@@ -29,13 +31,13 @@ import { pageTitle } from "@/lib/titles";
 export default function MapError({ retry }: { retry: () => void }) {
   const message = useFocusOnMount<HTMLParagraphElement>();
   return (
-    <div className="flex h-dvh flex-col">
+    <div className={MAP_FRAME}>
       <title>{pageTitle("Något gick fel")}</title>
       <MapHeader />
       {/* `map-light`, as on `MapClient`: the notice keeps the map's light tokens in dark mode,
           though this page renders without the map (open decision 5, the owner's answer on
           #566). */}
-      <div className="map-light flex min-h-0 flex-1 items-start justify-center px-4 pt-4">
+      <div className="map-light flex min-h-0 flex-1 items-start justify-center overflow-auto px-4 pt-4">
         <div className={`${MAP_NOTICE} border border-line`}>
           <p ref={message} tabIndex={-1} className="focus:outline-none">
             Något gick fel, och kartan kan inte visas just nu.
