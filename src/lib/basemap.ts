@@ -23,7 +23,8 @@ export const SPRITE_URL = "https://protomaps.github.io/basemaps-assets/sprites/v
 //
 // The background layer, painted wherever no tile is drawn yet, takes the flavour's land
 // colour (`earth`) for its grey (`background`), so a load reads as a blank map filling in
-// (open decision 5, the owner's answer on #566).
+// (open decision 5, the owner's answer on #566). Both maps get it: the place picker builds
+// its map through `createBaseMap` too.
 export function basemapLayers(): LayerSpecification[] {
   const flavor = namedFlavor("light");
   return layers(BASEMAP_SOURCE, flavor, { lang: "sv" }).map((layer) => {

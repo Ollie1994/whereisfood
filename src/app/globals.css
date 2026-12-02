@@ -6,9 +6,11 @@
 }
 
 /* The public pages' warm palette (IS #483), from the logo's charcoal, cream and saffron (IS
-   #481), used by `PublicShell` and `/om` (`git grep`, PR for IS #483); `--background` and
-   `--foreground` stay as they were for the admin and the map. Dark mode's paper (#26221c) is
-   lighter than the logo's disc (#17191F), which IS #481 left nearly matching the old dark page. */
+   #481), used by `PublicShell` and `/om` (`git grep`, PR for IS #483), and by the map's
+   popup, notices, markers and zoom buttons and `/karta`'s error page, through `.map-light`
+   below (IS #566); `--background` and `--foreground` stay as they were for the admin. Dark
+   mode's paper (#26221c) is lighter than the logo's disc (#17191F), which IS #481 left nearly
+   matching the old dark page. */
 :root {
   --light-paper: #fff8ec;
   --light-card: #ffffff;
@@ -64,12 +66,15 @@ body {
   --ink: var(--light-ink);
   --muted: var(--light-muted);
   --line: var(--light-line);
+  /* Text with no colour of its own, such as the attribution's "©" between its links, would
+     inherit `body`'s dark-mode `--foreground` otherwise. */
+  color: var(--ink);
 }
 
-/* MapLibre's zoom buttons (`createBaseMap`'s `zoomControl`, the public map only). */
+/* MapLibre's zoom buttons (`createBaseMap`'s `zoomControl`, the public map only). No border:
+   MapLibre's own ring (`box-shadow`) frames the group, and its corner radii assume none. */
 .map-light .maplibregl-ctrl-group {
   background: var(--card);
-  border: 1px solid var(--line);
 }
 
 .map-light .maplibregl-ctrl-group button + button {
