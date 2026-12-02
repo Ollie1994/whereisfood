@@ -1,4 +1,4 @@
-// The Gothenburg bounding box — ONE definition, for two consumers:
+// The Gothenburg bounding box — ONE definition, for three consumers:
 //
 //   1. `spots.test.ts` asserts every known spot falls inside it, which catches
 //      typos and the lat/lng transposition that would otherwise land a pin in the
@@ -7,6 +7,8 @@
 //   2. The admin's location entry: the place picker refuses a map tap or GPS fix
 //      outside it (`pinFrom`, `admin-place.ts`), and the admin routes refuse a
 //      location outside it (`validators/location.ts`).
+//   3. Both maps: `mapBounds()` (`map-setup.ts`) holds them to it as `maxBounds`, and the
+//      tile file is cut to it (`SETUP.md`, "2. Get the map tiles"; IS #563, #564).
 //
 // Two copies would drift, and a drifted box fails silently in the direction that
 // matters least visibly: it accepts a wrong pin rather than rejecting a right one.
