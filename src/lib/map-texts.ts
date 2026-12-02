@@ -4,3 +4,16 @@
 
 // When the browser gives MapLibre no WebGL2 context (`createBaseMap`'s `NO_WEBGL2`).
 export const MAP_UNSUPPORTED = "Kartan kan inte visas i den här webbläsaren.";
+
+// MapLibre's own UI strings that these maps show, in Swedish (`createBaseMap`'s `locale`):
+// the canvas's accessible name and the attribution button on both maps, the picker's
+// default pin, and the public map's zoom buttons. Its keys and English defaults are
+// `defaultLocale` in maplibre-gl-dev.mjs 6.11.2; keys left out stay English, and none of
+// those is shown here (the public popups have their own close button, `closeButton: false`).
+export const MAP_LOCALE = {
+  "Map.Title": "Karta",
+  "AttributionControl.ToggleAttribution": "Visa eller dölj källor",
+  "Marker.Title": "Nål",
+  "NavigationControl.ZoomIn": "Zooma in",
+  "NavigationControl.ZoomOut": "Zooma ut",
+};

@@ -3,6 +3,7 @@ import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import { BASEMAP_SOURCE, SPRITE_URL, basemapLayers } from "@/lib/basemap";
 import { GOTHENBURG_BBOX } from "@/lib/geo";
+import { MAP_LOCALE } from "@/lib/map-texts";
 import { workerUrl } from "@/lib/maplibre-worker.mjs";
 
 // The basemap's setup, shared by the public map (`useMapLibre`) and the admin's place picker
@@ -64,7 +65,13 @@ export function createBaseMap(
       container,
       center: view.center,
       zoom: view.zoom,
+      // A limit: a pin near the north, east or west edge can be partly cut off in the
+      // picker: its default marker is drawn around a point 14 px above the pin's own
+      // (`Marker`'s default offset, maplibre-gl-dev.mjs 6.11.2, line 28348), and the view
+      // can't pass the edge.
+      // A wider box for the view alone is the second copy the plan's #16 rejects.
       maxBounds: mapBounds(),
+      locale: MAP_LOCALE,
       // Right-drag and Ctrl+drag: `dragRotate` holds both mouse rotate and mouse pitch.
       dragRotate: false,
       touchPitch: false,

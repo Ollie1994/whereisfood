@@ -73,6 +73,20 @@ describe("createBaseMap's bounds, rotation and zoom control", () => {
     vi.unstubAllEnvs();
   });
 
+  it("gives MapLibre's UI strings in Swedish", async () => {
+    const { createBaseMap } = await load();
+    createBaseMap({} as HTMLElement);
+    expect(state.options).toMatchObject({
+      locale: {
+        "Map.Title": "Karta",
+        "AttributionControl.ToggleAttribution": "Visa eller dölj källor",
+        "Marker.Title": "Nål",
+        "NavigationControl.ZoomIn": "Zooma in",
+        "NavigationControl.ZoomOut": "Zooma ut",
+      },
+    });
+  });
+
   it("holds the map to mapBounds() with drag rotation and touch pitch off", async () => {
     const { createBaseMap, mapBounds } = await load();
     createBaseMap({} as HTMLElement);
