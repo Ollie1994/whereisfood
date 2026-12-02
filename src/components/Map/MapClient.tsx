@@ -28,7 +28,7 @@ export default function MapClient() {
   // `pointer-events-none` on the region and the notice: a tap or a drag on it reaches
   // the marker or the map beneath. `top-20` (80 px) puts it below MapLibre's zoom buttons,
   // which end 68 px down (maplibre-gl.css: a 10 px margin, two 29 px buttons), so it covers
-  // neither (#567), at the full width the measurement above was made at.
+  // neither, at any width (#567; at phone width, the owner's browser check).
   // `map-light` (globals.css): the map, its popups and markers, and the notices keep the
   // light tokens in dark mode (open decision 5, #566); the header outside it follows dark
   // mode. The header bar and the map fill the viewport (`h-dvh`), with no page scroll.

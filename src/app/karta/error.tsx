@@ -1,5 +1,6 @@
 "use client";
 
+import MapHeader from "@/components/Map/MapHeader";
 import { MAP_NOTICE } from "@/components/Map/styles";
 import { useFocusOnMount } from "@/hooks/useFocusOnMount";
 import { pageTitle } from "@/lib/titles";
@@ -17,9 +18,9 @@ import { pageTitle } from "@/lib/titles";
 // more. So does a throw from `createBaseMap`'s own calls on the built map (turning rotation
 // off, adding the zoom control), which run before it returns the map (IS #564).
 //
-// A limit: it replaces the page, `MapClient`'s header with it (#567), so it shows no name, no
-// heading and no links to `/om` or `/integritet`; the browser's back button and address bar
-// remain.
+// It replaces the page, `MapClient`'s header with it, so it renders `MapHeader` itself, in
+// `MapClient`'s frame (`h-dvh`, no page scroll): the name, the page's `h1`, and the links to
+// `/om` and `/integritet` stay (#567).
 //
 // The message (a `<p>`, where `ErrorNotice` focuses an `<h1>`) takes focus on mount and
 // `<title>` names the page, as `ErrorNotice` does (IS
@@ -28,21 +29,25 @@ import { pageTitle } from "@/lib/titles";
 export default function MapError({ retry }: { retry: () => void }) {
   const message = useFocusOnMount<HTMLParagraphElement>();
   return (
-    // `map-light`, as on `MapClient`: the notice keeps the map's light tokens in dark mode,
-    // though this page renders without the map (open decision 5, the owner's answer on #566).
-    <div className="map-light flex h-screen w-full items-start justify-center px-4 pt-4">
+    <div className="flex h-dvh flex-col">
       <title>{pageTitle("Något gick fel")}</title>
-      <div className={`${MAP_NOTICE} border border-line`}>
-        <p ref={message} tabIndex={-1} className="focus:outline-none">
-          Något gick fel, och kartan kan inte visas just nu.
-        </p>
-        <button
-          type="button"
-          onClick={() => retry()}
-          className="mt-2 rounded-md border border-muted px-3 py-1 font-medium hover:bg-line"
-        >
-          Försök igen
-        </button>
+      <MapHeader />
+      {/* `map-light`, as on `MapClient`: the notice keeps the map's light tokens in dark mode,
+          though this page renders without the map (open decision 5, the owner's answer on
+          #566). */}
+      <div className="map-light flex min-h-0 flex-1 items-start justify-center px-4 pt-4">
+        <div className={`${MAP_NOTICE} border border-line`}>
+          <p ref={message} tabIndex={-1} className="focus:outline-none">
+            Något gick fel, och kartan kan inte visas just nu.
+          </p>
+          <button
+            type="button"
+            onClick={() => retry()}
+            className="mt-2 rounded-md border border-muted px-3 py-1 font-medium hover:bg-line"
+          >
+            Försök igen
+          </button>
+        </div>
       </div>
     </div>
   );
