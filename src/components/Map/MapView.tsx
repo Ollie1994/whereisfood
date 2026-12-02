@@ -11,6 +11,6 @@ interface MapViewProps {
 // notice that the map can't be drawn.
 export default function MapView({ ref }: MapViewProps) {
   return (
-    <div ref={ref} className="relative h-screen w-full" style={{ backgroundColor: BASEMAP_BACKGROUND }} />
+    <div ref={ref} className="relative h-full w-full" style={{ backgroundColor: BASEMAP_BACKGROUND }} />
   );
 }

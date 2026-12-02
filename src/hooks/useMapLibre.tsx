@@ -151,9 +151,7 @@ export function useMapLibre(
     const layer = layerRef.current;
     if (!containerRef.current) return;
     // The zoom buttons are the public map's only: the picker has none (the Phase 11 plan).
-    // A limit until the header issue (#567) places the header and notices around them: at
-    // phone width the status notice (`MapClient`, `z-10`) can lie over them; taps pass
-    // through it (`pointer-events-none`).
+    // The status notice sits below them (`MapClient`'s `top-20`, #567).
     const created = createBaseMap(containerRef.current, undefined, { zoomControl: true });
     // Each run's own outcome: a dev re-run (StrictMode, Fast Refresh) that builds a map
     // clears an earlier failure.
