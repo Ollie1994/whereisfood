@@ -23,8 +23,8 @@ import { pageTitle } from "@/lib/titles";
 export default function MapError({ retry }: { retry: () => void }) {
   const message = useFocusOnMount<HTMLParagraphElement>();
   return (
-    // `map-light`, as on `MapClient`: the notice keeps the map's light tokens in dark mode
-    // (open decision 5, #566), though this page renders without the map.
+    // `map-light`, as on `MapClient`: the notice keeps the map's light tokens in dark mode,
+    // though this page renders without the map (open decision 5, the owner's answer on #566).
     <div className="map-light flex h-screen w-full items-start justify-center px-4 pt-4">
       <title>{pageTitle("Något gick fel")}</title>
       <div className={`${MAP_NOTICE} border border-line`}>
@@ -34,7 +34,7 @@ export default function MapError({ retry }: { retry: () => void }) {
         <button
           type="button"
           onClick={() => retry()}
-          className="mt-2 rounded-md border border-line px-3 py-1 font-medium hover:bg-paper"
+          className="mt-2 rounded-md border border-muted px-3 py-1 font-medium hover:bg-line"
         >
           Försök igen
         </button>
