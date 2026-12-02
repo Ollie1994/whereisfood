@@ -8,8 +8,8 @@
 /* The public pages' warm palette (IS #483), from the logo's charcoal, cream and saffron (IS
    #481), used by `PublicShell` and `/om` (`git grep`, PR for IS #483), and by the map's
    popup, notices, markers and zoom buttons and `/karta`'s error page, through `.map-light`
-   below (IS #566); `--background` and `--foreground` stay as they were, for `body`, so every
-   page's backdrop, and the admin's colours. Dark
+   below (IS #566). `--background` and `--foreground` are `body`'s (every page's backdrop)
+   and the admin's colours. Dark
    mode's paper (#26221c) is lighter than the logo's disc (#17191F), which IS #481 left nearly
    matching the old dark page. */
 :root {
@@ -59,9 +59,10 @@ body {
 
 /* What sits on the map (its popups, markers, notices and controls), and `/karta`'s error page,
    keep the light tokens in dark mode too: open decision 5, the owner's answers on #566.
-   `@theme inline` makes `bg-card` and the rest read `var(--card)` where they are used, so
-   resetting the variables here reaches every descendant. In `@layer base`, below Tailwind's
-   utilities, so a `text-*` class beside `map-light` still wins over its `color`. */
+   `@theme inline` makes `bg-card` and the rest read `var(--card)` where they are used (the
+   built CSS: `.bg-card{background-color:var(--card)}`), so resetting the variables here
+   reaches every descendant. In `@layer base`, before `@layer utilities` in the built CSS, so
+   a `text-*` class beside `map-light` wins over its `color`. */
 @layer base {
   .map-light {
     --paper: var(--light-paper);
@@ -75,20 +76,18 @@ body {
 }
 
 /* The attribution's plain text, such as the "©" between its links, on both maps (the picker
-   isn't inside `map-light`): MapLibre colours only its links, on its half-white background
-   over the always-light basemap. Unlayered, as MapLibre's own CSS is. */
+   isn't inside `map-light`), in its wide form: there maplibre-gl.css 6.11.2 colours only its
+   links (`.maplibregl-ctrl-attrib a`), on `hsla(0,0%,100%,.5)`. Its compact form (narrow
+   maps) has its own `color:#000` on `#fff`, which wins over this rule. Unlayered, as
+   maplibre-gl.css is (imported plainly in `layout.tsx`). */
 .maplibregl-ctrl-attrib {
   color: var(--light-ink);
 }
 
-/* MapLibre's zoom buttons (`createBaseMap`'s `zoomControl`, the public map only). No border:
-   MapLibre's own ring (`box-shadow`) frames the group, and its corner radii assume none. */
+/* MapLibre's zoom buttons (`createBaseMap`'s `zoomControl`, the public map only). MapLibre
+   frames the group (`box-shadow`) and splits its buttons (`#ddd`) itself, in maplibre-gl.css. */
 .map-light .maplibregl-ctrl-group {
   background: var(--card);
-}
-
-.map-light .maplibregl-ctrl-group button + button {
-  border-top-color: var(--line);
 }
 
 .map-light .maplibregl-ctrl-group button:not(:disabled):hover {

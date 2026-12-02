@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { namedFlavor } from "@protomaps/basemaps";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GOTHENBURG_BBOX } from "@/lib/geo";
@@ -42,6 +43,11 @@ vi.mock("maplibre-gl", () => {
 });
 
 // `PMTILES_URL` is read when the module loads, so each test loads it afresh.
+// A container with the one property `createBaseMap` touches itself.
+function container(): HTMLElement {
+  return { style: {} } as HTMLElement;
+}
+
 async function load(tilesUrl = "https://tiles.example/gothenburg.pmtiles") {
   vi.resetModules();
   vi.stubEnv("NEXT_PUBLIC_PMTILES_URL", tilesUrl);
@@ -79,7 +85,7 @@ describe("mapBounds", () => {
 describe("createBaseMap's bounds, rotation and zoom control", () => {
   it("holds the map to mapBounds() with drag rotation and touch pitch off", async () => {
     const { createBaseMap, mapBounds } = await load();
-    createBaseMap({} as HTMLElement);
+    createBaseMap(container());
     expect(state.options).toMatchObject({
       maxBounds: mapBounds(),
       dragRotate: false,
@@ -89,20 +95,20 @@ describe("createBaseMap's bounds, rotation and zoom control", () => {
 
   it("turns touch and keyboard rotation off on the built map", async () => {
     const { createBaseMap } = await load();
-    createBaseMap({} as HTMLElement);
+    createBaseMap(container());
     expect(state.calls).toEqual(["touchZoomRotate", "keyboard"]);
   });
 
   it("adds no control without the option (the picker)", async () => {
     const { createBaseMap } = await load();
-    createBaseMap({} as HTMLElement);
-    createBaseMap({} as HTMLElement, { center: [11.9, 57.7], zoom: 15 });
+    createBaseMap(container());
+    createBaseMap(container(), { center: [11.9, 57.7], zoom: 15 });
     expect(state.controls).toEqual([]);
   });
 
   it("adds the zoom control with no compass when asked (the public map)", async () => {
     const { createBaseMap, maplibregl } = await load();
-    createBaseMap({} as HTMLElement, undefined, { zoomControl: true });
+    createBaseMap(container(), undefined, { zoomControl: true });
     expect(state.controls).toHaveLength(1);
     expect(state.controls[0]).toBeInstanceOf(maplibregl.NavigationControl);
     expect(state.controls[0]).toMatchObject({ options: { showCompass: false } });
@@ -112,7 +118,7 @@ describe("createBaseMap's bounds, rotation and zoom control", () => {
 describe("createBaseMap's Swedish UI strings", () => {
   it("passes MAP_LOCALE as MapLibre's locale", async () => {
     const { createBaseMap } = await load();
-    createBaseMap({} as HTMLElement);
+    createBaseMap(container());
     // The exact set: a key added to or dropped from `MAP_LOCALE` is a change to this test.
     expect(state.options?.locale).toEqual({
       "Map.Title": "Karta",
@@ -138,26 +144,36 @@ describe("createBaseMap's Swedish UI strings", () => {
 });
 
 describe("createBaseMap", () => {
+  // Open decision 5 (#566): the land colour shows before MapLibre's first frame too.
+  it("paints the container in the basemap's background colour", async () => {
+    const { createBaseMap } = await load();
+    const { BASEMAP_BACKGROUND } = await import("@/lib/basemap");
+    const el = container();
+    createBaseMap(el);
+    expect(el.style.backgroundColor).toBe(BASEMAP_BACKGROUND);
+    expect(BASEMAP_BACKGROUND).toBe(namedFlavor("light").earth);
+  });
+
   it("returns the map when MapLibre builds one", async () => {
     const { createBaseMap, maplibregl } = await load();
-    expect(createBaseMap({} as HTMLElement)).toBeInstanceOf(maplibregl.Map);
+    expect(createBaseMap(container())).toBeInstanceOf(maplibregl.Map);
   });
 
   it("returns NO_WEBGL2 when MapLibre throws GPUInitializationError", async () => {
     const { createBaseMap, maplibregl, NO_WEBGL2 } = await load();
     state.mapError = new maplibregl.GPUInitializationError({}, null);
-    expect(createBaseMap({} as HTMLElement)).toBe(NO_WEBGL2);
+    expect(createBaseMap(container())).toBe(NO_WEBGL2);
   });
 
   it("throws any other error on", async () => {
     const { createBaseMap } = await load();
     state.mapError = new TypeError("a defect");
-    expect(() => createBaseMap({} as HTMLElement)).toThrow("a defect");
+    expect(() => createBaseMap(container())).toThrow("a defect");
   });
 
   it("returns null with no tiles URL, building no map", async () => {
     const { createBaseMap } = await load("");
     state.mapError = new TypeError("not reached");
-    expect(createBaseMap({} as HTMLElement)).toBeNull();
+    expect(createBaseMap(container())).toBeNull();
   });
 });

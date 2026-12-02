@@ -21,15 +21,17 @@ export const SPRITE_URL = "https://protomaps.github.io/basemaps-assets/sprites/v
 // `text-field` is `name:sv`, then `pgf:name`, then the local `name`; `name:en`
 // is only a fallback for places in other scripts.
 //
-// The background layer, painted wherever no tile is drawn yet, takes the flavour's land
-// colour (`earth`) for its grey (`background`), so a load reads as a blank map filling in
-// (open decision 5, the owner's answer on #566). Both maps get it: the place picker builds
-// its map through `createBaseMap` too.
+// What shows before a tile is drawn: the light flavour's land colour (`earth`), for its grey
+// (`background`), by open decision 5 (the owner's answer on #566). Both maps get it: the
+// style's background layer here, and the map's container (`createBaseMap`), which shows
+// before MapLibre's first frame. The place picker builds its map through `createBaseMap` too.
+const FLAVOR = namedFlavor("light");
+export const BASEMAP_BACKGROUND = FLAVOR.earth;
+
 export function basemapLayers(): LayerSpecification[] {
-  const flavor = namedFlavor("light");
-  return layers(BASEMAP_SOURCE, flavor, { lang: "sv" }).map((layer) => {
+  return layers(BASEMAP_SOURCE, FLAVOR, { lang: "sv" }).map((layer) => {
     if (layer.id === "background" && layer.type === "background") {
-      return { ...layer, paint: { ...layer.paint, "background-color": flavor.earth } };
+      return { ...layer, paint: { ...layer.paint, "background-color": BASEMAP_BACKGROUND } };
     }
     if (layer.id !== "pois" || layer.type !== "symbol") return layer;
     const iconImage = [

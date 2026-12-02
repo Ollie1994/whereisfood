@@ -1,7 +1,7 @@
 // Namespace import: MapLibre 6 is ESM-only and has no default export.
 import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
-import { BASEMAP_SOURCE, SPRITE_URL, basemapLayers } from "@/lib/basemap";
+import { BASEMAP_BACKGROUND, BASEMAP_SOURCE, SPRITE_URL, basemapLayers } from "@/lib/basemap";
 import { GOTHENBURG_BBOX } from "@/lib/geo";
 import { MAP_LOCALE } from "@/lib/map-texts";
 import { workerUrl } from "@/lib/maplibre-worker.mjs";
@@ -55,6 +55,10 @@ export function createBaseMap(
     maplibregl.addProtocol("pmtiles", new Protocol().tile);
     mapLibreInitialised = true;
   }
+
+  // The style's background colour, also behind the canvas before its first frame, where the
+  // page's own backdrop showed (`basemap.ts`' `BASEMAP_BACKGROUND`).
+  container.style.backgroundColor = BASEMAP_BACKGROUND;
 
   // MapLibre's constructor throws `GPUInitializationError` when the browser gives it no
   // WebGL2 context (`_setupPainter`, maplibre-gl-dev.mjs 6.11.2), after cleaning up its

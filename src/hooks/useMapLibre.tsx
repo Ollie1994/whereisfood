@@ -8,9 +8,8 @@ import { planMarkers, statusText, type MarkerEntry, type PixelOffset, type Truck
 import { NO_WEBGL2, createBaseMap } from "@/lib/map-setup";
 
 // Open is filled, later is outlined (plan, open decision 8), in Väm's saffron with the
-// card's white (open decision 5, the owner's answer on #566). The variables are
-// globals.css', read through `map-light` on `MapClient`. The size is a placeholder until
-// the owner has looked at it on the map.
+// card's white, 18 px (open decision 5 and the size, the owner's answers on #566). The
+// variables are globals.css', read through `map-light` on `MapClient`.
 const MARKER_COLOR = "var(--saffron)";
 const MARKER_RING = "var(--card)";
 
