@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GOTHENBURG_BBOX } from "@/lib/geo";
+import { MAP_LOCALE } from "@/lib/map-texts";
 
 // `createBaseMap` with MapLibre mocked: the unit project runs in Node, where MapLibre can't
 // build a map. `mapError` is what the mocked constructor throws (its catch, IS #246); the
@@ -73,20 +76,6 @@ describe("createBaseMap's bounds, rotation and zoom control", () => {
     vi.unstubAllEnvs();
   });
 
-  it("gives MapLibre's UI strings in Swedish", async () => {
-    const { createBaseMap } = await load();
-    createBaseMap({} as HTMLElement);
-    expect(state.options).toMatchObject({
-      locale: {
-        "Map.Title": "Karta",
-        "AttributionControl.ToggleAttribution": "Visa eller dölj källor",
-        "Marker.Title": "Nål",
-        "NavigationControl.ZoomIn": "Zooma in",
-        "NavigationControl.ZoomOut": "Zooma ut",
-      },
-    });
-  });
-
   it("holds the map to mapBounds() with drag rotation and touch pitch off", async () => {
     const { createBaseMap, mapBounds } = await load();
     createBaseMap({} as HTMLElement);
@@ -116,6 +105,45 @@ describe("createBaseMap's bounds, rotation and zoom control", () => {
     expect(state.controls).toHaveLength(1);
     expect(state.controls[0]).toBeInstanceOf(maplibregl.NavigationControl);
     expect(state.controls[0]).toMatchObject({ options: { showCompass: false } });
+  });
+});
+
+describe("createBaseMap's Swedish UI strings", () => {
+  beforeEach(() => {
+    state.mapError = null;
+    state.options = null;
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("passes MAP_LOCALE as MapLibre's locale", async () => {
+    const { createBaseMap } = await load();
+    createBaseMap({} as HTMLElement);
+    expect(state.options).toMatchObject({
+      locale: {
+        "Map.Title": "Karta",
+        "AttributionControl.ToggleAttribution": "Visa eller dölj källor",
+        "Marker.Title": "Nål",
+        "NavigationControl.ZoomIn": "Zooma in",
+        "NavigationControl.ZoomOut": "Zooma ut",
+      },
+    });
+  });
+
+  // `locale` is typed `Record<string, string>` and MapLibre doesn't export its keys, so a
+  // misspelled or renamed key would silently stay English: each is looked up in the installed
+  // package's `defaultLocale`.
+  it("uses only keys of the installed MapLibre's defaultLocale", () => {
+    const source = readFileSync(
+      join(process.cwd(), "node_modules/maplibre-gl/dist/maplibre-gl-dev.mjs"),
+      "utf8",
+    );
+    const block = source.match(/const defaultLocale = \{([\s\S]*?)\n\};/)?.[1];
+    expect(block).toBeDefined();
+    const keys = new Set([...block!.matchAll(/^\s*"([^"]+)":/gm)].map((match) => match[1]));
+    expect(keys.has("NavigationControl.ZoomIn")).toBe(true);
+    for (const key of Object.keys(MAP_LOCALE)) expect(keys, key).toContain(key);
   });
 });
 

@@ -65,9 +65,8 @@ export function createBaseMap(
       container,
       center: view.center,
       zoom: view.zoom,
-      // A limit: a pin near the north, east or west edge can be partly cut off in the
-      // picker: its default marker is drawn around a point 14 px above the pin's own
-      // (`Marker`'s default offset, maplibre-gl-dev.mjs 6.11.2, line 28348), and the view
+      // A limit: a pin near any edge can be partly cut off in the picker: its default
+      // marker is drawn around the pin's point, partly past it on every side, and the view
       // can't pass the edge.
       // A wider box for the view alone is the second copy the plan's #16 rejects.
       maxBounds: mapBounds(),
