@@ -20,8 +20,10 @@ export default function MapClient() {
   // MDN, "ARIA live regions": "Establish the live region before updating its content
   // ... The most reliable way to ensure that live regions are registered is to include
   // them in the initial markup." The region spans the map's width less a 1 rem margin a
-  // side: at 360 px, centring the notice with `left-1/2 -translate-x-1/2` instead gave the
-  // then-longest one 180 px and 3 lines (probed in Chrome, PR #192).
+  // side: at 360 px, centring the notice with `left-1/2 -translate-x-1/2` instead gave
+  // "Kunde inte hämta foodtrucks. Försöker igen…" 180 px and 3 lines (probed in Chrome,
+  // PR #192). Its successor, "Kunde inte hämta foodtruckar. Försöker igen…", fits on one
+  // line at 360 px (Chrome's device mode, `/api/live` blocked, IS #565's PR).
   // `pointer-events-none` on the region and the notice: a tap or a drag on it reaches
   // the marker or the map beneath.
   return (
