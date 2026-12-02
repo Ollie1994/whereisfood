@@ -257,6 +257,10 @@ describe("markerFor", () => {
     expect(markerFor([lunch], at("2026-10-31T11:00:00+01:00")).get("truck-1")?.status).toBe("open");
   });
 
+  it("gives no marker for an entry ending exactly now", () => {
+    expect(markerFor([lunch], at("2026-10-31T14:00:00+01:00")).size).toBe(0);
+  });
+
   it("gives one marker per truck", () => {
     const other = truck("truck-2", { starts_at: lunch.starts_at, ends_at: lunch.ends_at });
     const markers = markerFor([lunch, dinner, other], now);
@@ -694,11 +698,37 @@ describe("noticeText", () => {
     ["loading", 0, null],
     ["loading", 2, null],
     ["ok", 2, null],
-    ["ok", 0, "Inga foodtrucks idag"],
+    ["ok", 0, "Inga foodtruckar på kartan just nu"],
     ["failing", 2, "Kunde inte uppdatera"],
-    ["failing", 0, "Kunde inte hämta foodtrucks. Försöker igen…"],
+    ["failing", 0, "Kunde inte hämta foodtruckar. Försöker igen…"],
   ] as const)("%s with %i markers → %s", (fetchState, markerCount, text) => {
     expect(noticeText(fetchState, markerCount)).toBe(text);
+  });
+
+  // The plan's #21: in the evening, once every entry of the day has ended, `todaysEntries`
+  // drops them all, so `markerFor` gives no marker and the map says the empty-day text, which
+  // must be true then too. The count `MapClient` passes is the size of `useLocations`'
+  // `markerFor(entries, now)`. `/api/live` answers with entries overlapping now to now + 26 h,
+  // so noon's answer holds tomorrow's lunch too (c), and so does a 19:30 answer, which holds
+  // only it. The client re-reads its last answer at each 30-second tick, so both are tested
+  // at 19:30: noon's, still held, and the evening's own.
+  it("says the empty-day text in the evening, after the day's last entry has ended", () => {
+    const tomorrow = truck("c", { starts_at: "2026-11-01T11:00:00+01:00", ends_at: "2026-11-01T14:00:00+01:00" });
+    const noonAnswer = [
+      truck("a", { starts_at: "2026-10-31T11:00:00+01:00", ends_at: "2026-10-31T14:00:00+01:00" }),
+      truck("b", { starts_at: "2026-10-31T16:00:00+01:00", ends_at: "2026-10-31T19:00:00+01:00" }),
+      tomorrow,
+    ];
+    const noon = new Date("2026-10-31T12:00:00+01:00");
+    expect(markerFor(noonAnswer, noon).size).toBe(2);
+    expect(noticeText("ok", markerFor(noonAnswer, noon).size)).toBeNull();
+
+    const evening = new Date("2026-10-31T19:30:00+01:00");
+    for (const answer of [noonAnswer, [tomorrow]]) {
+      expect(todaysEntries(answer, evening)).toEqual([]);
+      expect(markerFor(answer, evening).size).toBe(0);
+      expect(noticeText("ok", markerFor(answer, evening).size)).toBe("Inga foodtruckar på kartan just nu");
+    }
   });
 
   // A map the browser can't draw wins over every fetch notice, and over none (IS #246).
