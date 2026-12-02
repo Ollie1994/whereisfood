@@ -148,7 +148,8 @@ export function useMapLibre(
   useEffect(() => {
     const layer = layerRef.current;
     if (!containerRef.current) return;
-    const created = createBaseMap(containerRef.current);
+    // The zoom buttons are the public map's only: the picker has none (the Phase 11 plan).
+    const created = createBaseMap(containerRef.current, undefined, { zoomControl: true });
     // Each run's own outcome: a dev re-run (StrictMode, Fast Refresh) that builds a map
     // clears an earlier failure.
     setFailed(created === NO_WEBGL2);
