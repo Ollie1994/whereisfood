@@ -23,8 +23,9 @@ const LIST_NOTICE_ID = "list-notice";
 // and its text sits 12 px under the place (the owner's browser check, #569).
 // It covers the map, which stays mounted beneath it (`MapClient`), and follows dark mode, as
 // the header does: no `map-light`. While the map shows it is hidden as the map is in the
-// list's turn, by `invisible` and `inert`, not `display: none`, which would drop its scroll
-// position; invisible, it takes no taps, which reach the map beneath. The section is named
+// list's turn, by `invisible` and `inert`, and keeps its scroll position across a switch;
+// invisible, it takes no taps, which reach the map beneath (both seen in the owner's browser
+// check, #569). The section is named
 // "Lista", as the toggle's button is, and takes focus on a switch to it (`useMapMode`). Its
 // status region, with `listNoticeText`'s text, is in the first render, but hidden with the
 // section while the map shows, so a text it took then isn't announced: the section names it
