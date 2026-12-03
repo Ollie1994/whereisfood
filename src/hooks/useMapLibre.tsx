@@ -4,8 +4,16 @@ import { flushSync } from "react-dom";
 // Namespace import, for the reason `map-setup.ts` gives.
 import * as maplibregl from "maplibre-gl";
 import TruckPopup from "@/components/Map/TruckPopup";
+import { firstView, type Padding } from "@/lib/first-view";
 import { cancelKeyRepeat } from "@/lib/key-repeat";
-import { planMarkers, statusText, type MarkerEntry, type PixelOffset, type TruckId } from "@/lib/live";
+import {
+  planMarkers,
+  statusText,
+  type FetchState,
+  type MarkerEntry,
+  type PixelOffset,
+  type TruckId,
+} from "@/lib/live";
 import { NO_WEBGL2, createBaseMap } from "@/lib/map-setup";
 
 // Open is filled, later is outlined (plan, open decision 8), in Väm's saffron with the
@@ -24,14 +32,23 @@ type OpenPopup = { truckId: TruckId; popup: maplibregl.Popup; root: Root };
 // `live` holds one `maplibregl.Marker` for each of its trucks. `open` is set exactly
 // while a popup is open: its `close` handler clears it, however the popup closed. A
 // marker's fan offset (`planMarkers`) is held by MapLibre (`getOffset`); an open popup
-// takes a copy when it opens, which the marker effect's move loop keeps in step.
+// takes a copy when it opens, which the marker effect's move loop keeps in step. `placed` is
+// set once the view is no longer the map's first: by the first view, a visitor's gesture or
+// `focusTruck`; after it no first view applies.
 type MarkerLayer = {
   map: maplibregl.Map | null;
   live: Map<TruckId, maplibregl.Marker>;
   shown: ReadonlyMap<TruckId, MarkerEntry>;
   open: OpenPopup | null;
   now: Date;
+  placed: boolean;
 };
+
+// What `MapClient` lays over the map, for `firstView` to keep markers clear of: at the top the
+// zoom buttons, which end 68 px down, and the notices from 80 (`top-20`); at the bottom the
+// "Karta | Lista" toggle, whose top is 110 px up (`MapModeToggle`'s `bottom-14` and 54 px of
+// pill); 16 px a side, the notices' margin (`inset-x-4`).
+const FIRST_VIEW_CHROME: Padding = { top: 80, right: 16, bottom: 110, left: 16 };
 
 function lngLatOf({ entry }: MarkerEntry): [number, number] {
   return [entry.longitude, entry.latitude];
@@ -169,12 +186,20 @@ export function useMapLibre(
   containerRef: RefObject<HTMLDivElement | null>,
   markers: ReadonlyMap<TruckId, MarkerEntry>,
   now: Date,
+  fetchState: FetchState,
 ): { failed: boolean; focusTruck: (truckId: TruckId) => void; focusMap: () => void } {
   // Counts maps built, so the marker effect re-runs after a build whatever order the
   // effects run in. The map itself is only in the ref.
   const [builds, setBuilds] = useState(0);
   const [failed, setFailed] = useState(false);
-  const layerRef = useRef<MarkerLayer>({ map: null, live: new Map(), shown: new Map(), open: null, now });
+  const layerRef = useRef<MarkerLayer>({
+    map: null,
+    live: new Map(),
+    shown: new Map(),
+    open: null,
+    now,
+    placed: false,
+  });
 
   useEffect(() => {
     const layer = layerRef.current;
@@ -191,6 +216,13 @@ export function useMapLibre(
     // describes, `MapClient`'s status region, was hidden with the map, so isn't announced as
     // it changed: a screen reader reads it as the canvas's description.
     created.getCanvas().setAttribute("aria-describedby", MAP_NOTICE_ID);
+    // A visitor's gesture places the view: MapLibre 6.11.2 passes the DOM event as
+    // `originalEvent` for a drag, a wheel or a pinch (its handler manager), a key and the zoom
+    // buttons (`maplibre-gl-dev.mjs`, lines 23103, 21817 and 27852), and none for a `jumpTo`, the
+    // `maxBounds` constraint or a resize, whose observer passes its entries (line 27372).
+    created.on("movestart", (event) => {
+      if (event.originalEvent) layer.placed = true;
+    });
     setBuilds((count) => count + 1);
 
     // Emptying `live` and `shown` makes a rebuilt map (StrictMode's mount → cleanup →
@@ -202,6 +234,7 @@ export function useMapLibre(
       closeOpenPopup(layer);
       layer.live.clear();
       layer.shown = new Map();
+      layer.placed = false;
       layer.map = null;
       created.remove();
     };
@@ -221,6 +254,15 @@ export function useMapLibre(
     if (!current) return;
     const nowChanged = layer.now !== now;
     layer.now = now;
+
+    // The first view, once, on the first good answer (a failed first poll waits for one), unless
+    // the view is placed already; never on a later poll. The map keeps its size while the list
+    // shows (`MapClient`), so the fit is right then too.
+    if (!layer.placed && fetchState === "ok") {
+      layer.placed = true;
+      const box = current.getContainer();
+      current.jumpTo(firstView(markers, { width: box.clientWidth, height: box.clientHeight }, FIRST_VIEW_CHROME));
+    }
 
     const offsetOf = (truckId: TruckId): PixelOffset | undefined => {
       const point = layer.live.get(truckId)?.getOffset();
@@ -264,7 +306,7 @@ export function useMapLibre(
     if (nowChanged || update.some((entry) => entry.entry.truck.id === openTruck)) {
       renderOpenPopup(layer);
     }
-  }, [builds, markers, now]);
+  }, [builds, markers, now, fetchState]);
 
   // A jump, not an ease, at the current zoom, centred on the marker as drawn (its fan offset
   // included), so the popup opens beside a marker already in place rather than one still
@@ -275,6 +317,7 @@ export function useMapLibre(
     const map = layer.map;
     const marker = layer.live.get(truckId);
     if (!map || !marker) return;
+    layer.placed = true;
     map.jumpTo({ center: map.unproject(map.project(marker.getLngLat()).add(marker.getOffset())) });
     openPopup(map, layer, truckId);
   }, []);
