@@ -2,20 +2,26 @@
 
 import { useRef } from "react";
 import MapHeader from "@/components/Map/MapHeader";
+import MapModeToggle from "@/components/Map/MapModeToggle";
+import MapTruckList from "@/components/Map/MapTruckList";
 import MapView from "@/components/Map/MapView";
 import { MAP_FRAME, MAP_NOTICE } from "@/components/Map/styles";
 import { useLocations } from "@/hooks/useLocations";
 import { useMapLibre } from "@/hooks/useMapLibre";
+import { useMapMode } from "@/hooks/useMapMode";
 import { noticeText } from "@/lib/live";
+import { listNoticeText, listRows } from "@/lib/truck-list";
 
 export default function MapClient() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { markers, now, fetchState } = useLocations();
   // A limit: when the map can't be drawn, `useLocations` still polls `/api/live` every
   // `POLL_MS` while the tab is visible, for markers that can't show; stopping it would be a
-  // change to `useLocations`.
-  const mapFailed = useMapLibre(containerRef, markers, now);
+  // change to `useLocations`. The list still shows them then.
+  const { failed: mapFailed, focusTruck, focusMap } = useMapLibre(containerRef, markers, now);
+  const { mode, show, showTruck, listRef } = useMapMode(focusMap, focusTruck);
   const notice = noticeText(fetchState, markers.size, mapFailed);
+  const rows = listRows(markers, now);
 
   // The status region is in the first render and stays mounted; only its text changes.
   // MDN, "ARIA live regions": "Establish the live region before updating its content
@@ -31,20 +37,40 @@ export default function MapClient() {
   // neither: both offsets are fixed, at any width (#567; seen at phone width in the owner's
   // browser check).
   // `map-light` (globals.css): the map, its popups and markers, and the notices keep the
-  // light tokens in dark mode (open decision 5, #566); the header outside it follows dark
-  // mode. The header bar and the map fill the viewport (`h-dvh`), with no page scroll.
+  // light tokens in dark mode (open decision 5, #566); the header and the list outside it
+  // follow dark mode. The header bar and the views fill the viewport (`h-dvh`), with no page
+  // scroll.
+  //
+  // The map stays mounted while the list shows, so it isn't rebuilt (the plan's step 5). It
+  // is hidden by `invisible`, not `display: none`, so it keeps its size and needs no resize
+  // before `focusTruck`, and by `inert`, which takes it out of focus and the accessibility
+  // tree: maplibre-gl.css 6.11.2 sets `visibility: visible` on an expanded attribution
+  // (`.maplibregl-compact-show`), which `invisible` alone leaves shown. The list, opaque and
+  // above it, covers it. The toggle comes before both views in the DOM, so a keyboard
+  // reaches it before the map's markers.
+  const listShown = mode === "list";
   return (
     <div className={MAP_FRAME}>
       <MapHeader />
-      <div className="map-light relative min-h-0 flex-1">
-        <MapView ref={containerRef} />
-        <div role="status" className="pointer-events-none absolute inset-x-4 top-20 z-10 flex justify-center">
-          {notice && (
-            <p className={MAP_NOTICE}>
-              {notice}
-            </p>
-          )}
+      <div className="relative min-h-0 flex-1">
+        <MapModeToggle mode={mode} onShow={show} />
+        <div className={`map-light relative h-full ${listShown ? "invisible" : ""}`} inert={listShown}>
+          <MapView ref={containerRef} />
+          <div role="status" className="pointer-events-none absolute inset-x-4 top-20 z-10 flex justify-center">
+            {notice && (
+              <p className={MAP_NOTICE}>
+                {notice}
+              </p>
+            )}
+          </div>
         </div>
+        <MapTruckList
+          ref={listRef}
+          rows={rows}
+          notice={listNoticeText(fetchState, rows.length)}
+          hidden={!listShown}
+          onShowTruck={showTruck}
+        />
       </div>
     </div>
   );

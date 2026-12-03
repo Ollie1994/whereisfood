@@ -354,6 +354,12 @@ export function hoursText(entry: LiveEntry, now: Date): string {
   return `${from}–${to}`;
 }
 
+// The handle as the popup and the list show and link it: a stored leading "@" stripped, and
+// null for none, an empty string or "@" alone (`live.test.ts`).
+export function instagramHandle(stored: string | null): string | null {
+  return stored?.replace(/^@/, "") || null;
+}
+
 export function statusText(marker: MarkerEntry): string {
   return marker.status === "open" ? "Öppet nu" : `Öppnar ${clock(instant(marker.entry.starts_at))}`;
 }

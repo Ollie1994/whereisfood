@@ -82,7 +82,9 @@ New files are marked **new**; each `src/lib` module gets its co-located test.
 
 **The list and the header**
 - **new** `src/lib/truck-list.ts` (+ test): `listRows`, `directionsUrl`.
-- **new** `src/components/Map/MapTruckList.tsx`, **new** `src/components/Map/MapHeader.tsx`.
+- **new** `src/components/Map/MapTruckList.tsx`, **new** `src/components/Map/MapHeader.tsx`,
+  **new** `src/components/Map/MapModeToggle.tsx` (the toggle, out of the header: the owner's call
+  on #569).
 - **new** `src/hooks/useMapMode.ts`: the "Karta / Lista" toggle's state.
 - `src/components/Map/MapClient.tsx`, `src/components/Map/MapView.tsx`: the layout.
 
@@ -150,11 +152,12 @@ alone, adds MapLibre's zoom control without a compass to the public map, in step
 
 | Component | Renders |
 |---|---|
-| `MapHeader` (new) | Väm's name, the toggle, links to `/om` and `/integritet` |
+| `MapHeader` (new) | Väm's name, links to `/om` and `/integritet` (the toggle moved out: the bar has no room for it at 360 px, the owner's call on #569) |
+| `MapModeToggle` (new) | The "Karta \| Lista" pill, floating at the bottom centre over the map and the list (the owner's call on #569) |
 | `MapTruckList` (new) | `listRows` as a list; a tap switches to the map and calls `focusTruck` |
 | The cluster icon (new; an HTML element built in `useMapLibre`, as markers are today) | A round counted icon with a Swedish accessible name ("3 foodtruckar") |
 | `TruckPopup` (changed) | The palette, the fixed close button, "Vägbeskrivning" |
-| `MapClient` (changed) | Header, map and list |
+| `MapClient` (changed) | Header, toggle, map and list |
 
 No API, service, db or migration changes: the map reads `/api/live` as it does today.
 
@@ -416,7 +419,8 @@ to move the map. **Not chosen:** a compass button to reset.
 
 Tiles and bounds first, so everything after is checked inside them and production's grey edges are
 fixed soonest; the palette before the header, list and clusters, so they are built in it; the
-header before the list, whose toggle sits in it; the first view before clustering, which is tuned
+header before the list, whose toggle sits in it (as planned; it floats over the views instead,
+the owner's call on #569); the first view before clustering, which is tuned
 against it and sets the cap the split zoom stays under; clustering last of the features, the
 largest, after the list's `focusTruck`, which it extends for a clustered truck; the accessibility
 pass after every feature, clustering included, since it audits them.

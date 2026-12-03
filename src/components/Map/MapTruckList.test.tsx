@@ -1,0 +1,64 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import MapModeToggle from "@/components/Map/MapModeToggle";
+import MapTruckList from "@/components/Map/MapTruckList";
+import type { ListRow } from "@/lib/truck-list";
+
+// What the list and the toggle render on the server. A row's tap, the switch and focus need a
+// browser (the PR's browser check).
+
+const ROWS: ListRow[] = [
+  { truckId: "a", name: "Tacobilen", place: "Järntorget", time: "10:00–14:00", status: "Öppet nu", open: true, instagram: "tacobilen" },
+  { truckId: "b", name: "Korvkiosken", place: null, time: "17:00–20:00", status: "Öppnar 17:00", open: false, instagram: null },
+];
+
+const list = (props: Partial<Parameters<typeof MapTruckList>[0]> = {}) =>
+  renderToStaticMarkup(
+    <MapTruckList ref={null} rows={ROWS} notice={null} hidden={false} onShowTruck={() => {}} {...props} />,
+  );
+
+describe("MapTruckList", () => {
+  it("renders one button per row, in the rows' order, each with its name, status, time and place", () => {
+    const html = list();
+    const buttons = html.match(/<button[^>]*>.*?<\/button>/g) ?? [];
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0]).toContain("Tacobilen");
+    expect(buttons[0]).toContain("Öppet nu");
+    expect(buttons[0]).toContain("10:00–14:00");
+    expect(buttons[0]).toContain("Järntorget");
+    expect(buttons[1]).toContain("Korvkiosken");
+    expect(buttons[1]).toContain("Öppnar 17:00");
+  });
+
+  it("links a handle beside its row's button, not inside it, and none for a row with no handle", () => {
+    const html = list();
+    expect(html.match(/<a /g)).toHaveLength(1);
+    expect(html).toContain('href="https://instagram.com/tacobilen"');
+    expect(html).toContain('rel="noopener noreferrer"');
+    expect(html).toMatch(/<\/button><a /);
+  });
+
+  it("keeps its status region with no notice, and shows the notice in it", () => {
+    expect(list()).toContain('<div role="status"></div>');
+    expect(list({ rows: [], notice: "Inga foodtruckar i listan just nu" })).toContain(
+      '<div role="status"><p class="px-4 py-4 text-center text-sm">Inga foodtruckar i listan just nu</p></div>',
+    );
+    expect(list({ rows: [] })).not.toContain("<ul");
+  });
+
+  it("is a focusable region named Lista, hidden while the map shows", () => {
+    expect(list()).toMatch(/^<section tabindex="-1" aria-label="Lista" class=/);
+    expect(list({ hidden: true })).toMatch(/^<section [^>]*hidden=""/);
+  });
+});
+
+describe("MapModeToggle", () => {
+  it.each([
+    ["map", "true", "false"],
+    ["list", "false", "true"],
+  ] as const)("with %s shown, Karta is pressed %s and Lista %s", (mode, karta, lista) => {
+    const html = renderToStaticMarkup(<MapModeToggle mode={mode} onShow={() => {}} />);
+    expect(html).toMatch(new RegExp(`aria-pressed="${karta}"[^>]*>Karta</button>`));
+    expect(html).toMatch(new RegExp(`aria-pressed="${lista}"[^>]*>Lista</button>`));
+  });
+});

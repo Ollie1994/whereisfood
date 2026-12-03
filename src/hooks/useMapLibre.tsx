@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { flushSync } from "react-dom";
 // Namespace import, for the reason `map-setup.ts` gives.
@@ -80,38 +80,44 @@ function closeOpenPopup(layer: MarkerLayer) {
   layer.open?.popup.remove();
 }
 
+// Opens the popup of a truck with a live marker, from a click or key on the marker, or from
+// `focusTruck`. Call it from an event handler, not an effect: `renderOpenPopup` renders it
+// inside `flushSync`.
+function openPopup(map: maplibregl.Map, layer: MarkerLayer, truckId: TruckId) {
+  const marker = layer.live.get(truckId);
+  if (!marker) return;
+  const el = marker.getElement();
+  closeOpenPopup(layer);
+
+  const content = document.createElement("div");
+  const root = createRoot(content);
+  // The marker's offset now, which a sibling joining or leaving may have changed.
+  const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: true, offset: marker.getOffset() });
+  const open: OpenPopup = { truckId, popup, root };
+  popup.on("close", () => {
+    if (layer.open === open) layer.open = null;
+    // The popup takes focus when it opens (MapLibre's `focusAfterOpen`). `remove()`
+    // takes its DOM out before firing `close` (`maplibre-gl-dev.mjs` 6.11.2), so focus
+    // that was inside it is on `body` here, and only that goes back to the marker; a
+    // tap on the map or a tab elsewhere keeps its focus (probed in Chrome, PR #192).
+    if (document.activeElement === document.body && el.isConnected) el.focus({ preventScroll: true });
+    // Deferred: a synchronous unmount inside the popup's own React event warns.
+    queueMicrotask(() => root.unmount());
+  });
+  layer.open = open;
+  renderOpenPopup(layer, { sync: true });
+  popup.setDOMContent(content).addTo(map);
+}
+
 function addMarker(map: maplibregl.Map, layer: MarkerLayer, entry: MarkerEntry, offset: PixelOffset) {
   const truckId = entry.entry.truck.id;
   const el = createMarkerElement(entry);
   const marker = new maplibregl.Marker({ element: el, offset });
   layer.live.set(truckId, marker.setLngLat(lngLatOf(entry)).addTo(map));
 
-  function openPopup() {
-    closeOpenPopup(layer);
-
-    const content = document.createElement("div");
-    const root = createRoot(content);
-    // The marker's offset now, which a sibling joining or leaving may have changed.
-    const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: true, offset: marker.getOffset() });
-    const open: OpenPopup = { truckId, popup, root };
-    popup.on("close", () => {
-      if (layer.open === open) layer.open = null;
-      // The popup takes focus when it opens (MapLibre's `focusAfterOpen`). `remove()`
-      // takes its DOM out before firing `close` (`maplibre-gl-dev.mjs` 6.11.2), so focus
-      // that was inside it is on `body` here, and only that goes back to the marker; a
-      // tap on the map or a tab elsewhere keeps its focus (probed in Chrome, PR #192).
-      if (document.activeElement === document.body && el.isConnected) el.focus({ preventScroll: true });
-      // Deferred: a synchronous unmount inside the popup's own React event warns.
-      queueMicrotask(() => root.unmount());
-    });
-    layer.open = open;
-    renderOpenPopup(layer, { sync: true });
-    popup.setDOMContent(content).addTo(map);
-  }
-
   el.addEventListener("click", (event) => {
     event.stopPropagation(); // keep closeOnClick from closing the new popup
-    openPopup();
+    openPopup(map, layer, truckId);
   });
   // Opened on key-up: the popup moves focus to its "Stäng" button as it opens, so
   // opening on key-down let a held Enter's repeats press that button and close it. Only
@@ -127,7 +133,7 @@ function addMarker(map: maplibregl.Map, layer: MarkerLayer, entry: MarkerEntry, 
   el.addEventListener("keyup", (event) => {
     if (event.key !== pressed) return;
     pressed = null;
-    openPopup();
+    openPopup(map, layer, truckId);
   });
   el.addEventListener("blur", () => (pressed = null));
 }
@@ -135,12 +141,16 @@ function addMarker(map: maplibregl.Map, layer: MarkerLayer, entry: MarkerEntry, 
 // Initialises MapLibre + PMTiles on the given container and keeps one marker per entry
 // of `markers` on it, changing only the markers `planMarkers` names: those `diffMarkers`
 // lists, and those whose fan offset changed (CLAUDE.md, UI Rules).
-// True when the browser can't draw the map, for `MapClient` to say so.
+// `failed` is true when the browser can't draw the map, for `MapClient` to say so.
+// `focusTruck` moves the map to a truck's marker and opens its popup, which takes focus;
+// `focusMap` focuses the map's canvas. Both are for the list (`useMapMode`), stable across
+// renders, and do nothing with no map or, for `focusTruck`, no marker for that truck. Call
+// them from an event handler, once the map is shown: a hidden element can't take focus.
 export function useMapLibre(
   containerRef: RefObject<HTMLDivElement | null>,
   markers: ReadonlyMap<TruckId, MarkerEntry>,
   now: Date,
-): boolean {
+): { failed: boolean; focusTruck: (truckId: TruckId) => void; focusMap: () => void } {
   // Counts maps built, so the marker effect re-runs after a build whatever order the
   // effects run in. The map itself is only in the ref.
   const [builds, setBuilds] = useState(0);
@@ -233,5 +243,19 @@ export function useMapLibre(
     }
   }, [builds, markers, now]);
 
-  return failed;
+  // `easeTo` keeps the zoom, and is a jump under `prefers-reduced-motion` (its duration set to
+  // 0 unless `essential`, `maplibre-gl-dev.mjs` 6.11.2, line 23471).
+  const focusTruck = useCallback((truckId: TruckId) => {
+    const layer = layerRef.current;
+    const marker = layer.live.get(truckId);
+    if (!layer.map || !marker) return;
+    layer.map.easeTo({ center: marker.getLngLat() });
+    openPopup(layer.map, layer, truckId);
+  }, []);
+
+  const focusMap = useCallback(() => {
+    layerRef.current.map?.getCanvas().focus({ preventScroll: true });
+  }, []);
+
+  return { failed, focusTruck, focusMap };
 }

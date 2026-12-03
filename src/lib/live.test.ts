@@ -7,6 +7,7 @@ import {
   fanOffsets,
   freshnessText,
   hoursText,
+  instagramHandle,
   isLiveEntry,
   isLiveResponse,
   markerFor,
@@ -550,6 +551,16 @@ describe("text helpers", () => {
     expect(statusText({ entry: entry(), status: "open" })).toBe("Öppet nu");
     const dinner = entry({ starts_at: "2026-10-31T16:00:00+00:00", ends_at: "2026-10-31T19:00:00+00:00" });
     expect(statusText({ entry: dinner, status: "later" })).toBe("Öppnar 17:00");
+  });
+
+  it.each([
+    ["tacobilen", "tacobilen"],
+    ["@tacobilen", "tacobilen"],
+    ["", null],
+    ["@", null],
+    [null, null],
+  ])("instagramHandle(%j) is %j", (stored, handle) => {
+    expect(instagramHandle(stored)).toBe(handle);
   });
 
   describe("freshnessText", () => {
