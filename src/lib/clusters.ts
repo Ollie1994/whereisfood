@@ -108,19 +108,9 @@ export function clusterMarkers(
   });
   const keys = clusterKeys(many, shown);
   const clusters = new Map<ClusterKey, Cluster>();
-  // The position from the members in id order, not the merges' running sums: float addition
-  // depends on its order, so the same trucks at the same places give the same `lngLat`, bit for
-  // bit, which `diffClusters` compares with `===`.
-  many.forEach(({ members }, i) => {
-    let x = 0;
-    let y = 0;
-    for (const truckId of members) {
-      const { entry } = markers.get(truckId)!;
-      x += worldX(entry.longitude);
-      y += worldY(entry.latitude);
-    }
+  many.forEach(({ members, sumX, sumY }, i) => {
     const n = members.length;
-    clusters.set(keys[i], { key: keys[i], members, lngLat: [lngOf(x / n), latOf(y / n)] });
+    clusters.set(keys[i], { key: keys[i], members, lngLat: [lngOf(sumX / n), latOf(sumY / n)] });
   });
   return { singles, clusters };
 }

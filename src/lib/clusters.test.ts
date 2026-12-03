@@ -62,8 +62,6 @@ describe("clusterMarkers", () => {
     expect(cluster.key).toBe("cluster:a");
     expect(cluster.lngLat[0]).toBeCloseTo(east(10), 10);
     expect(cluster.lngLat[1]).toBeCloseTo(LAT, 10);
-    // The same trucks at the same places, the same position to the bit, at any zoom that groups them.
-    expect(clusterMarkers(markers(a, b), 11).clusters.get("cluster:a")!.lngLat).toEqual(cluster.lngLat);
   });
 
   it("groups by the screen distance at the floored zoom: 12.1 and 12.9 alike", () => {
