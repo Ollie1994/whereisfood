@@ -2,9 +2,8 @@ import ExternalLink from "@/components/ExternalLink";
 import { freshnessText, hoursText, instagramHandle, statusText, type MarkerEntry } from "@/lib/live";
 import { directionsUrl } from "@/lib/truck-list";
 
-// 32 px tall (`min-h-8`), above WCAG 2.5.8's 24 px: with 44 px boxes, as the list's are, a
-// handle wrapped under "Vägbeskrivning" sat about 24 px below it, too far (the owner's call on
-// #585, from the browser check); at 32 px it sits about 12 px below.
+// 32 px tall (`min-h-8`), above WCAG 2.5.8's 24 px, so a handle wrapped under
+// "Vägbeskrivning" sits about 12 px below it (the owner's call on #585, from the browser check).
 const POPUP_LINK = "flex min-h-8 items-center underline decoration-saffron decoration-2 underline-offset-4";
 
 interface TruckPopupProps {
