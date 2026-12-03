@@ -110,6 +110,16 @@ describe("MapTruckList with no map", () => {
 });
 
 describe("MapModeToggle", () => {
+  // `first-view.ts`' `FIRST_VIEW_CHROME` (110 px at the bottom) and `MapTruckList`'s `pb-32` count
+  // on the pill's top being 110 px up: `bottom-14` (56 px), 44 px buttons, 4 px padding and a
+  // 1 px border. A change here changes those.
+  it("sits where the first view's padding and the list's bottom padding expect it", () => {
+    const html = renderToStaticMarkup(<MapModeToggle mode="map" onShow={() => {}} />);
+    const pill = html.match(/^<div class="([^"]*)"/)?.[1].split(" ") ?? [];
+    expect(pill).toEqual(expect.arrayContaining(["bottom-14", "p-1", "border"]));
+    expect(html.match(/<button [^>]*class="[^"]*\bmin-h-11\b/g)).toHaveLength(2);
+  });
+
   it.each([
     ["map", "true", "false"],
     ["list", "false", "true"],

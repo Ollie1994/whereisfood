@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIRST_VIEW_MAX_ZOOM, firstView, type Padding } from "@/lib/first-view";
+import { FIRST_VIEW_CHROME, FIRST_VIEW_MAX_ZOOM, firstView } from "@/lib/first-view";
 import { GOTHENBURG_VIEW, type View } from "@/lib/map-view";
 import { GOTHENBURG_BBOX } from "@/lib/geo";
 import type { LiveEntry, MarkerEntry } from "@/lib/live";
@@ -8,7 +8,8 @@ import type { LiveEntry, MarkerEntry } from "@/lib/live";
 // Mercator in a 512 px world, and checks where they land.
 
 const PHONE = { width: 360, height: 584 };
-const CHROME: Padding = { top: 80, right: 16, bottom: 120, left: 16 };
+// The padding the hook passes, so the case that ships is the one tested.
+const CHROME = FIRST_VIEW_CHROME;
 const RADIUS = 9;
 
 function marker(id: string, latitude: number, longitude: number): MarkerEntry {
@@ -48,9 +49,9 @@ describe("firstView", () => {
     const view = firstView(markers(marker("a", ...JARNTORGET)), PHONE, CHROME);
     expect(view.zoom).toBe(FIRST_VIEW_MAX_ZOOM);
     const [x, y] = screen(view, PHONE, ...JARNTORGET);
-    // Padded: 16 + 9 a side; 80 + 9 at the top, 120 + 9 at the bottom.
-    expect(x).toBeCloseTo((16 + 9 + (360 - 16 - 9)) / 2, 6);
-    expect(y).toBeCloseTo((80 + 9 + (584 - 120 - 9)) / 2, 6);
+    // Padded: the chrome and the 9 px radius on every side.
+    expect(x).toBeCloseTo((CHROME.left + RADIUS + (PHONE.width - CHROME.right - RADIUS)) / 2, 6);
+    expect(y).toBeCloseTo((CHROME.top + RADIUS + (PHONE.height - CHROME.bottom - RADIUS)) / 2, 6);
   });
 
   it("opens one spot, and two trucks metres apart, at the cap, never closer", () => {
@@ -93,6 +94,20 @@ describe("firstView", () => {
     expect(north).toBeCloseTo(0, 6);
   });
 
+  it("in portrait, opens where the box fills the height when the markers spread past what that shows across", () => {
+    // About 83 % of the box's width apart, past the 58 % a 360 × 584 view shows at the fill zoom.
+    const view = firstView(markers(marker("w", 57.7, 11.65), marker("e", 57.7, 12.15)), PHONE, CHROME);
+    const [, north] = screen(view, PHONE, GOTHENBURG_BBOX.north, 11.97);
+    const [, south] = screen(view, PHONE, GOTHENBURG_BBOX.south, 11.97);
+    expect(north).toBeCloseTo(0, 6);
+    expect(south).toBeCloseTo(PHONE.height, 6);
+    // The stated limit: both markers past the screen's edges.
+    const [west] = screen(view, PHONE, 57.7, 11.65);
+    const [east] = screen(view, PHONE, 57.7, 12.15);
+    expect(west).toBeLessThan(0);
+    expect(east).toBeGreaterThan(PHONE.width);
+  });
+
   it("on a screen wider than the box, opens where the box fills it, centred on the markers as far as it can", () => {
     const wide = { width: 2560, height: 1000 };
     const view = firstView(
@@ -106,7 +121,7 @@ describe("firstView", () => {
     expect(west).toBeCloseTo(0, 6);
     expect(east).toBeCloseTo(wide.width, 6);
     // Across, the box decides; down, the markers sit in the padded area's middle.
-    expect(y).toBeCloseTo((80 + 9 + (1000 - 120 - 9)) / 2, 6);
+    expect(y).toBeCloseTo((CHROME.top + RADIUS + (wide.height - CHROME.bottom - RADIUS)) / 2, 6);
     // The view stays inside the box: its top and bottom edges within the box's.
     const [, top] = screen(view, wide, GOTHENBURG_BBOX.north, 12);
     const [, bottom] = screen(view, wide, GOTHENBURG_BBOX.south, 12);

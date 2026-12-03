@@ -12,6 +12,13 @@ export type Padding = { top: number; right: number; bottom: number; left: number
 // 920 m across at 360 px, the district around the truck. #573's split zoom stays at or below it.
 export const FIRST_VIEW_MAX_ZOOM = 14;
 
+// What `MapClient` lays over the map's box, for `firstView` to keep markers clear of: at the top
+// the zoom buttons, which end 68 px down, and the notices from 80 (`top-20`); at the bottom the
+// "Karta | Lista" toggle, whose top is 110 px up (`MapModeToggle`'s `bottom-14` and 54 px of pill,
+// which `MapTruckList.test.tsx` pins); 16 px a side, the notices' margin (`inset-x-4`). Fixed,
+// not measured; the header is a bar above the box, not over it (#567).
+export const FIRST_VIEW_CHROME: Padding = { top: 80, right: 16, bottom: 110, left: 16 };
+
 // Half the 18 px marker (`useMapLibre`'s `createMarkerElement`), so a marker's edge, not only
 // its centre, stays inside the padding.
 const MARKER_RADIUS = 9;
@@ -43,10 +50,13 @@ function clampAxis(centre: number, boxMin: number, boxMax: number, viewport: num
 // Fitted to today's markers inside the viewport less `chrome` (what the page lays over the map:
 // the zoom buttons and notices at the top, the toggle at the bottom), less the largest fan offset
 // (#248) and the marker's radius on every side; never closer than `FIRST_VIEW_MAX_ZOOM`. Where
-// `maxBounds` (`GOTHENBURG_BBOX`, #564) needs a closer zoom than that to fill the viewport (a
-// screen wider than the box: a desktop, a landscape phone), it opens at that zoom, centred on
-// the markers as far as the box lets it, the centre kept where MapLibre's constraint would keep
-// it (the plan's #16). A limit: a marker can then sit past the padding or the edge.
+// `maxBounds` (`GOTHENBURG_BBOX`, #564) needs a closer zoom than that, so the box fills the
+// viewport across and down, it opens at that zoom, centred on the markers as far as the box lets
+// it, the centre kept where MapLibre's constraint would keep it (the plan's #16). That happens on
+// any screen whose shape differs from the box's (about 1.09 times as tall as wide, in pixels)
+// when the markers spread far: in portrait at 360 × 584, beyond about 58 % of the box's width or
+// 64 % of its height; in landscape, sooner across. A limit: a marker can then sit past the
+// padding or the edge (`first-view.test.ts`, the portrait and wide cases).
 export function firstView(
   markers: ReadonlyMap<TruckId, MarkerEntry>,
   viewport: { width: number; height: number },

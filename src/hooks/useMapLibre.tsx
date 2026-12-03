@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 // Namespace import, for the reason `map-setup.ts` gives.
 import * as maplibregl from "maplibre-gl";
 import TruckPopup from "@/components/Map/TruckPopup";
-import { firstView, type Padding } from "@/lib/first-view";
+import { FIRST_VIEW_CHROME, firstView } from "@/lib/first-view";
 import { cancelKeyRepeat } from "@/lib/key-repeat";
 import {
   planMarkers,
@@ -44,11 +44,6 @@ type MarkerLayer = {
   placed: boolean;
 };
 
-// What `MapClient` lays over the map, for `firstView` to keep markers clear of: at the top the
-// zoom buttons, which end 68 px down, and the notices from 80 (`top-20`); at the bottom the
-// "Karta | Lista" toggle, whose top is 110 px up (`MapModeToggle`'s `bottom-14` and 54 px of
-// pill); 16 px a side, the notices' margin (`inset-x-4`).
-const FIRST_VIEW_CHROME: Padding = { top: 80, right: 16, bottom: 110, left: 16 };
 
 function lngLatOf({ entry }: MarkerEntry): [number, number] {
   return [entry.longitude, entry.latitude];
@@ -257,9 +252,13 @@ export function useMapLibre(
 
     // The first view, once, on the first good answer (a failed first poll waits for one), unless
     // the view is placed already; never on a later poll. The map keeps its size while the list
-    // shows (`MapClient`), so the fit is right then too.
+    // shows (`MapClient`), so the fit is right then too. `resize()` first: MapLibre's view keeps
+    // the box's size from its last throttled resize, and the fit measures the box now, so a box
+    // resized since (a phone's address bar moving under `h-dvh`) would otherwise fit one size and
+    // be constrained at another. Its move events carry no `originalEvent`, so they place nothing.
     if (!layer.placed && fetchState === "ok") {
       layer.placed = true;
+      current.resize();
       const box = current.getContainer();
       current.jumpTo(firstView(markers, { width: box.clientWidth, height: box.clientHeight }, FIRST_VIEW_CHROME));
     }
