@@ -30,7 +30,9 @@ describe("listRows", () => {
     expect(listRows(new Map(), NOON)).toEqual([]);
   });
 
-  it("puts the open trucks first, then the later ones, each by start time", () => {
+  // Through `markerFor`, every open truck starts before every later one, so this can't tell the
+  // status key from start time: the next test checks that key alone.
+  it("orders the open trucks and the later ones by start time", () => {
     const entries = [
       entry("d", "Korvkiosken", "17:00", "20:00"),
       entry("c", "Apa", "13:00", "16:00"),
