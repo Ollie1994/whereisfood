@@ -7,10 +7,34 @@ import type { ListRow } from "@/lib/truck-list";
 // What the list and the toggle render on the server. A row's tap, the switch and focus need a
 // browser (the PR's browser check).
 
+const TO_A = "https://www.google.com/maps/dir/?api=1&destination=57.6997,11.9515";
+const TO_B = "https://www.google.com/maps/dir/?api=1&destination=57.7072,11.9671";
+
 const ROWS: ListRow[] = [
-  { truckId: "a", name: "Tacobilen", place: "Järntorget", time: "10:00–14:00", status: "Öppet nu", open: true, instagram: "tacobilen" },
-  { truckId: "b", name: "Korvkiosken", place: null, time: "17:00–20:00", status: "Öppnar 17:00", open: false, instagram: null },
+  {
+    truckId: "a",
+    name: "Tacobilen",
+    place: "Järntorget",
+    time: "10:00–14:00",
+    status: "Öppet nu",
+    open: true,
+    instagram: "tacobilen",
+    directions: TO_A,
+  },
+  {
+    truckId: "b",
+    name: "Korvkiosken",
+    place: null,
+    time: "17:00–20:00",
+    status: "Öppnar 17:00",
+    open: false,
+    instagram: null,
+    directions: TO_B,
+  },
 ];
+
+// The markup escapes `&` in an attribute.
+const href = (url: string) => `href="${url.replace(/&/g, "&amp;")}"`;
 
 const list = (props: Partial<Parameters<typeof MapTruckList>[0]> = {}) =>
   renderToStaticMarkup(
@@ -30,21 +54,29 @@ describe("MapTruckList", () => {
     expect(buttons[1]).toContain("Öppnar 17:00");
   });
 
-  it("links a handle beside its row's button, not inside it, and none for a row with no handle", () => {
+  it("links each row's directions, and a handle where it has one, beside its button, not inside it", () => {
     const html = list();
-    expect(html.match(/<a /g)).toHaveLength(1);
-    expect(html).toContain('href="https://instagram.com/tacobilen"');
-    expect(html).toContain('rel="noopener noreferrer"');
-    expect(html).toMatch(/<\/button><a /);
+    const links = html.match(/<a [^>]*>.*?<\/a>/g) ?? [];
+    expect(links).toHaveLength(3);
+    expect(links[0]).toContain(href(TO_A));
+    expect(links[0]).toContain('>Vägbeskrivning<span class="sr-only"> till Tacobilen</span><span class="sr-only"> (öppnas i en ny flik)</span></a>');
+    expect(links[1]).toContain('href="https://instagram.com/tacobilen"');
+    expect(links[2]).toContain(href(TO_B));
+    expect(links[2]).toContain('>Vägbeskrivning<span class="sr-only"> till Korvkiosken</span>');
+    for (const link of links) {
+      expect(link).toContain('target="_blank"');
+      expect(link).toContain('rel="noopener noreferrer"');
+      expect(link).toContain('<span class="sr-only"> (öppnas i en ny flik)</span></a>');
+    }
+    expect(html.match(/<\/button><p [^>]*><a /g)).toHaveLength(2);
   });
 
-  // The link starts below its button, which drops its bottom padding for it, so no part of the
+  // The links start below their button, which has no bottom padding for them, so no part of a
   // link's box lies over the button's tap area.
-  it("drops a row's bottom padding where a handle's link follows, and lays no link over the button", () => {
+  it("gives every row's button no bottom padding, and lays no link over it", () => {
     const buttons = list().match(/<button[^>]*>/g) ?? [];
-    expect(buttons[0]).toMatch(/class="[^"]*\bpb-0\b/);
-    expect(buttons[1]).toMatch(/class="[^"]*\bpb-3\b/);
-    expect(list()).not.toMatch(/<a [^>]*class="[^"]*-mt-/);
+    for (const button of buttons) expect(button).toMatch(/class="[^"]*\bpb-0\b/);
+    expect(list()).not.toMatch(/<(a|p) [^>]*class="[^"]*-mt-/);
   });
 
   it("keeps its status region with no notice, and shows the notice in it", () => {
@@ -66,13 +98,14 @@ describe("MapTruckList", () => {
 });
 
 describe("MapTruckList with no map", () => {
-  it("renders the rows as text, with no button, and keeps the handle's link", () => {
+  it("renders the rows as text, with no button, and keeps their links", () => {
     const html = list({ onShowTruck: null });
     expect(html).not.toContain("<button");
     expect(html).toContain("Tacobilen");
     expect(html).toContain("Korvkiosken");
+    expect(html).toContain(href(TO_A));
     expect(html).toContain('href="https://instagram.com/tacobilen"');
-    expect(html).toMatch(/<\/div><a /);
+    expect(html.match(/<\/div><p [^>]*><a /g)).toHaveLength(2);
   });
 });
 

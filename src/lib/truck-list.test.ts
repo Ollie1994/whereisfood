@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { markerFor, type LiveEntry, type MarkerEntry } from "@/lib/live";
-import { listNoticeText, listRows } from "@/lib/truck-list";
+import { directionsUrl, listNoticeText, listRows } from "@/lib/truck-list";
 
 // Timestamps are written with their Stockholm offset (+01:00 CET on 2026-10-31, after the
 // 10-25 DST change) so a case reads in local time.
@@ -99,7 +99,7 @@ describe("listRows", () => {
   it("fills each row from its marker's entry", () => {
     const entries = [
       entry("a", "Tacobilen", "10:00", "14:00"),
-      entry("b", "Korvkiosken", "17:00", "20:00", { label: null }),
+      entry("b", "Korvkiosken", "17:00", "20:00", { label: null, latitude: 57.7072, longitude: 11.9671 }),
     ];
     entries[0].truck.instagram_handle = "@a-ig";
     entries[1].truck.instagram_handle = null;
@@ -112,6 +112,7 @@ describe("listRows", () => {
         status: "Öppet nu",
         open: true,
         instagram: "a-ig",
+        directions: "https://www.google.com/maps/dir/?api=1&destination=57.6997,11.9515",
       },
       {
         truckId: "b",
@@ -121,8 +122,17 @@ describe("listRows", () => {
         status: "Öppnar 17:00",
         open: false,
         instagram: null,
+        directions: "https://www.google.com/maps/dir/?api=1&destination=57.7072,11.9671",
       },
     ]);
+  });
+});
+
+describe("directionsUrl", () => {
+  it("gives Google Maps' universal directions link, latitude then longitude, unrounded", () => {
+    // Järntorget's spot, and a longitude with more decimals than the latitude.
+    expect(directionsUrl(57.6997, 11.9515)).toBe("https://www.google.com/maps/dir/?api=1&destination=57.6997,11.9515");
+    expect(directionsUrl(57.7, 11.973456789)).toBe("https://www.google.com/maps/dir/?api=1&destination=57.7,11.973456789");
   });
 });
 
