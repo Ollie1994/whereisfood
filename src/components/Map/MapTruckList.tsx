@@ -1,4 +1,5 @@
 import type { Ref } from "react";
+import ExternalLink from "@/components/ExternalLink";
 import type { TruckId } from "@/lib/live";
 import type { ListRow } from "@/lib/truck-list";
 
@@ -23,9 +24,10 @@ const ROW_LINK = "flex min-h-11 items-center underline decoration-saffron decora
 // inside it, since a link can't nest in a button, on a line below it that wraps where the width
 // can't hold both: the button has no bottom padding, so the links' 44 px boxes (`min-h-11`)
 // start where the button ends, not over its tap area, and centre their 20 px line of text 12 px
-// under the place. Both open in a new tab with `noopener noreferrer`, as the popup's do (the
-// plan's #19). "Vägbeskrivning" is named for its truck ("Vägbeskrivning till Burgarbilen"),
-// its visible text first, so a screen reader's list of links tells the rows apart.
+// under the place. Both are `ExternalLink`s, as the popup's are: a new tab, `noopener
+// noreferrer` (the plan's #19), and a screen reader told of the new tab. "Vägbeskrivning" is
+// named for its truck in hidden text ("Vägbeskrivning till Burgarbilen"), its visible text
+// first, so a screen reader's list of links tells the rows apart.
 // It covers the map, which stays mounted beneath it (`MapClient`), and follows dark mode, as
 // the header does: no `map-light`. While the map shows it is hidden as the map is in the
 // list's turn, by `invisible` and `inert`, and keeps its scroll position across a switch;
@@ -89,24 +91,13 @@ export default function MapTruckList({ ref, rows, notice, hidden, onShowTruck }:
                   <div className={padding}>{content}</div>
                 )}
                 <p className="mx-4 mb-1 flex flex-wrap gap-x-4 text-sm">
-                  <a
-                    href={row.directions}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Vägbeskrivning till ${row.name}`}
-                    className={ROW_LINK}
-                  >
-                    Vägbeskrivning
-                  </a>
+                  <ExternalLink href={row.directions} className={ROW_LINK}>
+                    Vägbeskrivning<span className="sr-only"> till {row.name}</span>
+                  </ExternalLink>
                   {row.instagram && (
-                    <a
-                      href={`https://instagram.com/${row.instagram}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={ROW_LINK}
-                    >
+                    <ExternalLink href={`https://instagram.com/${row.instagram}`} className={ROW_LINK}>
                       @{row.instagram}
-                    </a>
+                    </ExternalLink>
                   )}
                 </p>
               </li>

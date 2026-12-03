@@ -1,3 +1,4 @@
+import ExternalLink from "@/components/ExternalLink";
 import { freshnessText, hoursText, instagramHandle, statusText, type MarkerEntry } from "@/lib/live";
 import { directionsUrl } from "@/lib/truck-list";
 
@@ -54,24 +55,18 @@ export default function TruckPopup({ marker, now, onClose }: TruckPopupProps) {
 
       <p className="mt-1 text-xs text-muted">{freshnessText(entry.updated_at, now)}</p>
 
-      {/* Both links open in a new tab with `noopener noreferrer`: `noreferrer` sends no
-          `Referer`, so Google and Instagram get not even the site's origin (the plan's #19).
-          They wrap onto two lines where the popup's width can't hold both. "Vägbeskrivning" is
-          named for its truck, as in the list (`MapTruckList`). */}
+      {/* `ExternalLink`s: a new tab, `noopener noreferrer` (no `Referer`, so Google and
+          Instagram get not even the site's origin, the plan's #19), and a screen reader told of
+          the new tab. They wrap onto two lines where the popup's width can't hold both.
+          "Vägbeskrivning" is named for its truck in hidden text, as in the list. */}
       <p className="mt-1 flex flex-wrap gap-x-4 text-sm">
-        <a
-          href={directionsUrl(entry.latitude, entry.longitude)}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Vägbeskrivning till ${truck.name}`}
-          className={POPUP_LINK}
-        >
-          Vägbeskrivning
-        </a>
+        <ExternalLink href={directionsUrl(entry.latitude, entry.longitude)} className={POPUP_LINK}>
+          Vägbeskrivning<span className="sr-only"> till {truck.name}</span>
+        </ExternalLink>
         {handle && (
-          <a href={`https://instagram.com/${handle}`} target="_blank" rel="noopener noreferrer" className={POPUP_LINK}>
+          <ExternalLink href={`https://instagram.com/${handle}`} className={POPUP_LINK}>
             @{handle}
-          </a>
+          </ExternalLink>
         )}
       </p>
     </div>

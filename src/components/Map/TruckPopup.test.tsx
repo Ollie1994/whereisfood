@@ -32,14 +32,14 @@ describe("TruckPopup", () => {
     expect(links[0]).toContain('href="https://www.google.com/maps/dir/?api=1&amp;destination=57.6997,11.9515"');
     expect(links[0]).toContain('target="_blank"');
     expect(links[0]).toContain('rel="noopener noreferrer"');
-    expect(links[0]).toContain(">Vägbeskrivning</a>");
-    expect(links[0]).toContain('aria-label="Vägbeskrivning till Tacobilen"');
+    // Named for its truck, and told of the new tab, in hidden text (`ExternalLink`).
+    expect(links[0]).toContain('>Vägbeskrivning<span class="sr-only"> till Tacobilen</span><span class="sr-only"> (öppnas i en ny flik)</span></a>');
   });
 
   it("links the handle beside it where the truck has one", () => {
     const links = popup("@tacobilen").match(/<a [^>]*>.*?<\/a>/g) ?? [];
     expect(links).toHaveLength(2);
     expect(links[1]).toContain('href="https://instagram.com/tacobilen"');
-    expect(links[1]).toContain(">@tacobilen</a>");
+    expect(links[1]).toContain('>@tacobilen<span class="sr-only"> (öppnas i en ny flik)</span></a>');
   });
 });
