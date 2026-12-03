@@ -39,7 +39,7 @@ const ROW_LINK = "flex min-h-11 items-center underline decoration-saffron decora
 // section while the map shows, so a text it took then isn't announced: the section names it
 // as its description (`aria-describedby`), read when the section takes focus. The bottom
 // padding (`pb-32`, 128 px) keeps the last row clear of the toggle floating over it, whose top
-// is 110 px up: `bottom-14` and 54 px of pill (44 px buttons, 4 px padding, 1 px border).
+// is 110 px up: `bottom-14` and 54 px of pill (44 px buttons, 4 px padding and a 1 px border, top and bottom).
 export default function MapTruckList({ ref, rows, notice, hidden, onShowTruck }: MapTruckListProps) {
   return (
     <section

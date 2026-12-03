@@ -95,7 +95,8 @@ describe("firstView", () => {
   });
 
   it("in portrait, opens where the box fills the height when the markers spread past what that shows across", () => {
-    // About 83 % of the box's width apart, past the 58 % a 360 × 584 view shows at the fill zoom.
+    // About 83 % of the box's width apart, past the 58 % the padded area of a 360 × 584 view fits at the
+    // fill zoom.
     const view = firstView(markers(marker("w", 57.7, 11.65), marker("e", 57.7, 12.15)), PHONE, CHROME);
     const [, north] = screen(view, PHONE, GOTHENBURG_BBOX.north, 11.97);
     const [, south] = screen(view, PHONE, GOTHENBURG_BBOX.south, 11.97);

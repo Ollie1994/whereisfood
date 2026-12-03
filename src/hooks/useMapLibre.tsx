@@ -44,7 +44,6 @@ type MarkerLayer = {
   placed: boolean;
 };
 
-
 function lngLatOf({ entry }: MarkerEntry): [number, number] {
   return [entry.longitude, entry.latitude];
 }
@@ -252,15 +251,19 @@ export function useMapLibre(
 
     // The first view, once, on the first good answer (a failed first poll waits for one), unless
     // the view is placed already; never on a later poll. The map keeps its size while the list
-    // shows (`MapClient`), so the fit is right then too. `resize()` first: MapLibre's view keeps
-    // the box's size from its last throttled resize, and the fit measures the box now, so a box
-    // resized since (a phone's address bar moving under `h-dvh`) would otherwise fit one size and
-    // be constrained at another. Its move events carry no `originalEvent`, so they place nothing.
+    // shows (`MapClient`), so the fit is right then too. It is fitted to the size MapLibre will
+    // constrain it at: MapLibre 6.11.2 takes the box's size only on a resize, its observer's
+    // throttled to 50 ms (`maplibre-gl-dev.mjs`, line 27375), so `resize()` brings it to the box
+    // now, measured as `_containerDimensions` measures it, floored and 400 × 300 for a box of 0
+    // (line 27348). A limit: while a lost WebGL context is pending, `resize()` does nothing (line
+    // 25397), so MapLibre may constrain at an older size. Its move events carry no
+    // `originalEvent`, so they place nothing.
     if (!layer.placed && fetchState === "ok") {
       layer.placed = true;
       current.resize();
       const box = current.getContainer();
-      current.jumpTo(firstView(markers, { width: box.clientWidth, height: box.clientHeight }, FIRST_VIEW_CHROME));
+      const viewport = { width: Math.floor(box.clientWidth) || 400, height: Math.floor(box.clientHeight) || 300 };
+      current.jumpTo(firstView(markers, viewport, FIRST_VIEW_CHROME));
     }
 
     const offsetOf = (truckId: TruckId): PixelOffset | undefined => {
