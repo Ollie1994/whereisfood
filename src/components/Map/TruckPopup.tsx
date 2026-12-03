@@ -1,4 +1,7 @@
 import { freshnessText, hoursText, instagramHandle, statusText, type MarkerEntry } from "@/lib/live";
+import { directionsUrl } from "@/lib/truck-list";
+
+const POPUP_LINK = "inline-block underline decoration-saffron decoration-2 underline-offset-4";
 
 interface TruckPopupProps {
   marker: MarkerEntry;
@@ -50,16 +53,24 @@ export default function TruckPopup({ marker, now, onClose }: TruckPopupProps) {
 
       <p className="mt-1 text-xs text-muted">{freshnessText(entry.updated_at, now)}</p>
 
-      {handle && (
+      {/* Both links open in a new tab with `noopener noreferrer`: `noreferrer` sends no
+          `Referer`, so Google and Instagram get not even the site's origin (the plan's #19).
+          They wrap onto two lines where the popup's width can't hold both. */}
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <a
-          href={`https://instagram.com/${handle}`}
+          href={directionsUrl(entry.latitude, entry.longitude)}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 inline-block text-sm underline decoration-saffron decoration-2 underline-offset-4"
+          className={POPUP_LINK}
         >
-          @{handle}
+          Vägbeskrivning
         </a>
-      )}
+        {handle && (
+          <a href={`https://instagram.com/${handle}`} target="_blank" rel="noopener noreferrer" className={POPUP_LINK}>
+            @{handle}
+          </a>
+        )}
+      </p>
     </div>
   );
 }

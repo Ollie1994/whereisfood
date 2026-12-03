@@ -26,6 +26,8 @@ export type ListRow = {
   open: boolean;
   // `instagramHandle`, as the popup links it: no leading "@", null for none.
   instagram: string | null;
+  // `directionsUrl` to the entry's place, as the popup links it.
+  directions: string;
 };
 
 // One row per truck: the open ones first, then by start time, ties by `compareTrucks`, which
@@ -47,7 +49,15 @@ export function listRows(markers: ReadonlyMap<TruckId, MarkerEntry>, now: Date):
       status: statusText(marker),
       open: marker.status === "open",
       instagram: instagramHandle(marker.entry.truck.instagram_handle),
+      directions: directionsUrl(marker.entry.latitude, marker.entry.longitude),
     }));
+}
+
+// Google Maps' universal directions link to the coordinates (the plan's #19): it opens the Maps
+// app on a phone, or the web. The destination is latitude, then longitude, as given; the app
+// reads no location, and the visitor's app routes from where they are (#11, D2).
+export function directionsUrl(latitude: number, longitude: number): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`;
 }
 
 // The owner's text for a list with no row (open decision 6, on #569): the map's empty-day text

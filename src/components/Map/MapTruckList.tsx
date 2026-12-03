@@ -14,13 +14,16 @@ interface MapTruckListProps {
 // The id of the list's status region, which the section names as its description.
 const LIST_NOTICE_ID = "list-notice";
 
+const ROW_LINK = "flex min-h-11 items-center underline decoration-saffron decoration-2 underline-offset-4";
+
 // The list of today's trucks (the Phase 11 plan's #14), `listRows`' order. A row's button
 // shows the truck on the map with its popup open; with no map to show it on (`onShowTruck`
 // null) the row is text alone, so the list stays the way to today's trucks.
-// The Instagram link sits beside the button, not inside it, since a link can't nest in a
-// button, and below it: the button drops its bottom padding when a link follows, so the
-// link's 44 px box (`min-h-11`) starts where the button ends, not over the button's tap area,
-// and its text sits 12 px under the place (the owner's browser check, #569).
+// The row's links, "Vägbeskrivning" and the Instagram handle, sit beside the button, not
+// inside it, since a link can't nest in a button, on one line below it: the button has no
+// bottom padding, so the links' 44 px boxes (`min-h-11`) start where the button ends, not over
+// its tap area, and their text sits 12 px under the place (the owner's browser check, #569).
+// Both open in a new tab with `noopener noreferrer`, as the popup's do (the plan's #19).
 // It covers the map, which stays mounted beneath it (`MapClient`), and follows dark mode, as
 // the header does: no `map-light`. While the map shows it is hidden as the map is in the
 // list's turn, by `invisible` and `inert`, and keeps its scroll position across a switch;
@@ -50,7 +53,7 @@ export default function MapTruckList({ ref, rows, notice, hidden, onShowTruck }:
       {rows.length > 0 && (
         <ul className="divide-y divide-line border-b border-line">
           {rows.map((row) => {
-            const padding = `px-4 pt-3 ${row.instagram ? "pb-0" : "pb-3"}`;
+            const padding = "px-4 pt-3 pb-0";
             const content = (
               <>
                 <span className="block font-semibold">{row.name}</span>
@@ -83,16 +86,21 @@ export default function MapTruckList({ ref, rows, notice, hidden, onShowTruck }:
                 ) : (
                   <div className={padding}>{content}</div>
                 )}
-                {row.instagram && (
-                  <a
-                    href={`https://instagram.com/${row.instagram}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mx-4 mb-1 flex min-h-11 w-fit items-center text-sm underline decoration-saffron decoration-2 underline-offset-4"
-                  >
-                    @{row.instagram}
+                <p className="mx-4 mb-1 flex flex-wrap gap-x-4 text-sm">
+                  <a href={row.directions} target="_blank" rel="noopener noreferrer" className={ROW_LINK}>
+                    Vägbeskrivning
                   </a>
-                )}
+                  {row.instagram && (
+                    <a
+                      href={`https://instagram.com/${row.instagram}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={ROW_LINK}
+                    >
+                      @{row.instagram}
+                    </a>
+                  )}
+                </p>
               </li>
             );
           })}
