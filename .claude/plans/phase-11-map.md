@@ -540,6 +540,7 @@ owner's call on round 6 of PR #562).
    distance, from the split zoom on (#20's limit).
 3. **The first view's zoom cap** (step 7): the value, tuned in a browser; something like 14, where
    a district still shows. Step 8's split zoom is set no higher, so a one-spot day opens fanned out.
+   Settled: 14 (`first-view.ts`' `FIRST_VIEW_MAX_ZOOM`), the owner's call on #571 after trying 15.
 4. **The header's shape** (step 4): a slim bar above the map, which takes height, or an overlay on
    the map's top edge, which keeps the map but mustn't cover the notices or controls.
 5. **How far the palette goes** (step 3): the popups, controls and notices for sure; the markers'
