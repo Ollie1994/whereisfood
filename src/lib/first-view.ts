@@ -28,9 +28,10 @@ export function firstViewChrome(rem: number): Padding {
   return { top: Math.max(5 * rem, 68), right: rem, bottom: Math.max(3.5 * rem, 56) + 3.25 * rem + 2, left: rem };
 }
 
-// Half the 18 px marker (`useMapLibre`'s `createMarkerElement`), so a marker's edge, not only
-// its centre, stays inside the padding.
-const MARKER_RADIUS = 9;
+// Half the 32 px cluster icon (`useMapLibre`'s `createClusterElement`), the larger of the
+// elements a first view can open on (a marker is 18 px, `createMarkerElement`), so an element's
+// edge, not only its centre, stays inside the padding (the owner's call on PR #588).
+const ELEMENT_RADIUS = 16;
 
 // Keeps a view's centre, in one axis, where the box fills the viewport: centred on the box
 // when the box is no wider than the viewport, else no nearer its edge than half the viewport.
@@ -40,14 +41,14 @@ function clampAxis(centre: number, boxMin: number, boxMax: number, viewport: num
 }
 
 // Fitted to today's markers inside the viewport less `chrome` (`firstViewChrome`), less the
-// largest fan offset (#248) and the marker's radius on every side; never closer than
+// largest fan offset (#248) and an element's radius on every side; never closer than
 // `FIRST_VIEW_MAX_ZOOM`. Where `maxBounds` (`GOTHENBURG_BBOX`, #564) needs a closer zoom than that,
 // so the box fills the viewport across and down, it opens at that zoom, centred on the markers as
 // far as the box lets it, the centre kept where MapLibre's constraint would keep it (the plan's
 // #16). That happens on any screen once the markers spread far, the sooner the more the screen's
 // shape differs from the box's (about 1.09 times as tall as wide, in pixels): at 360 × 584 in
-// portrait, past about 58 % of the box's width or 64 % of its height (what the padded area fits at
-// that zoom; the whole view shows about 67 % across). A limit: a marker can then sit past the
+// portrait, past about 55 % of the box's width or 62 % of its height (what the padded area fits at
+// that zoom, `node -e` of the same Mercator in PR #588; the whole view shows about 67 % across). A limit: a marker can then sit past the
 // padding or the edge (`first-view.test.ts`, the portrait and wide cases).
 export function firstView(
   markers: ReadonlyMap<TruckId, MarkerEntry>,
@@ -59,7 +60,7 @@ export function firstView(
 
   let fan = 0;
   for (const [x, y] of fanOffsets(markers).values()) fan = Math.max(fan, Math.abs(x), Math.abs(y));
-  const pad = fan + MARKER_RADIUS;
+  const pad = fan + ELEMENT_RADIUS;
   const top = chrome.top + pad;
   const right = chrome.right + pad;
   const bottom = chrome.bottom + pad;

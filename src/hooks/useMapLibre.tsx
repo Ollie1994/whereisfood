@@ -178,7 +178,7 @@ function addMarker(map: maplibregl.Map, layer: MarkerLayer, entry: MarkerEntry, 
 const EMPTY_LAYOUT: ClusterLayout = { singles: new Map(), clusters: new Map() };
 
 // A cluster icon: an ink disc with the card's white count in a saffron ring, so it reads apart
-// from the saffron markers, 32 px. Its accessible name is the count: "3 foodtruckar".
+// from the saffron markers, 32 px (`first-view.ts`' `ELEMENT_RADIUS` pads for half of it). Its accessible name is the count: "3 foodtruckar".
 const CLUSTER_FILL = "var(--ink)";
 const CLUSTER_TEXT = "var(--card)";
 
@@ -214,17 +214,19 @@ function createClusterElement(cluster: Cluster): HTMLDivElement {
   return el;
 }
 
-// The padding `firstView` keeps markers inside, at the root font now (`firstViewChrome`).
+// The padding `firstView` keeps elements inside, at the root font now, which the browser's font
+// size sets (`firstViewChrome`).
 function chromeNow() {
   return firstViewChrome(parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
 }
 
 // Zooms towards a cluster: to where its trucks fit inside the chrome, at least one whole zoom in
 // and at most the split zoom, from which every truck has its own marker (#20). A visitor's
-// action, so it places the view (the first view yields).
+// action, so it places the view (the first view yields). A second activation while the map moves
+// (a double click) does nothing, so the first ease ends where it was aimed.
 function zoomToCluster(map: maplibregl.Map, layer: MarkerLayer, key: ClusterKey) {
   const cluster = layer.layout.clusters.get(key);
-  if (!cluster) return;
+  if (!cluster || map.isMoving()) return;
   layer.placed = true;
   const bounds = new maplibregl.LngLatBounds();
   for (const truckId of cluster.members) {
@@ -244,6 +246,11 @@ function addClusterIcon(map: maplibregl.Map, layer: MarkerLayer, cluster: Cluste
     event.stopPropagation(); // the map's click would close an open popup for nothing
     zoomToCluster(map, layer, key);
   });
+  // MapLibre's double-click zoom listens on the canvas container, the icon's parent
+  // (`maplibre-gl-dev.mjs` 6.11.2, lines 22751 and 22819), and would replace the ease with its own.
+  // A touch double tap reaches its tap zoom through `touchstart` and `touchend`, which stay
+  // with the map so a pinch can start on an icon: as on a marker, a limit.
+  el.addEventListener("dblclick", (event) => event.stopPropagation());
   el.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault(); // Space would scroll the page
@@ -262,12 +269,14 @@ function elementOf(layer: MarkerLayer, truckId: TruckId): HTMLElement | undefine
 }
 
 // Groups `markers` at the map's floored zoom and changes only the elements `diffClusters` names
-// (CLAUDE.md, UI Rules). Called by the marker effect on new data and by the map's `zoom` event
-// when the floored zoom changes, so a pinch regroups once per whole zoom it crosses, not every
-// frame. Returns the singles updated, for the popup. Focus on an element that goes moves to what
-// now shows its truck: a marker merging into a cluster hands it to the icon, as does its open
-// popup (the plan's step 8), and an icon splitting to its first truck's marker; otherwise, or if
-// that truck is gone, to the map's canvas, as before (probed in Chrome, PR #192).
+// (CLAUDE.md, UI Rules). Called by the marker effect on new data, and by the map's `zoom` and
+// `resize` events when the floored zoom changes, so a pinch regroups once per whole zoom it
+// crosses, not every frame. Returns the singles updated, for the popup. Focus on an element that
+// goes moves to what now shows its truck: a marker merging into a cluster hands it to the icon, as
+// does its open popup (the plan's step 8), and an icon that goes hands it to what now shows its
+// first truck still in the data, a marker or a smaller cluster's icon; with no such truck, to the
+// map's canvas. Each element goes before focus moves; the moves from a popup and from a marker to
+// an icon were seen in Chrome (PR #588's browser check, a `focusin` log with its stacks).
 function applyLayout(map: maplibregl.Map, layer: MarkerLayer, markers: ReadonlyMap<TruckId, MarkerEntry>): MarkerEntry[] {
   const zoom = Math.floor(map.getZoom());
   const prev = layer.layout;
@@ -335,7 +344,7 @@ function applyLayout(map: maplibregl.Map, layer: MarkerLayer, markers: ReadonlyM
 // `focusTruck` moves the map to a truck's marker, at the split zoom first if the truck is in a
 // cluster (#20), and opens its popup, which takes focus;
 // `focusMap` focuses the map's canvas. Both are for the list (`useMapMode`), stable across
-// renders, and do nothing with no map or, for `focusTruck`, no marker for that truck. Call
+// renders, and do nothing with no map or, for `focusTruck`, no entry for that truck. Call
 // them from an event handler, once the map is shown: a hidden element can't take focus.
 export function useMapLibre(
   containerRef: RefObject<HTMLDivElement | null>,
@@ -383,10 +392,15 @@ export function useMapLibre(
       if (event.originalEvent) layer.placed = true;
     });
     // Regrouped when the floored zoom changes, in a pinch or an animation too, at most once per
-    // whole zoom crossed; a move within one zoom keeps every element (`clusterMarkers`).
-    created.on("zoom", () => {
+    // whole zoom crossed; a move within one zoom keeps every element (`clusterMarkers`). And on
+    // `resize`: MapLibre 6.11.2's `resize()` can change the zoom through the `maxBounds` constraint
+    // and fires `movestart`, `move`, `resize` and `moveend`, no `zoom` (`maplibre-gl-dev.mjs`,
+    // lines 25396 to 25405).
+    const regroup = () => {
       if (layer.map === created && Math.floor(created.getZoom()) !== layer.zoom) applyLayout(created, layer, layer.shown);
-    });
+    };
+    created.on("zoom", regroup);
+    created.on("resize", regroup);
     setBuilds((count) => count + 1);
 
     // Emptying `live`, `icons`, `shown` and `layout` makes a rebuilt map (StrictMode's mount →
@@ -449,9 +463,7 @@ export function useMapLibre(
         current.resize();
         const box = current.getContainer();
         const viewport = { width: Math.floor(box.clientWidth) || 400, height: Math.floor(box.clientHeight) || 300 };
-        // The padding at the root font now, which the browser's font size sets (`firstViewChrome`).
-        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-        current.jumpTo(firstView(layer.shown, viewport, firstViewChrome(rem)));
+        current.jumpTo(firstView(layer.shown, viewport, chromeNow()));
       });
     }
 
