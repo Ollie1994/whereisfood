@@ -49,7 +49,6 @@ type MarkerLayer = {
   now: Date;
   placed: boolean;
   firstViewPending: boolean;
-  touching: boolean;
 };
 
 function lngLatOf({ entry }: MarkerEntry): [number, number] {
@@ -149,10 +148,11 @@ function openPopup(map: maplibregl.Map, layer: MarkerLayer, truckId: TruckId) {
 const CLICK_TOLERANCE = 3;
 
 // Runs `handler` on a click on `el`, but not on one that ends a drag: a marker or icon moves with
-// the map, so a drag begun on it ends on it and the browser fires `click` there, which MapLibre's
-// own drag check (line 20752) doesn't cover, since it is only the map's `click`. A click that
-// moved past the tolerance from its `pointerdown` is a drag. Either way it stops here, so the
-// map's `click` (`closeOnClick`) doesn't close an open popup for it.
+// the map, so a drag begun on it ends on it, and `click` goes to the nearest common ancestor of
+// its `mousedown` and `mouseup` targets (UI Events, "click"), here `el`. MapLibre's own drag
+// check (line 20752) covers only the map's `click`. A click whose pointer moved the tolerance or
+// more from its `pointerdown` is a drag, as that check counts it (`>=`). Either way it stops here,
+// so the map's `click` (`closeOnClick`) doesn't close an open popup for it.
 function onTap(el: HTMLElement, handler: () => void) {
   let down: [number, number] | null = null;
   el.addEventListener("pointerdown", (event) => {
@@ -160,7 +160,7 @@ function onTap(el: HTMLElement, handler: () => void) {
   });
   el.addEventListener("click", (event) => {
     event.stopPropagation();
-    const dragged = down !== null && Math.hypot(event.clientX - down[0], event.clientY - down[1]) > CLICK_TOLERANCE;
+    const dragged = down !== null && Math.hypot(event.clientX - down[0], event.clientY - down[1]) >= CLICK_TOLERANCE;
     down = null;
     if (!dragged) handler();
   });
@@ -240,11 +240,11 @@ function chromeNow() {
 }
 
 // Zooms towards a cluster: to where its trucks fit inside the chrome, padded as `firstView` pads
-// (`elementPadding`), at least one whole zoom in and at most the split zoom, from which every
-// truck has its own marker (#20). A visitor's action, so it places the view (the first view
+// (`elementPadding`), at least to the next whole zoom and at most to the split zoom, from which
+// every truck has its own marker (#20). A visitor's action, so it places the view (the first view
 // yields). A second activation on the icon during the ease, as a double click's, aims again from
-// where the map is then, so at least a whole zoom past that: it can end a zoom deeper than the
-// first aimed.
+// where the map is then, at least to the whole zoom after that: it can end deeper than the first
+// aimed.
 function zoomToCluster(map: maplibregl.Map, layer: MarkerLayer, key: ClusterKey) {
   const cluster = layer.layout.clusters.get(key);
   if (!cluster) return;
@@ -294,7 +294,7 @@ function elementOf(layer: MarkerLayer, truckId: TruckId): HTMLElement | undefine
 // Groups `markers` at the map's floored zoom and changes only the elements `diffClusters` names
 // (CLAUDE.md, UI Rules). Called by the marker effect on new data, and by the map's `zoom` and
 // `resize` events when the floored zoom changes, so a zoom regroups once per whole zoom it
-// crosses, not every frame, and a pinch once its last finger lifts (the `zoom` listener). Returns
+// crosses, not every frame, and a pinch once the map stops moving (the listeners). Returns
 // the singles updated, for the popup. Focus on an element that goes moves to what now shows its
 // truck: a marker merging into a cluster hands it to the icon, as
 // does its open popup (the plan's step 8), and an icon that goes hands it to what now shows its
@@ -391,7 +391,6 @@ export function useMapLibre(
     now,
     placed: false,
     firstViewPending: false,
-    touching: false,
   });
 
   useEffect(() => {
@@ -420,25 +419,23 @@ export function useMapLibre(
     // per whole zoom crossed; a move within one zoom keeps every element (`clusterMarkers`). And on
     // `resize`: MapLibre 6.11.2's `resize()` can change the zoom through the `maxBounds` constraint
     // and fires `movestart`, `move`, `resize` and `moveend`, no `zoom` (`maplibre-gl-dev.mjs`,
-    // lines 25396 to 25405). Not while a finger is down: a touch's events go to the element it began
-    // on, and MapLibre listens for them on the canvas container (lines 22751 to 22780), so a marker
-    // or icon removed under a finger mid-pinch would take that finger's events with it. The
-    // regroup waits for the last finger up. A limit: new data while a finger is down still applies.
-    const regroup = () => {
-      if (layer.map === created && !layer.touching && Math.floor(created.getZoom()) !== layer.zoom) {
-        applyLayout(created, layer, layer.shown);
-      }
+    // lines 25396 to 25405). Not in a touch gesture: a touch's events keep the element it began on
+    // as their target (Touch Events, `Touch.target`), and MapLibre listens for them on the canvas
+    // container (lines 22751 to 22780), which a removed element no longer reaches, so a marker or
+    // icon removed under a finger mid-pinch would leave MapLibre without that finger. A gesture's
+    // `zoom` carries its DOM event (`_fireEvents`, line 23094); one with `touches` waits for the
+    // `moveend` after which the map stops moving (`isMoving()`, line 25801: the camera or a
+    // gesture). A limit: new data while a finger is down still regroups (the marker effect).
+    const stale = () => layer.map === created && Math.floor(created.getZoom()) !== layer.zoom;
+    const regroup = (event: { originalEvent?: unknown }) => {
+      const touch = typeof event.originalEvent === "object" && event.originalEvent !== null && "touches" in event.originalEvent;
+      if (stale() && !touch) applyLayout(created, layer, layer.shown);
     };
     created.on("zoom", regroup);
     created.on("resize", regroup);
-    const onTouch = (event: TouchEvent) => {
-      layer.touching = event.touches.length > 0;
-      regroup();
-    };
-    const canvasContainer = created.getCanvasContainer();
-    for (const type of ["touchstart", "touchend", "touchcancel"] as const) {
-      canvasContainer.addEventListener(type, onTouch, { capture: true, passive: true });
-    }
+    created.on("moveend", () => {
+      if (stale() && !created.isMoving()) applyLayout(created, layer, layer.shown);
+    });
     setBuilds((count) => count + 1);
 
     // Emptying `live`, `icons`, `shown` and `layout` makes a rebuilt map (StrictMode's mount →
@@ -454,7 +451,6 @@ export function useMapLibre(
       layer.shown = new Map();
       layer.layout = EMPTY_LAYOUT;
       layer.zoom = NaN;
-      layer.touching = false;
       layer.placed = false;
       layer.map = null;
       created.remove();
@@ -506,9 +502,10 @@ export function useMapLibre(
       });
     }
 
-    // A tick alone (the same `markers`, the same floored zoom) regroups nothing.
-    const update =
-      markers !== layer.shown || Math.floor(current.getZoom()) !== layer.zoom ? applyLayout(current, layer, markers) : [];
+    // A tick alone regroups nothing: new `markers` do, and a floored zoom the listeners left stale
+    // only once the map stops moving, so a tick mid-pinch removes nothing under a finger.
+    const zoomStale = Math.floor(current.getZoom()) !== layer.zoom && !current.isMoving();
+    const update = markers !== layer.shown || zoomStale ? applyLayout(current, layer, markers) : [];
 
     // The status, hours and freshness text follow the tick (e.g. across Stockholm
     // midnight); an update moves the popup with its marker.

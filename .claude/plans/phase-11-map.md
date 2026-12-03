@@ -149,7 +149,7 @@ alone, adds MapLibre's zoom control without a compass to the public map, in step
 
 | Hook | Does |
 |---|---|
-| `useMapLibre` (changed) | Draws clusters and markers from `clusterMarkers`, updates them through `diffClusters` on `zoomend` (or a change in the floored zoom) and on new data, opens on `firstView`, exposes `focusTruck(id)`. When a truck's marker merges into a cluster, its open popup closes, and keyboard focus moves to the cluster icon only if it was on that marker or inside its popup, as today's remove path does (as built, #573: `applyLayout` regroups on new data and on the map's `zoom` and `resize` events when the floored zoom changes, once per whole zoom crossed, a pinch once its last finger lifts, so no element goes from under a finger; a click that ends a drag on a marker or icon is no tap (`onTap`); focus on an icon that goes moves to what now shows its first truck still in the data, a marker or another cluster's icon, and to the canvas where nothing does) |
+| `useMapLibre` (changed) | Draws clusters and markers from `clusterMarkers`, updates them through `diffClusters` on `zoomend` (or a change in the floored zoom) and on new data, opens on `firstView`, exposes `focusTruck(id)`. When a truck's marker merges into a cluster, its open popup closes, and keyboard focus moves to the cluster icon only if it was on that marker or inside its popup, as today's remove path does (as built, #573: `applyLayout` regroups on new data and on the map's `zoom` and `resize` events when the floored zoom changes, once per whole zoom crossed, a touch gesture's zoom at the `moveend` after which the map stops moving, so no zoom regroup removes an element mid-pinch (new data still can, a stated limit); a click that ends a drag on a marker or icon is no tap (`onTap`); focus on an icon that goes moves to what now shows its first truck still in the data, a marker or another cluster's icon, and to the canvas where nothing does) |
 | `useMapMode` (new) | The "Karta / Lista" toggle, with focus handled on switching |
 
 **Components (render only)**
@@ -159,7 +159,7 @@ alone, adds MapLibre's zoom control without a compass to the public map, in step
 | `MapHeader` (new) | Väm's name, links to `/om` and `/integritet` (the toggle moved out: the bar has no room for it at 360 px, the owner's call on #569) |
 | `MapModeToggle` (new) | The "Karta \| Lista" pill, floating at the bottom centre over the map and the list (the owner's call on #569) |
 | `MapTruckList` (new) | `listRows` as a list; a tap switches to the map and calls `focusTruck` |
-| The cluster icon (new; an HTML element built in `useMapLibre`, as markers are today) | A round counted icon with a Swedish accessible name ("3 foodtruckar") (as built, #573: an ink disc, the card's white count, a saffron ring, 32 px, the owner's call; a tap or Enter eases to where its trucks fit inside `firstViewChrome` and `elementPadding`, as the first view pads, at least a whole zoom in and at most the split zoom) |
+| The cluster icon (new; an HTML element built in `useMapLibre`, as markers are today) | A round counted icon with a Swedish accessible name ("3 foodtruckar") (as built, #573: an ink disc, the card's white count, a saffron ring, 32 px, the owner's call; a tap or Enter eases to where its trucks fit inside `firstViewChrome` and `elementPadding`, as the first view pads, at least to the next whole zoom and at most to the split zoom) |
 | `TruckPopup` (changed) | The palette, the fixed close button, "Vägbeskrivning" |
 | `MapClient` (changed) | Header, toggle, map and list |
 
