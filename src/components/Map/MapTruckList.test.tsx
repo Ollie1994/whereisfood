@@ -63,10 +63,10 @@ describe("MapTruckList", () => {
     expect(links[1]).toContain('href="https://instagram.com/tacobilen"');
     expect(links[2]).toContain(href(TO_B));
     expect(links[2]).toContain('>Vägbeskrivning<span class="sr-only"> till Korvkiosken</span>');
-    expect(links[1]).toContain('<span class="sr-only"> (öppnas i en ny flik)</span></a>');
     for (const link of links) {
       expect(link).toContain('target="_blank"');
       expect(link).toContain('rel="noopener noreferrer"');
+      expect(link).toContain('<span class="sr-only"> (öppnas i en ny flik)</span></a>');
     }
     expect(html.match(/<\/button><p [^>]*><a /g)).toHaveLength(2);
   });
