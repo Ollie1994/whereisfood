@@ -24,7 +24,7 @@ export type ListRow = {
 };
 
 // One row per truck: the open ones first, then by start time, ties by `compareTrucks`, which
-// never ties two trucks, so rows keep their order between polls.
+// never ties two trucks, so the order doesn't depend on the order of `/api/live`'s entries.
 export function listRows(markers: ReadonlyMap<TruckId, MarkerEntry>, now: Date): ListRow[] {
   return [...markers.values()]
     .sort(
