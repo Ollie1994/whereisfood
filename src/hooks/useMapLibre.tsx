@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 // Namespace import, for the reason `map-setup.ts` gives.
 import * as maplibregl from "maplibre-gl";
 import TruckPopup from "@/components/Map/TruckPopup";
+import { cancelKeyRepeat } from "@/lib/key-repeat";
 import { planMarkers, statusText, type MarkerEntry, type PixelOffset, type TruckId } from "@/lib/live";
 import { NO_WEBGL2, createBaseMap } from "@/lib/map-setup";
 
@@ -93,13 +94,15 @@ function openPopup(map: maplibregl.Map, layer: MarkerLayer, truckId: TruckId) {
   closeOpenPopup(layer);
 
   const content = document.createElement("div");
+  // A held key's repeats don't reach the popup's controls (`cancelKeyRepeat`).
+  content.addEventListener("keydown", cancelKeyRepeat);
   const root = createRoot(content);
   // The marker's offset now, which a sibling joining or leaving may have changed.
   // `focusAfterOpen: false`: MapLibre would focus the popup's first control with a plain
   // `focus()` (`_focusFirstElement`, `maplibre-gl-dev.mjs` 6.11.2, line 30137), which can scroll
   // the map's `overflow: hidden` box to a popup partly off screen, as one opened from the list
-  // near the box's edge can be. The same control, `TruckPopup`'s "Stäng"
-  // button, its first, takes focus below with `preventScroll`.
+  // near the box's edge can be. The same control, `TruckPopup`'s "Stäng" button, its first,
+  // takes focus below with `preventScroll`.
   const popup = new maplibregl.Popup({
     closeButton: false,
     closeOnClick: true,
@@ -109,10 +112,10 @@ function openPopup(map: maplibregl.Map, layer: MarkerLayer, truckId: TruckId) {
   const open: OpenPopup = { truckId, popup, root };
   popup.on("close", () => {
     if (layer.open === open) layer.open = null;
-    // The popup takes focus when it opens (below). `remove()`
-    // takes its DOM out before firing `close` (`maplibre-gl-dev.mjs` 6.11.2), so focus
-    // that was inside it is on `body` here, and only that goes back to the marker; a
-    // tap on the map or a tab elsewhere keeps its focus (probed in Chrome, PR #192).
+    // The popup takes focus when it opens (below). `remove()` takes its DOM out before
+    // firing `close` (`maplibre-gl-dev.mjs` 6.11.2), so focus that was inside it is on
+    // `body` here, and only that goes back to the marker; a tap on the map or a tab
+    // elsewhere keeps its focus (probed in Chrome, PR #192).
     if (document.activeElement === document.body && el.isConnected) el.focus({ preventScroll: true });
     // Deferred: a synchronous unmount inside the popup's own React event warns.
     queueMicrotask(() => root.unmount());
@@ -137,7 +140,9 @@ function addMarker(map: maplibregl.Map, layer: MarkerLayer, entry: MarkerEntry, 
   // opening on key-down let a held Enter's repeats press that button and close it. Only
   // a key pressed down on this marker counts: Enter on "Stäng" closes the popup and
   // hands focus back here, and that key's key-up must not reopen it. (Both probed in
-  // Chrome over CDP, PR #192: each control reproduced its failure.)
+  // Chrome over CDP, PR #192: each control reproduced its failure.) The popup's own
+  // `cancelKeyRepeat` listener now also stops the repeats, for the list's rows, which open
+  // it on a button's click; the key-up opening still keeps that key-up from reopening it.
   let pressed: string | null = null;
   el.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== " ") return;

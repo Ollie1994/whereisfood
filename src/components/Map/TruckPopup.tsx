@@ -16,15 +16,9 @@ export default function TruckPopup({ marker, now, onClose }: TruckPopupProps) {
 
   return (
     <div className="relative w-64 rounded-lg border border-line bg-card p-4 text-ink shadow-lg">
-      {/* A held key's repeats are ignored: the popup takes focus here as it opens, and a
-          button clicks on Enter's key-down, so a row's Enter held in the list (`MapTruckList`)
-          repeated onto this button and closed the popup it had just opened. */}
       <button
         type="button"
         onClick={onClose}
-        onKeyDown={(event) => {
-          if (event.repeat) event.preventDefault();
-        }}
         aria-label="Stäng"
         className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-xl leading-none text-muted hover:bg-paper hover:text-ink"
       >
