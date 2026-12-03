@@ -91,6 +91,11 @@ function ms(timestamp: string): number {
   return instant(timestamp).getTime();
 }
 
+// For `truck-list.ts`' order by start time, so its timestamps are read here too.
+export function startsAtMs(entry: LiveEntry): number {
+  return ms(entry.starts_at);
+}
+
 // --- Which entries and markers show -------------------------------------------------
 
 // Entries not yet ended that start before the next Stockholm midnight after `now`.
@@ -187,6 +192,17 @@ function fanPoints(n: number, radius: number): PixelOffset[] {
 // falls back to its default order (Ö sorting like O), a limit.
 const SWEDISH = new Intl.Collator("sv");
 
+// By truck name, Swedish alphabetical, ties by truck id, so two trucks never compare equal and
+// a sort by it doesn't depend on the map's order. `fanOffsets` orders each spot by it
+// (`live.test.ts`, "in name order whatever the map's order"); `truck-list.ts`' `listRows`
+// breaks its ties with it.
+export function compareTrucks(a: LiveEntry, b: LiveEntry): number {
+  return (
+    SWEDISH.compare(a.truck.name, b.truck.name) ||
+    (a.truck.id < b.truck.id ? -1 : a.truck.id > b.truck.id ? 1 : 0)
+  );
+}
+
 function closestPair(points: readonly PixelOffset[]): number {
   let closest = Infinity;
   for (let i = 0; i < points.length; i++) {
@@ -199,13 +215,13 @@ function closestPair(points: readonly PixelOffset[]): number {
 
 // The owner's choice on IS #248: markers whose entries have exactly the same coordinates
 // (a known spot from `spots.ts` gives every truck there the same pair) are drawn apart on
-// screen, each at its real coordinates with a pixel offset. Ordered by truck name, Swedish
-// alphabetical, ties by truck id, so the same trucks keep the same places. The radius is
-// the smallest from `FAN_MIN_RADIUS` up, in whole pixels, at which the rounded points keep
-// `FAN_SPACING`. The search starts where that can first happen: `roundPx` moves a coordinate
-// at most 0.5 px plus its 1e-9 epsilon, so a point at most a hair over √2/2 px and a pair a
-// hair over √2 px, and below `(FAN_SPACING - √2 - 1e-6) / (2 sin(π/n))` neighbours are too
-// close however they round. A truck alone gets [0, 0].
+// screen, each at its real coordinates with a pixel offset. Ordered by `compareTrucks`, so a
+// spot's places don't depend on the map's order. The radius is the smallest from
+// `FAN_MIN_RADIUS` up, in whole pixels, at which the rounded points keep `FAN_SPACING`. The
+// search starts where that can first happen: `roundPx` moves a coordinate at most 0.5 px plus
+// its 1e-9 epsilon, so a point at most a hair over √2/2 px and a pair a hair over √2 px, and
+// below `(FAN_SPACING - √2 - 1e-6) / (2 sin(π/n))` neighbours are too close however they
+// round. A truck alone gets [0, 0].
 export function fanOffsets(markers: ReadonlyMap<TruckId, MarkerEntry>): Map<TruckId, PixelOffset> {
   const spots = new Map<string, LiveEntry[]>();
   for (const { entry } of markers.values()) {
@@ -216,11 +232,7 @@ export function fanOffsets(markers: ReadonlyMap<TruckId, MarkerEntry>): Map<Truc
   }
   const offsets = new Map<TruckId, PixelOffset>();
   for (const group of spots.values()) {
-    group.sort(
-      (a, b) =>
-        SWEDISH.compare(a.truck.name, b.truck.name) ||
-        (a.truck.id < b.truck.id ? -1 : a.truck.id > b.truck.id ? 1 : 0),
-    );
+    group.sort(compareTrucks);
     const n = group.length;
     if (n === 1) {
       offsets.set(group[0].truck.id, [0, 0]);
