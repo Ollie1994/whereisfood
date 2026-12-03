@@ -216,8 +216,9 @@ below avoids restyling and rework (#18).
    then by start time (#14), one row per truck with the same entry as its marker; a row's tap shows
    the truck on the map with its popup open. The map stays mounted while the list shows, and is
    resized when shown again, before `focusTruck` or the first view act on it (a hidden container
-   measures 0×0). Its empty and failed states are open decision 6. Step 8 extends `focusTruck` for
-   a clustered truck.
+   measures 0×0). As built (#569): hidden by `invisible` and `inert` instead, so it keeps its size
+   and nothing resizes it. Its empty and failed states are open decision 6. Step 8 extends
+   `focusTruck` for a clustered truck.
 6. **"Vägbeskrivning"** (`truck-list.ts` `directionsUrl`, `TruckPopup.tsx`, `MapTruckList.tsx`): the
    link in the popup and each row (#19), with `rel="noopener noreferrer"` as the Instagram link
    has, so the site's `Referrer-Policy` sends Google no origin.
@@ -504,7 +505,7 @@ owner's call on round 6 of PR #562).
   forces a closer zoom, on a wider screen, centred on the markers instead, the limit stated);
   `firstView` is unit-tested for each, the padding included; neither a later
   poll nor a first good answer that comes after a visitor's gesture moved the map, or after a list
-  tap placed it, moves the view, while a resize on switching back from the list doesn't count as a
+  tap placed it, moves the view, while a resize (since #569 none on switching back) doesn't count as a
   move; after step 8, a day with every truck at one
   spot opens on its fanned-out markers, not a cluster.
 - [ ] **Clustering:** at city zoom, crowding trucks show as one counted icon that splits as you zoom
