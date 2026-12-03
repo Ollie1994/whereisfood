@@ -1,6 +1,7 @@
 import { GOTHENBURG_BBOX } from "@/lib/geo";
 import { fanOffsets, type MarkerEntry, type TruckId } from "@/lib/live";
 import { GOTHENBURG_VIEW, type View } from "@/lib/map-view";
+import { latOf, lngOf, worldX, worldY } from "@/lib/mercator";
 
 // The view `/karta` opens on (the Phase 11 plan's step 7): pure, no MapLibre, so its tests
 // cover it. Coordinates leave here in MapLibre's `[lng, lat]` order, for `jumpTo`.
@@ -30,23 +31,6 @@ export function firstViewChrome(rem: number): Padding {
 // Half the 18 px marker (`useMapLibre`'s `createMarkerElement`), so a marker's edge, not only
 // its centre, stays inside the padding.
 const MARKER_RADIUS = 9;
-
-// Web Mercator in MapLibre's 512 px world, a point's pixel position at zoom 0: MapLibre 6.11.2's
-// `mercatorXfromLng` and `mercatorYfromLat` (`maplibre-gl-shared-dev.mjs`, line 9275) times its
-// `worldSize`, `_tileSize` 512 × 2^zoom (`maplibre-gl-dev.mjs`, lines 9893 and 10054).
-const TILE = 512;
-function worldX(lng: number): number {
-  return ((lng + 180) / 360) * TILE;
-}
-function worldY(lat: number): number {
-  return ((180 - (180 / Math.PI) * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))) / 360) * TILE;
-}
-function lngOf(x: number): number {
-  return (x / TILE) * 360 - 180;
-}
-function latOf(y: number): number {
-  return (360 / Math.PI) * Math.atan(Math.exp(((180 - (y / TILE) * 360) * Math.PI) / 180)) - 90;
-}
 
 // Keeps a view's centre, in one axis, where the box fills the viewport: centred on the box
 // when the box is no wider than the viewport, else no nearer its edge than half the viewport.

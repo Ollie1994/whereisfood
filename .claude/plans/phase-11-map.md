@@ -78,6 +78,8 @@ New files are marked **new**; each `src/lib` module gets its co-located test.
 - `src/hooks/usePickerMap.ts`: the bounds and rotation off, through `createBaseMap`; no zoom
   control, since the admin screens are out of scope beyond the bounds.
 - **new** `src/lib/clusters.ts` (+ test): the grouping and its diff, pure.
+- **new** `src/lib/mercator.ts`: Web Mercator's pixel position, moved out of `first-view.ts` for
+  `clusters.ts` to share (as built, #572).
 - **new** `src/lib/first-view.ts` (+ test): the fitted view, its fallback and zoom cap, pure.
 
 **The list and the header**
@@ -94,7 +96,8 @@ New files are marked **new**; each `src/lib` module gets its co-located test.
   MapLibre's controls.
 - `src/lib/live.ts` (+ `live.test.ts`), `src/hooks/useLocations.ts` (its comment quoting the
   text): "Inga foodtruckar på kartan just nu" (#21), which stays in `live.ts`'s `noticeText` (step 2), and
-  `live.ts`'s `planMarkers` and #248's fan-out, which step 8 extends or replaces (#20), and a
+  `live.ts`'s `planMarkers` and #248's fan-out, which step 8 extends or replaces (#20; extended,
+  unchanged, #572), and a
   truck comparator (Swedish name, then id) exported for `fanOffsets` and `listRows` (step 5). The public
   map's new Swedish texts go beside the code that shows them; `src/lib/map-texts.ts` keeps only
   text both maps show (its header).
@@ -112,7 +115,8 @@ New files are marked **new**; each `src/lib` module gets its co-located test.
 
 **Rules and dependencies**
 - `CLAUDE.md`: the UI rule's "one marker each", amended in step 8's PR (#15).
-- `package.json`, `package-lock.json`: `supercluster`, only if step 8 chooses it (open decision 1).
+- `package.json`, `package-lock.json`: `supercluster`, only if step 8 chooses it (open decision 1;
+  not chosen, #572).
 
 **Process**
 - This plan; `CLAUDE.md`'s bold line; `.claude/process-log.md`; at the reconciliation,
@@ -126,8 +130,8 @@ New files are marked **new**; each `src/lib` module gets its co-located test.
 
 | Function | Does |
 |---|---|
-| `clusterMarkers(markers, zoom)` (`clusters.ts`) | Groups today's markers that crowd at that zoom, by screen distance, which depends on the zoom alone (so a pan needs no recompute), taking the floored integer zoom so a pinch doesn't regroup every frame: single markers and clusters, each cluster with its count, position and members |
-| `diffClusters(prev, next)` (`clusters.ts`) | What to add, move or remove, so only changed elements update (`CLAUDE.md`, "UI Rules"); it extends `live.ts`'s `planMarkers` (with `diffMarkers` and #248's `fanOffsets`, `changedOffsets`), or replaces it, decided at step 8's start, never a second copy of it |
+| `clusterMarkers(markers, zoom)` (`clusters.ts`) | Groups today's markers that crowd at that zoom, by screen distance, which depends on the zoom alone (so a pan needs no recompute), taking the floored integer zoom so a pinch doesn't regroup every frame: single markers and clusters, each cluster with its count, position and members (as built, #572: `clusterMarkers(markers, zoom, keep)`, our own grouping, the closest pair of groups merging by centroid until none is closer than `CLUSTER_DISTANCE`, below `SPLIT_ZOOM` only; a cluster's count is its members' length; `keep`, the clusters shown, lets a cluster keep its key, one of its members, so an icon gaining or losing a member is updated, not rebuilt; cubic in the trucks, timed in the code) |
+| `diffClusters(prev, next)` (`clusters.ts`) | What to add, move or remove, so only changed elements update (`CLAUDE.md`, "UI Rules"); it extends `live.ts`'s `planMarkers` (with `diffMarkers` and #248's `fanOffsets`, `changedOffsets`), or replaces it, decided at step 8's start, never a second copy of it (as built, #572: extends it, `diffClusters(prev, next, offsetOf)` giving the trucks drawn on their own to `planMarkers`, unchanged, and diffing the clusters by key) |
 | `firstView(markers, padding)` (`first-view.ts`; as built, #571: `firstView(markers, viewport, chrome)`, the fan offset and the marker's radius added inside) | The bounds to open on: fitted to today's markers, with the padding passed in (the header's and the status notice's measured heights, the toggle's floating over the map's bottom since #569, and #248's largest fan offset; as built, #571: `firstViewChrome(rem)`, in rem as the toggle and notices are, at the root font when it applies, for the zoom buttons and the toggle (a notice showing later, from 80 px down, can cover a marker near the top: a stated limit), the header being a bar above the map, not over it), so its tests cover it; Göteborg at zoom 13 with none; where `maxBounds` forces a closer zoom than the fit (a screen wider than the box: a desktop, a landscape phone), centred on the markers at that zoom, and a marker past the edge then is a stated limit; the zoom cap on every fit (`fitBounds`' `maxZoom`), so one marker, one spot or two trucks metres apart all open at it at most. Applied once, on the first good `/api/live` answer once the map is visible (as built, #571: on that answer even while the list shows, since the map keeps its size under it, #569), and only if no visitor gesture has moved it yet (a move event carrying `originalEvent`; a `resize()`, `focusTruck`'s `jumpTo` (#584) or `maxBounds`' constraint doesn't count) and `focusTruck` hasn't positioned it; never on a later poll (as built, #571: in the animation frame after that answer, so a drag or wheel whose `movestart` comes a frame late still counts) |
 | `listRows(markers, now)` (`truck-list.ts`) | One row per truck, from `markerFor`'s map, so each row shows the same entry as its marker (the open one, else the next today): name, place, time text, status, Instagram link, and the directions URL (#570); the open ones first, then by start time, ties by Swedish collation of the name, then truck id, by one comparator `live.ts` exports and both `fanOffsets` and `listRows` use (today `fanOffsets`' inline sort on the module's private `SWEDISH` collator), so rows don't swap between polls |
 | `directionsUrl(lat, lng)` (`truck-list.ts`) | Google Maps' universal directions link to the coordinates (#19) |
@@ -536,11 +540,13 @@ owner's call on round 6 of PR #562).
 
 1. **Clustering's grouping** (step 8): `supercluster` or our own screen-distance grouping. Leaning:
    our own, since a few dozen markers need no library and there is no dependency to audit; if
-   `supercluster`, adding it is the owner's call (`CLAUDE.md`, "Dependencies").
+   `supercluster`, adding it is the owner's call (`CLAUDE.md`, "Dependencies"). Settled: our own,
+   the owner's call on #572.
 2. **Cluster tuning** (step 8): the pixel distance that groups markers and the split zoom from which
    they always split (#20), no higher than open decision 3's zoom cap; a tap on a cluster zooms in
    towards it; and whether #248's fan-out also groups markers a few metres apart, by screen
-   distance, from the split zoom on (#20's limit).
+   distance, from the split zoom on (#20's limit). #572 starts them at 40 px and zoom 14
+   (`clusters.ts`' `CLUSTER_DISTANCE` and `SPLIT_ZOOM`), for #573 to tune.
 3. **The first view's zoom cap** (step 7): the value, tuned in a browser; something like 14, where
    a district still shows. Step 8's split zoom is set no higher, so a one-spot day opens fanned out.
    Settled: 14 (`first-view.ts`' `FIRST_VIEW_MAX_ZOOM`), the owner's call on #571 after trying 15.
