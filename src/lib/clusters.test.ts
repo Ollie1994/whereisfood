@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLUSTER_DISTANCE, SPLIT_ZOOM, clusterMarkers, diffClusters, type ClusterLayout } from "@/lib/clusters";
+import { CLUSTER_DISTANCE, CLUSTER_ICON_SIZE, SPLIT_ZOOM, clusterMarkers, diffClusters, type ClusterLayout } from "@/lib/clusters";
 import { FIRST_VIEW_MAX_ZOOM } from "@/lib/first-view";
 import type { LiveEntry, MarkerEntry, PixelOffset } from "@/lib/live";
 
@@ -43,9 +43,10 @@ describe("the split zoom", () => {
     expect(SPLIT_ZOOM).toBeLessThanOrEqual(FIRST_VIEW_MAX_ZOOM);
   });
 
-  it("is 14, with a distance of 40 px: the owner's calls on #573", () => {
+  it("is 14, with a distance of 40 px and a 32 px icon: the owner's calls on #573", () => {
     expect(SPLIT_ZOOM).toBe(14);
     expect(CLUSTER_DISTANCE).toBe(40);
+    expect(CLUSTER_ICON_SIZE).toBe(32);
   });
 });
 

@@ -4,8 +4,8 @@ import { flushSync } from "react-dom";
 // Namespace import, for the reason `map-setup.ts` gives.
 import * as maplibregl from "maplibre-gl";
 import TruckPopup from "@/components/Map/TruckPopup";
-import { SPLIT_ZOOM, clusterMarkers, diffClusters, type Cluster, type ClusterKey, type ClusterLayout } from "@/lib/clusters";
-import { firstView, firstViewChrome } from "@/lib/first-view";
+import { CLUSTER_ICON_SIZE, SPLIT_ZOOM, clusterMarkers, diffClusters, type Cluster, type ClusterKey, type ClusterLayout } from "@/lib/clusters";
+import { elementPadding, firstView, firstViewChrome } from "@/lib/first-view";
 import { cancelKeyRepeat } from "@/lib/key-repeat";
 import {
   statusText,
@@ -178,7 +178,7 @@ function addMarker(map: maplibregl.Map, layer: MarkerLayer, entry: MarkerEntry, 
 const EMPTY_LAYOUT: ClusterLayout = { singles: new Map(), clusters: new Map() };
 
 // A cluster icon: an ink disc with the card's white count in a saffron ring, so it reads apart
-// from the saffron markers, 32 px (`first-view.ts`' `ELEMENT_RADIUS` pads for half of it). Its accessible name is the count: "3 foodtruckar".
+// from the saffron markers, `CLUSTER_ICON_SIZE` across (`first-view.ts` pads for half of it). Its accessible name is the count: "3 foodtruckar".
 const CLUSTER_FILL = "var(--ink)";
 const CLUSTER_TEXT = "var(--card)";
 
@@ -194,8 +194,8 @@ function createClusterElement(cluster: Cluster): HTMLDivElement {
   el.setAttribute("role", "button");
   el.tabIndex = 0;
   Object.assign(el.style, {
-    width: "32px",
-    height: "32px",
+    width: `${CLUSTER_ICON_SIZE}px`,
+    height: `${CLUSTER_ICON_SIZE}px`,
     borderRadius: "50%",
     boxSizing: "border-box",
     display: "flex",
@@ -220,20 +220,23 @@ function chromeNow() {
   return firstViewChrome(parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
 }
 
-// Zooms towards a cluster: to where its trucks fit inside the chrome, at least one whole zoom in
-// and at most the split zoom, from which every truck has its own marker (#20). A visitor's
-// action, so it places the view (the first view yields). A second activation while the map moves
-// (a double click) does nothing, so the first ease ends where it was aimed.
+// Zooms towards a cluster: to where its trucks fit inside the chrome, padded as `firstView` pads
+// (`elementPadding`), at least one whole zoom in and at most the split zoom, from which every
+// truck has its own marker (#20). A visitor's action, so it places the view (the first view
+// yields). A second activation on the icon, as a double click's, aims the ease again.
 function zoomToCluster(map: maplibregl.Map, layer: MarkerLayer, key: ClusterKey) {
   const cluster = layer.layout.clusters.get(key);
-  if (!cluster || map.isMoving()) return;
+  if (!cluster) return;
   layer.placed = true;
   const bounds = new maplibregl.LngLatBounds();
+  const members = new Map<TruckId, MarkerEntry>();
   for (const truckId of cluster.members) {
     const marker = layer.shown.get(truckId);
-    if (marker) bounds.extend(lngLatOf(marker));
+    if (!marker) continue;
+    bounds.extend(lngLatOf(marker));
+    members.set(truckId, marker);
   }
-  const camera = map.cameraForBounds(bounds, { padding: chromeNow(), maxZoom: SPLIT_ZOOM });
+  const camera = map.cameraForBounds(bounds, { padding: elementPadding(chromeNow(), members), maxZoom: SPLIT_ZOOM });
   const zoom = Math.min(Math.max(camera?.zoom ?? SPLIT_ZOOM, Math.floor(map.getZoom()) + 1), SPLIT_ZOOM);
   map.easeTo({ center: camera?.center ?? cluster.lngLat, zoom });
 }
@@ -248,8 +251,10 @@ function addClusterIcon(map: maplibregl.Map, layer: MarkerLayer, cluster: Cluste
   });
   // MapLibre's double-click zoom listens on the canvas container, the icon's parent
   // (`maplibre-gl-dev.mjs` 6.11.2, lines 22751 and 22819), and would replace the ease with its own.
-  // A touch double tap reaches its tap zoom through `touchstart` and `touchend`, which stay
-  // with the map so a pinch can start on an icon: as on a marker, a limit.
+  // Limits: a double click whose second click lands off the icon, which the ease (or, with reduced
+  // motion, the jump, line 23471) has moved or split, reaches it, as anywhere on the map; and a
+  // touch double tap reaches its tap zoom through `touchstart` and `touchend`, which stay with
+  // the map so a pinch can start on an icon, as on a marker.
   el.addEventListener("dblclick", (event) => event.stopPropagation());
   el.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== " ") return;
@@ -274,7 +279,7 @@ function elementOf(layer: MarkerLayer, truckId: TruckId): HTMLElement | undefine
 // crosses, not every frame. Returns the singles updated, for the popup. Focus on an element that
 // goes moves to what now shows its truck: a marker merging into a cluster hands it to the icon, as
 // does its open popup (the plan's step 8), and an icon that goes hands it to what now shows its
-// first truck still in the data, a marker or a smaller cluster's icon; with no such truck, to the
+// first truck still in the data, a marker or another cluster's icon; with no such truck, to the
 // map's canvas. Each element goes before focus moves; the moves from a popup and from a marker to
 // an icon were seen in Chrome (PR #588's browser check, a `focusin` log with its stacks).
 function applyLayout(map: maplibregl.Map, layer: MarkerLayer, markers: ReadonlyMap<TruckId, MarkerEntry>): MarkerEntry[] {

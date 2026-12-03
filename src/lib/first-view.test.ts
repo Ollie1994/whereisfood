@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FIRST_VIEW_MAX_ZOOM, firstView, firstViewChrome } from "@/lib/first-view";
+import { CLUSTER_ICON_SIZE } from "@/lib/clusters";
+import { FIRST_VIEW_MAX_ZOOM, elementPadding, firstView, firstViewChrome } from "@/lib/first-view";
 import { GOTHENBURG_VIEW, type View } from "@/lib/map-view";
 import { GOTHENBURG_BBOX } from "@/lib/geo";
 import type { LiveEntry, MarkerEntry } from "@/lib/live";
@@ -10,7 +11,8 @@ import type { LiveEntry, MarkerEntry } from "@/lib/live";
 const PHONE = { width: 360, height: 584 };
 // The padding the hook passes, so the case that ships is the one tested.
 const CHROME = firstViewChrome(16);
-const RADIUS = 16;
+// Half the cluster icon, the larger element.
+const RADIUS = CLUSTER_ICON_SIZE / 2;
 
 function marker(id: string, latitude: number, longitude: number): MarkerEntry {
   const entry: LiveEntry = {
@@ -56,6 +58,16 @@ describe("firstViewChrome", () => {
   });
 });
 
+describe("elementPadding", () => {
+  it("adds half the cluster icon on every side, and the largest fan offset", () => {
+    const one = elementPadding(CHROME, markers(marker("a", ...JARNTORGET)));
+    expect(one).toEqual({ top: CHROME.top + 16, right: CHROME.right + 16, bottom: CHROME.bottom + 16, left: CHROME.left + 16 });
+    // Two at one spot fan 10 px left and right (`fanOffsets`).
+    const pair = elementPadding(CHROME, markers(marker("a", ...JARNTORGET), marker("b", ...JARNTORGET)));
+    expect(pair.top).toBe(CHROME.top + 26);
+  });
+});
+
 describe("firstView", () => {
   it("opens on Göteborg at zoom 13 with no marker", () => {
     const empty = firstView(new Map(), PHONE, CHROME);
@@ -70,7 +82,7 @@ describe("firstView", () => {
     const view = firstView(markers(marker("a", ...JARNTORGET)), PHONE, CHROME);
     expect(view.zoom).toBe(FIRST_VIEW_MAX_ZOOM);
     const [x, y] = screen(view, PHONE, ...JARNTORGET);
-    // Padded: the chrome and the 16 px radius on every side.
+    // In the middle of the chrome's area: the padding added to it is the same on every side.
     expect(x).toBeCloseTo((CHROME.left + RADIUS + (PHONE.width - CHROME.right - RADIUS)) / 2, 6);
     expect(y).toBeCloseTo((CHROME.top + RADIUS + (PHONE.height - CHROME.bottom - RADIUS)) / 2, 6);
   });

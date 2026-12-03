@@ -17,6 +17,10 @@ export const SPLIT_ZOOM = 14;
 // drawn up to twice as far apart. The owner's call on #573, in the browser (open decision 2).
 export const CLUSTER_DISTANCE = 40;
 
+// The cluster icon's diameter in px (`useMapLibre`'s `createClusterElement`), one constant so
+// `first-view.ts`' padding follows the icon's size.
+export const CLUSTER_ICON_SIZE = 32;
+
 // One counted icon. `members` are its trucks in truck id order, two or more; their count is its
 // number. `lngLat` is their centroid in Mercator, so a pan or a zoom moves it with the map.
 // `key` is what `diffClusters` matches a live icon by: unique among a layout's clusters, kept

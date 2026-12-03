@@ -1,3 +1,4 @@
+import { CLUSTER_ICON_SIZE } from "@/lib/clusters";
 import { GOTHENBURG_BBOX } from "@/lib/geo";
 import { fanOffsets, type MarkerEntry, type TruckId } from "@/lib/live";
 import { GOTHENBURG_VIEW, type View } from "@/lib/map-view";
@@ -28,10 +29,20 @@ export function firstViewChrome(rem: number): Padding {
   return { top: Math.max(5 * rem, 68), right: rem, bottom: Math.max(3.5 * rem, 56) + 3.25 * rem + 2, left: rem };
 }
 
-// Half the 32 px cluster icon (`useMapLibre`'s `createClusterElement`), the larger of the
-// elements a first view can open on (a marker is 18 px, `createMarkerElement`), so an element's
-// edge, not only its centre, stays inside the padding (the owner's call on PR #588).
-const ELEMENT_RADIUS = 16;
+// Half the cluster icon (`CLUSTER_ICON_SIZE`, 32 px), the larger of the elements a view can
+// show (a marker is 18 px, `useMapLibre`'s `createMarkerElement`), so an element's edge, not
+// only its centre, stays inside the padding (the owner's call on PR #588).
+const ELEMENT_RADIUS = CLUSTER_ICON_SIZE / 2;
+
+// `chrome` and, on every side, the largest fan offset among `markers` (#248) and an element's
+// radius: where a fit keeps the markers' coordinates, for `firstView` and `useMapLibre`'s zoom
+// towards a cluster.
+export function elementPadding(chrome: Padding, markers: ReadonlyMap<TruckId, MarkerEntry>): Padding {
+  let fan = 0;
+  for (const [x, y] of fanOffsets(markers).values()) fan = Math.max(fan, Math.abs(x), Math.abs(y));
+  const pad = fan + ELEMENT_RADIUS;
+  return { top: chrome.top + pad, right: chrome.right + pad, bottom: chrome.bottom + pad, left: chrome.left + pad };
+}
 
 // Keeps a view's centre, in one axis, where the box fills the viewport: centred on the box
 // when the box is no wider than the viewport, else no nearer its edge than half the viewport.
@@ -58,13 +69,7 @@ export function firstView(
   // A copy: `GOTHENBURG_VIEW` is also `createBaseMap`'s default, for both maps.
   if (markers.size === 0) return { center: [...GOTHENBURG_VIEW.center], zoom: GOTHENBURG_VIEW.zoom };
 
-  let fan = 0;
-  for (const [x, y] of fanOffsets(markers).values()) fan = Math.max(fan, Math.abs(x), Math.abs(y));
-  const pad = fan + ELEMENT_RADIUS;
-  const top = chrome.top + pad;
-  const right = chrome.right + pad;
-  const bottom = chrome.bottom + pad;
-  const left = chrome.left + pad;
+  const { top, right, bottom, left } = elementPadding(chrome, markers);
 
   const xs = [...markers.values()].map(({ entry }) => worldX(entry.longitude));
   const ys = [...markers.values()].map(({ entry }) => worldY(entry.latitude));
