@@ -14,7 +14,7 @@ import {
 export type ListRow = {
   truckId: TruckId;
   name: string;
-  // The entry's `label`, the place's name; null for a pin with none.
+  // The entry's `label`, the place's name, or null where the entry has none.
   place: string | null;
   // `hoursText`, as the popup shows it: "11:00–14:00".
   time: string;
