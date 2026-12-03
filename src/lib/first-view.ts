@@ -16,14 +16,15 @@ export const FIRST_VIEW_MAX_ZOOM = 14;
 // font of `rem` px: Tailwind's spacing is in rem, so the toggle and notices grow with the browser's
 // font size, while MapLibre's zoom buttons are in px. At the top, the notices' start, 5 rem
 // (`top-20`), and at least the zoom buttons' 68 px (maplibre-gl.css: a 10 px margin, two 29 px
-// buttons); at the bottom, the "Karta | Lista" toggle's top: `bottom-14` (3.5 rem), 2.75 rem
+// buttons); at the bottom, the "Karta | Lista" toggle's top: 3.5 rem but never under 56 px
+// (`bottom-[max(3.5rem,56px)]`, for the attribution, `MapModeToggle`), 2.75 rem
 // buttons (`min-h-11`), 0.25 rem of padding (`p-1`) and a 1 px border, top and bottom
 // (`MapTruckList.test.tsx` pins them); 1 rem a side, the notices' margin (`inset-x-4`). At 16 px:
 // 80, 110 and 16. The header is a bar above the box, not over it (#567). A limit: a notice that
 // shows later (a failed poll) lies from 5 rem down and can cover a marker near the top; taps pass
 // through it (`pointer-events-none`).
 export function firstViewChrome(rem: number): Padding {
-  return { top: Math.max(5 * rem, 68), right: rem, bottom: 6.75 * rem + 2, left: rem };
+  return { top: Math.max(5 * rem, 68), right: rem, bottom: Math.max(3.5 * rem, 56) + 3.25 * rem + 2, left: rem };
 }
 
 // Half the 18 px marker (`useMapLibre`'s `createMarkerElement`), so a marker's edge, not only

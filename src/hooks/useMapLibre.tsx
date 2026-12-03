@@ -33,8 +33,9 @@ type OpenPopup = { truckId: TruckId; popup: maplibregl.Popup; root: Root };
 // while a popup is open: its `close` handler clears it, however the popup closed. A
 // marker's fan offset (`planMarkers`) is held by MapLibre (`getOffset`); an open popup
 // takes a copy when it opens, which the marker effect's move loop keeps in step. `placed` is
-// set once the view is no longer the map's first: by the first view, a visitor's gesture or
-// `focusTruck`; after it no first view applies.
+// set once the view is no longer the map's first: by the first view, a visitor's gesture that
+// moves it, or `focusTruck`; after it no first view applies. `firstViewPending` is set while the
+// first view waits for its frame.
 type MarkerLayer = {
   map: maplibregl.Map | null;
   live: Map<TruckId, maplibregl.Marker>;
@@ -42,6 +43,7 @@ type MarkerLayer = {
   open: OpenPopup | null;
   now: Date;
   placed: boolean;
+  firstViewPending: boolean;
 };
 
 function lngLatOf({ entry }: MarkerEntry): [number, number] {
@@ -193,6 +195,7 @@ export function useMapLibre(
     open: null,
     now,
     placed: false,
+    firstViewPending: false,
   });
 
   useEffect(() => {
@@ -217,13 +220,6 @@ export function useMapLibre(
     created.on("movestart", (event) => {
       if (event.originalEvent) layer.placed = true;
     });
-    // A drag's, wheel's or pinch's `movestart` comes a frame late: the handler manager applies a
-    // gesture in its next animation frame (`_requestFrame` and `_applyChanges`, lines 23156–23161)
-    // and fires `movestart` from there (line 23103). A first answer in that frame would undo the
-    // gesture, so the input itself on the map's canvas container places the view, at once.
-    for (const type of ["pointerdown", "wheel", "touchstart", "keydown"]) {
-      created.getCanvasContainer().addEventListener(type, () => (layer.placed = true), { passive: true });
-    }
     setBuilds((count) => count + 1);
 
     // Emptying `live` and `shown` makes a rebuilt map (StrictMode's mount → cleanup →
@@ -265,14 +261,27 @@ export function useMapLibre(
     // (line 27348). A limit: while a lost WebGL context is pending, `resize()` does nothing (line
     // 25397), so MapLibre may constrain at an older size. Its move events carry no
     // `originalEvent`, so they place nothing.
-    if (!layer.placed && fetchState === "ok") {
-      layer.placed = true;
-      current.resize();
-      const box = current.getContainer();
-      const viewport = { width: Math.floor(box.clientWidth) || 400, height: Math.floor(box.clientHeight) || 300 };
-      // The padding at the root font now, which the browser's font size sets (`firstViewChrome`).
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      current.jumpTo(firstView(markers, viewport, firstViewChrome(rem)));
+    //
+    // A frame later, not now: a drag's, wheel's or pinch's `movestart` comes in the animation
+    // frame after its input, where MapLibre applies the gesture (`maplibre-gl-dev.mjs` 6.11.2:
+    // `triggerRepaint` asks `browser.frame`'s `requestAnimationFrame`, line 27656, whose render
+    // runs the handler's queued `_applyChanges`, lines 23156–23161, which fires `movestart`, line
+    // 23103). Frames run in the order asked for, so input before this frame was asked for places the
+    // view before it runs, and the first view then yields; input after it is a limit, a frame wide.
+    // Input that moves nothing (a tap, a key) places nothing, so a later good answer still fits.
+    if (!layer.placed && !layer.firstViewPending && fetchState === "ok") {
+      layer.firstViewPending = true;
+      requestAnimationFrame(() => {
+        layer.firstViewPending = false;
+        if (layer.placed || layer.map !== current) return;
+        layer.placed = true;
+        current.resize();
+        const box = current.getContainer();
+        const viewport = { width: Math.floor(box.clientWidth) || 400, height: Math.floor(box.clientHeight) || 300 };
+        // The padding at the root font now, which the browser's font size sets (`firstViewChrome`).
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        current.jumpTo(firstView(layer.shown, viewport, firstViewChrome(rem)));
+      });
     }
 
     const offsetOf = (truckId: TruckId): PixelOffset | undefined => {

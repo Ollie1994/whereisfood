@@ -51,6 +51,8 @@ describe("firstViewChrome", () => {
 
   it("keeps the top clear of the zoom buttons' fixed 68 px at a small root font", () => {
     expect(firstViewChrome(12).top).toBe(68);
+    // And the toggle's 56 px floor (`bottom-[max(3.5rem,56px)]`): 56 + 39 + 2.
+    expect(firstViewChrome(12).bottom).toBe(97);
   });
 });
 
