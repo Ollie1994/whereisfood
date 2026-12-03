@@ -2,6 +2,7 @@
 import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import { BASEMAP_SOURCE, SPRITE_URL, basemapLayers } from "@/lib/basemap";
+import { GOTHENBURG_VIEW, type View } from "@/lib/map-view";
 import { GOTHENBURG_BBOX } from "@/lib/geo";
 import { MAP_LOCALE } from "@/lib/map-texts";
 import { workerUrl } from "@/lib/maplibre-worker.mjs";
@@ -10,7 +11,6 @@ import { workerUrl } from "@/lib/maplibre-worker.mjs";
 // (`usePickerMap`), apart from either, so the picker's lazily loaded chunk doesn't carry the
 // public map's code. Browser-only: it registers MapLibre's worker and protocol.
 
-const GOTHENBURG: [number, number] = [11.9746, 57.7089];
 const PMTILES_URL = process.env.NEXT_PUBLIC_PMTILES_URL;
 
 // Registered once on the client, lazily in the first `createBaseMap` (never on the server):
@@ -24,8 +24,6 @@ let mapLibreInitialised = false;
 
 // What `createBaseMap` returns when the browser gives MapLibre no WebGL2 context.
 export const NO_WEBGL2 = "no-webgl2";
-
-type View = { center: [number, number]; zoom: number };
 
 // `GOTHENBURG_BBOX` in MapLibre's `[[west, south], [east, north]]` order, for `maxBounds`.
 // `geo.ts` stays latitude-first; the conversion is here, at the map boundary. The tiles are
@@ -45,7 +43,7 @@ export function mapBounds(): [[number, number], [number, number]] {
 // (the plan's #17); `zoomControl` adds MapLibre's zoom buttons, without a compass.
 export function createBaseMap(
   container: HTMLElement,
-  view: View = { center: GOTHENBURG, zoom: 13 },
+  view: View = GOTHENBURG_VIEW,
   { zoomControl = false }: { zoomControl?: boolean } = {},
 ): maplibregl.Map | typeof NO_WEBGL2 | null {
   if (!PMTILES_URL) return null;

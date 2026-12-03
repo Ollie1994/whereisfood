@@ -22,7 +22,7 @@ export default function MapClient() {
   // (`MapTruckList`). With no tiles URL (`createBaseMap`'s null), a misconfigured deploy, the
   // rows keep their buttons, and a tap shows the blank map, with focus, on the button the list
   // hid, dropped to the page: `focusTruck` has no map to place.
-  const { failed: mapFailed, focusTruck, focusMap } = useMapLibre(containerRef, markers, now);
+  const { failed: mapFailed, focusTruck, focusMap } = useMapLibre(containerRef, markers, now, fetchState);
   const { mode, show, showTruck, listRef } = useMapMode(focusMap, focusTruck);
   const notice = noticeText(fetchState, markers.size, mapFailed);
   const rows = listRows(markers, now);

@@ -128,7 +128,7 @@ New files are marked **new**; each `src/lib` module gets its co-located test.
 |---|---|
 | `clusterMarkers(markers, zoom)` (`clusters.ts`) | Groups today's markers that crowd at that zoom, by screen distance, which depends on the zoom alone (so a pan needs no recompute), taking the floored integer zoom so a pinch doesn't regroup every frame: single markers and clusters, each cluster with its count, position and members |
 | `diffClusters(prev, next)` (`clusters.ts`) | What to add, move or remove, so only changed elements update (`CLAUDE.md`, "UI Rules"); it extends `live.ts`'s `planMarkers` (with `diffMarkers` and #248's `fanOffsets`, `changedOffsets`), or replaces it, decided at step 8's start, never a second copy of it |
-| `firstView(markers, padding)` (`first-view.ts`) | The bounds to open on: fitted to today's markers, with the padding passed in (the header's and the status notice's measured heights, the toggle's floating over the map's bottom since #569, and #248's largest fan offset), so its tests cover it; Göteborg at zoom 13 with none; where `maxBounds` forces a closer zoom than the fit (a screen wider than the box: a desktop, a landscape phone), centred on the markers at that zoom, and a marker past the edge then is a stated limit; the zoom cap on every fit (`fitBounds`' `maxZoom`), so one marker, one spot or two trucks metres apart all open at it at most. Applied once, on the first good `/api/live` answer once the map is visible, and only if no visitor gesture has moved it yet (a move event carrying `originalEvent`; a `resize()`, `focusTruck`'s `jumpTo` (#584) or `maxBounds`' constraint doesn't count) and `focusTruck` hasn't positioned it; never on a later poll |
+| `firstView(markers, padding)` (`first-view.ts`; as built, #571: `firstView(markers, viewport, chrome)`, the fan offset and the marker's radius added inside) | The bounds to open on: fitted to today's markers, with the padding passed in (the header's and the status notice's measured heights, the toggle's floating over the map's bottom since #569, and #248's largest fan offset; as built, #571: `firstViewChrome(rem)`, in rem as the toggle and notices are, at the root font when it applies, for the zoom buttons and the toggle (a notice showing later, from 80 px down, can cover a marker near the top: a stated limit), the header being a bar above the map, not over it), so its tests cover it; Göteborg at zoom 13 with none; where `maxBounds` forces a closer zoom than the fit (a screen wider than the box: a desktop, a landscape phone), centred on the markers at that zoom, and a marker past the edge then is a stated limit; the zoom cap on every fit (`fitBounds`' `maxZoom`), so one marker, one spot or two trucks metres apart all open at it at most. Applied once, on the first good `/api/live` answer once the map is visible (as built, #571: on that answer even while the list shows, since the map keeps its size under it, #569), and only if no visitor gesture has moved it yet (a move event carrying `originalEvent`; a `resize()`, `focusTruck`'s `jumpTo` (#584) or `maxBounds`' constraint doesn't count) and `focusTruck` hasn't positioned it; never on a later poll (as built, #571: in the animation frame after that answer, so a drag or wheel whose `movestart` comes a frame late still counts) |
 | `listRows(markers, now)` (`truck-list.ts`) | One row per truck, from `markerFor`'s map, so each row shows the same entry as its marker (the open one, else the next today): name, place, time text, status, Instagram link, and the directions URL (#570); the open ones first, then by start time, ties by Swedish collation of the name, then truck id, by one comparator `live.ts` exports and both `fanOffsets` and `listRows` use (today `fanOffsets`' inline sort on the module's private `SWEDISH` collator), so rows don't swap between polls |
 | `directionsUrl(lat, lng)` (`truck-list.ts`) | Google Maps' universal directions link to the coordinates (#19) |
 | `noticeText` (`live.ts`, changed) | "Inga foodtruckar på kartan just nu" with no marker to show: nothing entered today, or every entry today already ended (#21) |
@@ -224,7 +224,8 @@ below avoids restyling and rework (#18).
    link in the popup and each row (#19), with `rel="noopener noreferrer"` as the Instagram link
    has, so the site's `Referrer-Policy` sends Google no origin.
 7. **The first view** (`first-view.ts` `firstView`, `useMapLibre`): `/karta` opens fitted to today's
-   markers, padded for the header, the notice, the toggle (#569) and the fan's offset, on Göteborg at zoom 13 with
+   markers, padded for the header, the notice, the toggle (#569) and the fan's offset (as built, #571: the
+   header is above the map, so not padded, nor the notice, which can cover a marker near the top), on Göteborg at zoom 13 with
    none, and never closer than the zoom cap (open decision 3), on any fit, applied once on the first good answer once the map is visible, only if no visitor
    gesture has moved it and no `focusTruck` has placed it (a resize or a programmatic move isn't a
    gesture), and never on a later poll, so a visitor's pan or zoom stays. Before clustering, so clusters are tuned against the view people open on.
@@ -502,8 +503,10 @@ owner's call on round 6 of PR #562).
   coordinates, in a new tab, with `rel="noopener noreferrer"`.
 - [ ] **First view:** `/karta` opens fitted to today's markers; with none, on Göteborg at zoom 13;
   with one marker, one spot or two trucks metres apart, at the zoom cap, never closer; padded so no
-  marker sits under the header, the notice or the toggle (#569), or past the edge at phone width in portrait (where `maxBounds`
-  forces a closer zoom, on a wider screen, centred on the markers instead, the limit stated);
+  marker sits under the header, the notice (as built, #571: a notice showing later can) or the toggle (#569), or past the edge at phone width in portrait (where `maxBounds`
+  forces a closer zoom, on a wider screen, centred on the markers instead, the limit stated; as
+  built, #571: in portrait too, for markers spread past about 58 % of the box's width or 64 % of its
+  height at 360 × 584);
   `firstView` is unit-tested for each, the padding included; neither a later
   poll nor a first good answer that comes after a visitor's gesture moved the map, or after a list
   tap placed it, moves the view, while a resize (since #569 none on switching back) doesn't count as a
@@ -540,6 +543,7 @@ owner's call on round 6 of PR #562).
    distance, from the split zoom on (#20's limit).
 3. **The first view's zoom cap** (step 7): the value, tuned in a browser; something like 14, where
    a district still shows. Step 8's split zoom is set no higher, so a one-spot day opens fanned out.
+   Settled: 14 (`first-view.ts`' `FIRST_VIEW_MAX_ZOOM`), the owner's call on #571 after trying 15.
 4. **The header's shape** (step 4): a slim bar above the map, which takes height, or an overlay on
    the map's top edge, which keeps the map but mustn't cover the notices or controls.
 5. **How far the palette goes** (step 3): the popups, controls and notices for sure; the markers'

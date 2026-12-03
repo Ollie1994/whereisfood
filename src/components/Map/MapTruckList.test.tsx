@@ -110,6 +110,28 @@ describe("MapTruckList with no map", () => {
 });
 
 describe("MapModeToggle", () => {
+  // `first-view.ts`' `firstViewChrome` and `MapTruckList`'s bottom padding count on the pill's top
+  // being `max(3.5rem, 56px)`, 2.75 rem buttons, 0.25 rem of padding and a 1 px border, top and
+  // bottom, up: 110 px at a 16 px root. Every class this filter matches, those that set the
+  // pill's or a button's height or offset, is pinned, so a change to any of them changes those.
+  it("sits where the first view's padding and the list's bottom padding expect it", () => {
+    const html = renderToStaticMarkup(<MapModeToggle mode="map" onShow={() => {}} />);
+    // Variants (`sm:`, `hover:`) and an important `!` stripped first, so `sm:!bottom-20` counts as
+    // `bottom-20`; a `text-…/…` line height and a `scale` count too.
+    const sizing = (classes: string) =>
+      classes
+        .split(" ")
+        .filter((c) =>
+          /^-?(p|py|pt|pb|m|my|mt|mb|bottom|top|inset|inset-y|h|min-h|max-h|size|leading|translate-y|scale|scale-y)-|^border|^text-[^ ]*\//.test(
+            (c.split(":").pop() ?? "").replace(/^!/, ""),
+          ),
+        );
+    const pill = html.match(/^<div class="([^"]*)"/)?.[1] ?? "";
+    expect(sizing(pill)).toEqual(["bottom-[max(3.5rem,56px)]", "border", "border-line", "p-1"]);
+    const buttons = [...html.matchAll(/<button [^>]*class="([^"]*)"/g)].map((m) => sizing(m[1]));
+    expect(buttons).toEqual([["min-h-11"], ["min-h-11"]]);
+  });
+
   it.each([
     ["map", "true", "false"],
     ["list", "false", "true"],

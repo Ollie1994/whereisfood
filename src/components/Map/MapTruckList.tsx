@@ -38,8 +38,9 @@ const ROW_LINK = "flex min-h-11 items-center underline decoration-saffron decora
 // status region, with `listNoticeText`'s text, is in the first render, but hidden with the
 // section while the map shows, so a text it took then isn't announced: the section names it
 // as its description (`aria-describedby`), read when the section takes focus. The bottom
-// padding (`pb-32`, 128 px) keeps the last row clear of the toggle floating over it, whose top
-// is 110 px up: `bottom-14` and 54 px of pill (44 px buttons, 4 px padding, 1 px border).
+// padding keeps the last row clear of the toggle floating over it, whose top is
+// `max(3.5rem, 56px)` and 3.25 rem and 2 px up (2.75 rem buttons, 0.25 rem of padding and a 1 px
+// border, top and bottom; `MapModeToggle`): the same offset and 4.5 rem, 128 px at a 16 px root.
 export default function MapTruckList({ ref, rows, notice, hidden, onShowTruck }: MapTruckListProps) {
   return (
     <section
@@ -48,7 +49,7 @@ export default function MapTruckList({ ref, rows, notice, hidden, onShowTruck }:
       aria-label="Lista"
       aria-describedby={LIST_NOTICE_ID}
       inert={hidden}
-      className={`absolute inset-0 z-10 overflow-y-auto bg-paper pb-32 text-ink focus:outline-none ${
+      className={`absolute inset-0 z-10 overflow-y-auto bg-paper pb-[calc(max(3.5rem,56px)+4.5rem)] text-ink focus:outline-none ${
         hidden ? "invisible" : ""
       }`}
     >
