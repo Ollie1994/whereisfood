@@ -8,12 +8,13 @@ import { latOf, lngOf, worldX, worldY } from "@/lib/mercator";
 // From this zoom on, nothing groups: every truck has its own marker, and trucks at one spot keep
 // #248's fan-out (#20), since they share coordinates and would never split by distance. No higher
 // than the first view's cap, `FIRST_VIEW_MAX_ZOOM` (`clusters.test.ts` checks it), so a day with
-// every truck at one spot opens fanned out. #573 tunes it in a browser (open decision 2).
+// every truck at one spot opens fanned out. The owner's call on #573, in the browser (open
+// decision 2).
 export const SPLIT_ZOOM = 14;
 
 // Below `SPLIT_ZOOM`, markers or clusters whose positions are closer than this, in screen pixels
 // at the floored zoom, are grouped. Shown at a zoom up to a whole step above the floor, they are
-// drawn up to twice as far apart. #573 tunes it (open decision 2).
+// drawn up to twice as far apart. The owner's call on #573, in the browser (open decision 2).
 export const CLUSTER_DISTANCE = 40;
 
 // One counted icon. `members` are its trucks in truck id order, two or more; their count is its

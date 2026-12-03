@@ -42,6 +42,11 @@ describe("the split zoom", () => {
   it("is no higher than the first view's cap, so a one-spot day opens fanned out", () => {
     expect(SPLIT_ZOOM).toBeLessThanOrEqual(FIRST_VIEW_MAX_ZOOM);
   });
+
+  it("is 14, with a distance of 40 px: the owner's calls on #573", () => {
+    expect(SPLIT_ZOOM).toBe(14);
+    expect(CLUSTER_DISTANCE).toBe(40);
+  });
 });
 
 describe("clusterMarkers", () => {

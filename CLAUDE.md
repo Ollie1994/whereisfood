@@ -424,11 +424,14 @@ said otherwise: Phase 4 plan decision #14.
 - Swedish language throughout all user-facing text
 - All `useState` / `useEffect` live in hooks, not components
 - Components only describe what to render
-- Map markers are HTML elements via MapLibre Marker API — no image files
-- Only trucks with an entry today appear on the map, one marker each; the popup always
-  shows when it was updated (Phase 6 plan, #12 and open decision 5). A failed poll
-  keeps the last good markers (Phase 6 plan, #16)
-- Never fully re-render the map — only update affected markers
+- Map markers are HTML elements via MapLibre Marker API — no image files; cluster icons too
+- Only trucks with an entry today appear on the map, one marker each, or one counted cluster
+  icon where they crowd at city zoom, below the split zoom (`clusters.ts`' `SPLIT_ZOOM`; from it
+  on every truck has its own marker, trucks at one spot fanned out). Clusters are computed in
+  `src/lib` (`clusterMarkers`), never by MapLibre's GeoJSON source (Phase 11 plan, #15 and #20).
+  The popup always shows when it was updated (Phase 6 plan, #12 and open decision 5). A failed
+  poll keeps the last good markers (Phase 6 plan, #16)
+- Never fully re-render the map — only update affected markers and cluster icons
 
 ---
 

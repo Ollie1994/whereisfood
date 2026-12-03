@@ -149,7 +149,7 @@ alone, adds MapLibre's zoom control without a compass to the public map, in step
 
 | Hook | Does |
 |---|---|
-| `useMapLibre` (changed) | Draws clusters and markers from `clusterMarkers`, updates them through `diffClusters` on `zoomend` (or a change in the floored zoom) and on new data, opens on `firstView`, exposes `focusTruck(id)`. When a truck's marker merges into a cluster, its open popup closes, and keyboard focus moves to the cluster icon only if it was on that marker or inside its popup, as today's remove path does |
+| `useMapLibre` (changed) | Draws clusters and markers from `clusterMarkers`, updates them through `diffClusters` on `zoomend` (or a change in the floored zoom) and on new data, opens on `firstView`, exposes `focusTruck(id)`. When a truck's marker merges into a cluster, its open popup closes, and keyboard focus moves to the cluster icon only if it was on that marker or inside its popup, as today's remove path does (as built, #573: `applyLayout` regroups on new data and on the map's `zoom` event when the floored zoom changes, once per whole zoom crossed; focus on an icon that splits moves to its first truck's marker, and to the canvas where nothing shows the truck) |
 | `useMapMode` (new) | The "Karta / Lista" toggle, with focus handled on switching |
 
 **Components (render only)**
@@ -159,7 +159,7 @@ alone, adds MapLibre's zoom control without a compass to the public map, in step
 | `MapHeader` (new) | Väm's name, links to `/om` and `/integritet` (the toggle moved out: the bar has no room for it at 360 px, the owner's call on #569) |
 | `MapModeToggle` (new) | The "Karta \| Lista" pill, floating at the bottom centre over the map and the list (the owner's call on #569) |
 | `MapTruckList` (new) | `listRows` as a list; a tap switches to the map and calls `focusTruck` |
-| The cluster icon (new; an HTML element built in `useMapLibre`, as markers are today) | A round counted icon with a Swedish accessible name ("3 foodtruckar") |
+| The cluster icon (new; an HTML element built in `useMapLibre`, as markers are today) | A round counted icon with a Swedish accessible name ("3 foodtruckar") (as built, #573: an ink disc, the card's white count, a saffron ring, 32 px, the owner's call; a tap or Enter eases to where its trucks fit inside `firstViewChrome`, at least a whole zoom in and at most the split zoom) |
 | `TruckPopup` (changed) | The palette, the fixed close button, "Vägbeskrivning" |
 | `MapClient` (changed) | Header, toggle, map and list |
 
@@ -546,7 +546,8 @@ owner's call on round 6 of PR #562).
    they always split (#20), no higher than open decision 3's zoom cap; a tap on a cluster zooms in
    towards it; and whether #248's fan-out also groups markers a few metres apart, by screen
    distance, from the split zoom on (#20's limit). #572 starts them at 40 px and zoom 14
-   (`clusters.ts`' `CLUSTER_DISTANCE` and `SPLIT_ZOOM`), for #573 to tune.
+   (`clusters.ts`' `CLUSTER_DISTANCE` and `SPLIT_ZOOM`), for #573 to tune. Settled: 40 px and 14,
+   and the fan only for identical coordinates, #20's limit kept, the owner's calls on #573.
 3. **The first view's zoom cap** (step 7): the value, tuned in a browser; something like 14, where
    a district still shows. Step 8's split zoom is set no higher, so a one-spot day opens fanned out.
    Settled: 14 (`first-view.ts`' `FIRST_VIEW_MAX_ZOOM`), the owner's call on #571 after trying 15.
