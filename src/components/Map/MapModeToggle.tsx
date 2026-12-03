@@ -14,10 +14,13 @@ const VIEWS: { mode: MapMode; label: string }[] = [
 // owner's call on #569: the header bar has no room for it at 360 px). Two buttons, the shown
 // view's pressed (`aria-pressed`) and saffron. `map-light`, as the zoom buttons are: it keeps
 // the light tokens in dark mode (open decision 5, #566). Each button is at least 44 px tall
-// (`min-h-11`), as the header's links are (#567).
+// (`min-h-11`), as the header's links are (#567). `bottom-14` (56 px) keeps it above MapLibre's
+// expanded attribution, which OpenStreetMap's licence needs readable: at `bottom-6` it covered
+// it at 360 px (the owner's browser check, #569). maplibre-gl.css 6.11.2 puts that box 10 px
+// up, 24 px tall on one line (`min-height: 20px`, 2 px padding), so 54 px on two.
 export default function MapModeToggle({ mode, onShow }: MapModeToggleProps) {
   return (
-    <div className="map-light absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-1 rounded-full border border-line bg-card p-1 shadow-lg">
+    <div className="map-light absolute bottom-14 left-1/2 z-20 flex -translate-x-1/2 gap-1 rounded-full border border-line bg-card p-1 shadow-lg">
       {VIEWS.map((view) => {
         const pressed = view.mode === mode;
         return (
