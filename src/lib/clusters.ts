@@ -58,18 +58,20 @@ function byCodeUnit(a: string, b: string): number {
 // (`clusters.test.ts`). A cluster sharing none, or whose shown ones went to others, gets
 // `cluster:` and its first member, numbered `#2`, `#3`… past any key shown. Two new ones can't
 // collide: a truck is in one cluster at most, and `trucks.id` is a `uuid` (`0001_baseline.sql`),
-// which holds no `#`. A limit: the keys are handed out greedily, so where groups tie, one can take
-// a key another needed while a second key was free for it; that other then gets a new key, an icon
-// rebuilt that a best matching would have kept (round 2 of the PR for #572).
+// which holds no `#`. A limit: the keys are handed out greedily, most shared first, so a group can
+// take a key another needed while a second key was free for it, by a tie or by sharing more with
+// it; that other then gets a new key, an icon rebuilt that a best matching would have kept (rounds
+// 2 and 3 of the PR for #572).
 export function clusterMarkers(
   markers: ReadonlyMap<TruckId, MarkerEntry>,
   zoom: number,
   shown: Iterable<Cluster> = [],
 ): ClusterLayout {
   const z = Math.floor(zoom);
-  if (z >= SPLIT_ZOOM) return { singles: new Map(markers), clusters: new Map() };
+  const ids = [...markers.keys()].sort(byCodeUnit);
+  if (z >= SPLIT_ZOOM) return { singles: new Map(ids.map((truckId) => [truckId, markers.get(truckId)!])), clusters: new Map() };
 
-  const groups: Group[] = [...markers.keys()].sort(byCodeUnit).map((truckId) => {
+  const groups: Group[] = ids.map((truckId) => {
     const { entry } = markers.get(truckId)!;
     return { members: [truckId], sumX: worldX(entry.longitude), sumY: worldY(entry.latitude) };
   });
@@ -106,9 +108,19 @@ export function clusterMarkers(
   });
   const keys = clusterKeys(many, shown);
   const clusters = new Map<ClusterKey, Cluster>();
-  many.forEach(({ members, sumX, sumY }, i) => {
+  // The position from the members in id order, not the merges' running sums: float addition
+  // depends on its order, so the same trucks at the same places give the same `lngLat`, bit for
+  // bit, which `diffClusters` compares with `===`.
+  many.forEach(({ members }, i) => {
+    let x = 0;
+    let y = 0;
+    for (const truckId of members) {
+      const { entry } = markers.get(truckId)!;
+      x += worldX(entry.longitude);
+      y += worldY(entry.latitude);
+    }
     const n = members.length;
-    clusters.set(keys[i], { key: keys[i], members, lngLat: [lngOf(sumX / n), latOf(sumY / n)] });
+    clusters.set(keys[i], { key: keys[i], members, lngLat: [lngOf(x / n), latOf(y / n)] });
   });
   return { singles, clusters };
 }

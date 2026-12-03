@@ -62,6 +62,8 @@ describe("clusterMarkers", () => {
     expect(cluster.key).toBe("cluster:a");
     expect(cluster.lngLat[0]).toBeCloseTo(east(10), 10);
     expect(cluster.lngLat[1]).toBeCloseTo(LAT, 10);
+    // The same trucks at the same places, the same position to the bit, at any zoom that groups them.
+    expect(clusterMarkers(markers(a, b), 11).clusters.get("cluster:a")!.lngLat).toEqual(cluster.lngLat);
   });
 
   it("groups by the screen distance at the floored zoom: 12.1 and 12.9 alike", () => {
@@ -136,6 +138,11 @@ describe("clusterMarkers", () => {
     // Twelve 6.5 px apart on three rows at 12: merges on merges, the centroids moving each time.
     const dense = same(Array.from({ length: 12 }, (_, i) => marker(`t${i}`, LAT + (i % 3) * 0.0004, east(i * 13))));
     expect(dense.clusters.size).toBeGreaterThan(0);
+    // From the split zoom on, all single, in id order too.
+    const split = [marker("b", LAT, LNG), marker("a", LAT, LNG), marker("c", LAT, east(100))];
+    for (const list of [split, [...split].reverse()]) {
+      expect([...clusterMarkers(markers(...list), SPLIT_ZOOM).singles.keys()]).toEqual(["a", "b", "c"]);
+    }
   });
 
   it("puts every truck in exactly one element, none drawn closer than the distance, and trucks at one spot together", () => {
@@ -251,7 +258,7 @@ describe("diffClusters", () => {
     expect(plan.clusters.add.map((c) => [c.key, c.members])).toEqual([["cluster:a#2", ["a", "c"]]]);
     expect(plan.clusters.remove).toEqual([]);
     expect(plan.markers.remove).toEqual(["c"]);
-    // When b and d part, their icon goes, and a new cluster of a's never takes its key.
+    // When b and d part, their icon goes.
     const after = step(next, [marker("a", LAT, east(205)), marker("b", LAT, east(400)), marker("d", LAT, east(5)), far()], 13).plan;
     expect(after.clusters).toEqual({ add: [], update: [], remove: ["cluster:a"] });
   });
