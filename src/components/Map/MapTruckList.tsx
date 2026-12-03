@@ -7,19 +7,26 @@ interface MapTruckListProps {
   rows: ListRow[];
   notice: string | null;
   hidden: boolean;
-  onShowTruck: (truckId: TruckId) => void;
+  // Null when the browser can't draw the map: a row's tap would show only that notice.
+  onShowTruck: ((truckId: TruckId) => void) | null;
 }
 
+// The id of the list's status region, which the section names as its description.
+const LIST_NOTICE_ID = "list-notice";
+
 // The list of today's trucks (the Phase 11 plan's #14), `listRows`' order. A row's button
-// shows the truck on the map with its popup open; its Instagram link sits beside the button,
-// not inside it, since a link can't nest in a button. The link's box is 44 px tall
-// (`min-h-11`), and `-mt-3` lays its top 12 px over the button's bottom padding, so its text
-// sits as close to the place as the row's lines are to each other: without it the gap was
-// about twice that (the owner's browser check, #569). It covers the map, which stays mounted
-// beneath it (`MapClient`), and follows dark mode, as the header does: no `map-light`. The
-// region is named "Lista", as the toggle's button is, and takes focus on a switch to it
-// (`useMapMode`). Its status region is in the first render and stays mounted, as
-// `MapClient`'s is (MDN, "ARIA live regions"), with `listNoticeText`'s text. The bottom
+// shows the truck on the map with its popup open; with no map to show it on (`onShowTruck`
+// null) the row is text alone, so the list stays the way to today's trucks (round 1 on #584).
+// The Instagram link sits beside the button, not inside it, since a link can't nest in a
+// button, and below it: the button drops its bottom padding when a link follows, so the
+// link's 44 px box (`min-h-11`) starts where the button ends and its text sits 12 px under the
+// place, where a 12 px padding put it about twice as far (the owner's browser check, #569).
+// It covers the map, which stays mounted beneath it (`MapClient`), and follows dark mode, as
+// the header does: no `map-light`. The section is named "Lista", as the toggle's button is,
+// and takes focus on a switch to it (`useMapMode`). Its status region, with
+// `listNoticeText`'s text, is in the first render, but hidden with the section while the map
+// shows, so a text it took then isn't announced: the section names it as its description
+// (`aria-describedby`), read when the section takes focus (round 1 on #584). The bottom
 // padding (`pb-32`, 128 px) keeps the last row clear of the toggle floating over it, whose top
 // is 110 px up: `bottom-14` and 54 px of pill (44 px buttons, 4 px padding, 1 px border).
 export default function MapTruckList({ ref, rows, notice, hidden, onShowTruck }: MapTruckListProps) {
@@ -28,19 +35,19 @@ export default function MapTruckList({ ref, rows, notice, hidden, onShowTruck }:
       ref={ref}
       tabIndex={-1}
       aria-label="Lista"
+      aria-describedby={LIST_NOTICE_ID}
       hidden={hidden}
       className="absolute inset-0 z-10 overflow-y-auto bg-paper pb-32 text-ink focus:outline-none"
     >
-      <div role="status">{notice && <p className="px-4 py-4 text-center text-sm">{notice}</p>}</div>
+      <div id={LIST_NOTICE_ID} role="status">
+        {notice && <p className="px-4 py-4 text-center text-sm">{notice}</p>}
+      </div>
       {rows.length > 0 && (
         <ul className="divide-y divide-line border-b border-line">
-          {rows.map((row) => (
-            <li key={row.truckId}>
-              <button
-                type="button"
-                onClick={() => onShowTruck(row.truckId)}
-                className="block min-h-11 w-full px-4 py-3 text-left hover:bg-card"
-              >
+          {rows.map((row) => {
+            const padding = `px-4 pt-3 ${row.instagram ? "pb-0" : "pb-3"}`;
+            const content = (
+              <>
                 <span className="block font-semibold">{row.name}</span>
                 <span className="mt-0.5 block text-sm">
                   {/* Open: a saffron dot and semibold text, as in the popup (#566). */}
@@ -56,19 +63,34 @@ export default function MapTruckList({ ref, rows, notice, hidden, onShowTruck }:
                   {row.time}
                 </span>
                 {row.place && <span className="mt-0.5 block text-sm text-muted">{row.place}</span>}
-              </button>
-              {row.instagram && (
-                <a
-                  href={`https://instagram.com/${row.instagram}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mx-4 -mt-3 mb-1 flex min-h-11 w-fit items-center text-sm underline decoration-saffron decoration-2 underline-offset-4"
-                >
-                  @{row.instagram}
-                </a>
-              )}
-            </li>
-          ))}
+              </>
+            );
+            return (
+              <li key={row.truckId}>
+                {onShowTruck ? (
+                  <button
+                    type="button"
+                    onClick={() => onShowTruck(row.truckId)}
+                    className={`block min-h-11 w-full text-left hover:bg-card ${padding}`}
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <div className={padding}>{content}</div>
+                )}
+                {row.instagram && (
+                  <a
+                    href={`https://instagram.com/${row.instagram}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mx-4 mb-1 flex min-h-11 w-fit items-center text-sm underline decoration-saffron decoration-2 underline-offset-4"
+                  >
+                    @{row.instagram}
+                  </a>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

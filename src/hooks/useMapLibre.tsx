@@ -13,6 +13,9 @@ import { NO_WEBGL2, createBaseMap } from "@/lib/map-setup";
 const MARKER_COLOR = "var(--saffron)";
 const MARKER_RING = "var(--card)";
 
+// The id of `MapClient`'s status region, which the map's canvas names as its description.
+export const MAP_NOTICE_ID = "map-notice";
+
 type OpenPopup = { truckId: TruckId; popup: maplibregl.Popup; root: Root };
 
 // What the effects and the click handlers share, in one ref. `map` is the map the
@@ -168,6 +171,10 @@ export function useMapLibre(
     setFailed(created === NO_WEBGL2);
     if (!created || created === NO_WEBGL2) return;
     layer.map = created;
+    // The canvas takes focus on a switch back from the list (`focusMap`), and the notice it
+    // describes, `MapClient`'s status region, was hidden with the map, so isn't announced as
+    // it changed (round 1 on #584): a screen reader reads it as the canvas's description.
+    created.getCanvas().setAttribute("aria-describedby", MAP_NOTICE_ID);
     setBuilds((count) => count + 1);
 
     // Emptying `live` and `shown` makes a rebuilt map (StrictMode's mount → cleanup →
@@ -243,14 +250,19 @@ export function useMapLibre(
     }
   }, [builds, markers, now]);
 
-  // `easeTo` keeps the zoom, and is a jump under `prefers-reduced-motion` (its duration set to
-  // 0 unless `essential`, `maplibre-gl-dev.mjs` 6.11.2, line 23471).
+  // A jump, not an ease, at the current zoom, centred on the marker as drawn (its fan offset
+  // included), so the marker is on screen before its popup opens: the popup focuses its first
+  // control with a plain `focus()` (`_focusFirstElement`, `maplibre-gl-dev.mjs` 6.11.2, line
+  // 30137), which can scroll even an `overflow: hidden` box to a popup still off screen
+  // (round 1 on #584). `maxBounds` may hold the centre off the marker near the box's edge; the
+  // marker is inside the box, so still on screen.
   const focusTruck = useCallback((truckId: TruckId) => {
     const layer = layerRef.current;
+    const map = layer.map;
     const marker = layer.live.get(truckId);
-    if (!layer.map || !marker) return;
-    layer.map.easeTo({ center: marker.getLngLat() });
-    openPopup(layer.map, layer, truckId);
+    if (!map || !marker) return;
+    map.jumpTo({ center: map.unproject(map.project(marker.getLngLat()).add(marker.getOffset())) });
+    openPopup(map, layer, truckId);
   }, []);
 
   const focusMap = useCallback(() => {

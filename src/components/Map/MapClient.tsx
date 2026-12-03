@@ -7,7 +7,7 @@ import MapTruckList from "@/components/Map/MapTruckList";
 import MapView from "@/components/Map/MapView";
 import { MAP_FRAME, MAP_NOTICE } from "@/components/Map/styles";
 import { useLocations } from "@/hooks/useLocations";
-import { useMapLibre } from "@/hooks/useMapLibre";
+import { MAP_NOTICE_ID, useMapLibre } from "@/hooks/useMapLibre";
 import { useMapMode } from "@/hooks/useMapMode";
 import { noticeText } from "@/lib/live";
 import { listNoticeText, listRows } from "@/lib/truck-list";
@@ -17,7 +17,8 @@ export default function MapClient() {
   const { markers, now, fetchState } = useLocations();
   // A limit: when the map can't be drawn, `useLocations` still polls `/api/live` every
   // `POLL_MS` while the tab is visible, for markers that can't show; stopping it would be a
-  // change to `useLocations`. The list still shows them then.
+  // change to `useLocations`. The list still shows them then, as text: a row has no button to
+  // show its truck on a map that can't be drawn (`MapTruckList`).
   const { failed: mapFailed, focusTruck, focusMap } = useMapLibre(containerRef, markers, now);
   const { mode, show, showTruck, listRef } = useMapMode(focusMap, focusTruck);
   const notice = noticeText(fetchState, markers.size, mapFailed);
@@ -56,7 +57,7 @@ export default function MapClient() {
         <MapModeToggle mode={mode} onShow={show} />
         <div className={`map-light relative h-full ${listShown ? "invisible" : ""}`} inert={listShown}>
           <MapView ref={containerRef} />
-          <div role="status" className="pointer-events-none absolute inset-x-4 top-20 z-10 flex justify-center">
+          <div id={MAP_NOTICE_ID} role="status" className="pointer-events-none absolute inset-x-4 top-20 z-10 flex justify-center">
             {notice && (
               <p className={MAP_NOTICE}>
                 {notice}
@@ -69,7 +70,7 @@ export default function MapClient() {
           rows={rows}
           notice={listNoticeText(fetchState, rows.length)}
           hidden={!listShown}
-          onShowTruck={showTruck}
+          onShowTruck={mapFailed ? null : showTruck}
         />
       </div>
     </div>

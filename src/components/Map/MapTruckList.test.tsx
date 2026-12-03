@@ -39,16 +39,26 @@ describe("MapTruckList", () => {
   });
 
   it("keeps its status region with no notice, and shows the notice in it", () => {
-    expect(list()).toContain('<div role="status"></div>');
+    expect(list()).toContain('<div id="list-notice" role="status"></div>');
     expect(list({ rows: [], notice: "Inga foodtruckar i listan just nu" })).toContain(
-      '<div role="status"><p class="px-4 py-4 text-center text-sm">Inga foodtruckar i listan just nu</p></div>',
+      '<div id="list-notice" role="status"><p class="px-4 py-4 text-center text-sm">Inga foodtruckar i listan just nu</p></div>',
     );
     expect(list({ rows: [] })).not.toContain("<ul");
   });
 
-  it("is a focusable region named Lista, hidden while the map shows", () => {
-    expect(list()).toMatch(/^<section tabindex="-1" aria-label="Lista" class=/);
+  it("is a focusable region named Lista, described by its notice, hidden while the map shows", () => {
+    expect(list()).toMatch(/^<section tabindex="-1" aria-label="Lista" aria-describedby="list-notice" class=/);
     expect(list({ hidden: true })).toMatch(/^<section [^>]*hidden=""/);
+  });
+});
+
+describe("MapTruckList with no map", () => {
+  it("renders the rows as text, with no button, and keeps the handle's link", () => {
+    const html = list({ onShowTruck: null });
+    expect(html).not.toContain("<button");
+    expect(html).toContain("Tacobilen");
+    expect(html).toContain("Korvkiosken");
+    expect(html).toContain('href="https://instagram.com/tacobilen"');
   });
 });
 
