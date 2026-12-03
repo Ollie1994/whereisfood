@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { latOf, lngOf, worldX, worldY } from "@/lib/mercator";
 
-// MapLibre's 512 px world at zoom 0: the antimeridian at its edges, Greenwich and the equator in
-// the middle, and the edge latitude, ±85.0511287798…°, at its top and bottom.
+// A 512 px world at zoom 0: the antimeridian at its edges, Greenwich and the equator in the middle,
+// and the edge latitude, ±85.0511287798…°, at its top and bottom. That it is MapLibre's is the
+// source lines `mercator.ts` cites, not this test.
 const EDGE = (360 / Math.PI) * Math.atan(Math.exp(Math.PI)) - 90;
 
 describe("mercator", () => {
-  it("puts the world's edges and middle where MapLibre does", () => {
+  it("puts the world's edges at 0 and 512 and its middle at 256", () => {
     expect(worldX(-180)).toBe(0);
     expect(worldX(0)).toBe(256);
     expect(worldX(180)).toBe(512);

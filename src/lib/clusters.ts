@@ -53,10 +53,14 @@ function byCodeUnit(a: string, b: string): number {
 // the shown one it shares the most trucks with, each key going once: the pairs sharing most first,
 // a tie to the new cluster first in the groups' order, then the key first by `byCodeUnit`. So
 // an icon that gains or loses a member, the truck it was keyed by included, is updated in place,
-// not rebuilt, and an icon is never moved to a group it shares no truck with. A cluster sharing
-// none, or whose shown ones went to others, gets `cluster:` and its first member, numbered
-// `#2`, `#3`… past any key shown. Two new ones can't collide: a truck is in one cluster at most, and
-// a UUID holds no `#`.
+// not rebuilt, and an icon is never moved to a group it shares no truck with. It can move to one
+// it shares a single truck with, where that truck went, when no other group takes its key
+// (`clusters.test.ts`). A cluster sharing none, or whose shown ones went to others, gets
+// `cluster:` and its first member, numbered `#2`, `#3`… past any key shown. Two new ones can't
+// collide: a truck is in one cluster at most, and `trucks.id` is a `uuid` (`0001_baseline.sql`),
+// which holds no `#`. A limit: the keys are handed out greedily, so where groups tie, one can take
+// a key another needed while a second key was free for it; that other then gets a new key, an icon
+// rebuilt that a best matching would have kept (round 2 of the PR for #572).
 export function clusterMarkers(
   markers: ReadonlyMap<TruckId, MarkerEntry>,
   zoom: number,
