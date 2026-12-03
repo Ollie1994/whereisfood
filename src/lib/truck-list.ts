@@ -24,7 +24,8 @@ export type ListRow = {
 };
 
 // One row per truck: the open ones first, then by start time, ties by `compareTrucks`, which
-// never ties two trucks, so the order doesn't depend on the order of `/api/live`'s entries.
+// never ties two trucks, so the rows don't depend on the map's order (`truck-list.test.ts`,
+// "gives the same rows whatever order the entries come in", through `markerFor`).
 export function listRows(markers: ReadonlyMap<TruckId, MarkerEntry>, now: Date): ListRow[] {
   return [...markers.values()]
     .sort(

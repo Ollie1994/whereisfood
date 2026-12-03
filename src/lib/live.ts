@@ -193,8 +193,9 @@ function fanPoints(n: number, radius: number): PixelOffset[] {
 const SWEDISH = new Intl.Collator("sv");
 
 // By truck name, Swedish alphabetical, ties by truck id, so two trucks never compare equal and
-// their order doesn't depend on the order the entries come in (`truck-list.test.ts`, "gives the
-// same rows whatever order the entries come in"). `fanOffsets` and `listRows` both order by it.
+// a sort by it doesn't depend on the map's order. `fanOffsets` orders each spot by it
+// (`live.test.ts`, "in name order whatever the map's order"); `truck-list.ts`' `listRows`
+// breaks its ties with it.
 export function compareTrucks(a: LiveEntry, b: LiveEntry): number {
   return (
     SWEDISH.compare(a.truck.name, b.truck.name) ||
@@ -214,13 +215,13 @@ function closestPair(points: readonly PixelOffset[]): number {
 
 // The owner's choice on IS #248: markers whose entries have exactly the same coordinates
 // (a known spot from `spots.ts` gives every truck there the same pair) are drawn apart on
-// screen, each at its real coordinates with a pixel offset. Ordered by `compareTrucks`, so the
-// same trucks keep the same places. The radius is the smallest from `FAN_MIN_RADIUS` up, in
-// whole pixels, at which the rounded points keep `FAN_SPACING`. The search starts where that
-// can first happen: `roundPx` moves a coordinate at most 0.5 px plus its 1e-9 epsilon, so a
-// point at most a hair over √2/2 px and a pair a hair over √2 px, and below
-// `(FAN_SPACING - √2 - 1e-6) / (2 sin(π/n))` neighbours are too close however they round. A
-// truck alone gets [0, 0].
+// screen, each at its real coordinates with a pixel offset. Ordered by `compareTrucks`, so a
+// spot's places don't depend on the map's order. The radius is the smallest from
+// `FAN_MIN_RADIUS` up, in whole pixels, at which the rounded points keep `FAN_SPACING`. The
+// search starts where that can first happen: `roundPx` moves a coordinate at most 0.5 px plus
+// its 1e-9 epsilon, so a point at most a hair over √2/2 px and a pair a hair over √2 px, and
+// below `(FAN_SPACING - √2 - 1e-6) / (2 sin(π/n))` neighbours are too close however they
+// round. A truck alone gets [0, 0].
 export function fanOffsets(markers: ReadonlyMap<TruckId, MarkerEntry>): Map<TruckId, PixelOffset> {
   const spots = new Map<string, LiveEntry[]>();
   for (const { entry } of markers.values()) {
