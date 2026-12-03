@@ -1,3 +1,4 @@
+import { CLUSTER_ICON_SIZE } from "@/lib/clusters";
 import { GOTHENBURG_BBOX } from "@/lib/geo";
 import { fanOffsets, type MarkerEntry, type TruckId } from "@/lib/live";
 import { GOTHENBURG_VIEW, type View } from "@/lib/map-view";
@@ -28,9 +29,20 @@ export function firstViewChrome(rem: number): Padding {
   return { top: Math.max(5 * rem, 68), right: rem, bottom: Math.max(3.5 * rem, 56) + 3.25 * rem + 2, left: rem };
 }
 
-// Half the 18 px marker (`useMapLibre`'s `createMarkerElement`), so a marker's edge, not only
-// its centre, stays inside the padding.
-const MARKER_RADIUS = 9;
+// Half the cluster icon (`CLUSTER_ICON_SIZE`, 32 px), the larger of the elements a view can
+// show (a marker is 18 px, `useMapLibre`'s `createMarkerElement`), so an element's edge, not
+// only its centre, stays inside the padding (the owner's call on PR #588).
+const ELEMENT_RADIUS = CLUSTER_ICON_SIZE / 2;
+
+// `chrome` and, on every side, the largest fan offset among `markers` (#248) and an element's
+// radius: where a fit keeps the markers' coordinates, for `firstView` and `useMapLibre`'s zoom
+// towards a cluster.
+export function elementPadding(chrome: Padding, markers: ReadonlyMap<TruckId, MarkerEntry>): Padding {
+  let fan = 0;
+  for (const [x, y] of fanOffsets(markers).values()) fan = Math.max(fan, Math.abs(x), Math.abs(y));
+  const pad = fan + ELEMENT_RADIUS;
+  return { top: chrome.top + pad, right: chrome.right + pad, bottom: chrome.bottom + pad, left: chrome.left + pad };
+}
 
 // Keeps a view's centre, in one axis, where the box fills the viewport: centred on the box
 // when the box is no wider than the viewport, else no nearer its edge than half the viewport.
@@ -40,14 +52,14 @@ function clampAxis(centre: number, boxMin: number, boxMax: number, viewport: num
 }
 
 // Fitted to today's markers inside the viewport less `chrome` (`firstViewChrome`), less the
-// largest fan offset (#248) and the marker's radius on every side; never closer than
+// largest fan offset (#248) and an element's radius on every side; never closer than
 // `FIRST_VIEW_MAX_ZOOM`. Where `maxBounds` (`GOTHENBURG_BBOX`, #564) needs a closer zoom than that,
 // so the box fills the viewport across and down, it opens at that zoom, centred on the markers as
 // far as the box lets it, the centre kept where MapLibre's constraint would keep it (the plan's
 // #16). That happens on any screen once the markers spread far, the sooner the more the screen's
 // shape differs from the box's (about 1.09 times as tall as wide, in pixels): at 360 × 584 in
-// portrait, past about 58 % of the box's width or 64 % of its height (what the padded area fits at
-// that zoom; the whole view shows about 67 % across). A limit: a marker can then sit past the
+// portrait, past about 55 % of the box's width or 62 % of its height (what the padded area fits at
+// that zoom, `node -e` of the same Mercator in PR #588; the whole view shows about 67 % across). A limit: a marker can then sit past the
 // padding or the edge (`first-view.test.ts`, the portrait and wide cases).
 export function firstView(
   markers: ReadonlyMap<TruckId, MarkerEntry>,
@@ -57,13 +69,7 @@ export function firstView(
   // A copy: `GOTHENBURG_VIEW` is also `createBaseMap`'s default, for both maps.
   if (markers.size === 0) return { center: [...GOTHENBURG_VIEW.center], zoom: GOTHENBURG_VIEW.zoom };
 
-  let fan = 0;
-  for (const [x, y] of fanOffsets(markers).values()) fan = Math.max(fan, Math.abs(x), Math.abs(y));
-  const pad = fan + MARKER_RADIUS;
-  const top = chrome.top + pad;
-  const right = chrome.right + pad;
-  const bottom = chrome.bottom + pad;
-  const left = chrome.left + pad;
+  const { top, right, bottom, left } = elementPadding(chrome, markers);
 
   const xs = [...markers.values()].map(({ entry }) => worldX(entry.longitude));
   const ys = [...markers.values()].map(({ entry }) => worldY(entry.latitude));

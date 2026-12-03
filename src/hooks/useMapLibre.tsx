@@ -4,10 +4,10 @@ import { flushSync } from "react-dom";
 // Namespace import, for the reason `map-setup.ts` gives.
 import * as maplibregl from "maplibre-gl";
 import TruckPopup from "@/components/Map/TruckPopup";
-import { firstView, firstViewChrome } from "@/lib/first-view";
+import { CLUSTER_ICON_SIZE, SPLIT_ZOOM, clusterMarkers, diffClusters, type Cluster, type ClusterKey, type ClusterLayout } from "@/lib/clusters";
+import { elementPadding, firstView, firstViewChrome } from "@/lib/first-view";
 import { cancelKeyRepeat } from "@/lib/key-repeat";
 import {
-  planMarkers,
   statusText,
   type FetchState,
   type MarkerEntry,
@@ -28,18 +28,23 @@ export const MAP_NOTICE_ID = "map-notice";
 type OpenPopup = { truckId: TruckId; popup: maplibregl.Popup; root: Root };
 
 // What the effects and the click handlers share, in one ref. `map` is the map the
-// init effect built and hasn't removed. `shown` is the `markers` last applied, and
-// `live` holds one `maplibregl.Marker` for each of its trucks. `open` is set exactly
-// while a popup is open: its `close` handler clears it, however the popup closed. A
-// marker's fan offset (`planMarkers`) is held by MapLibre (`getOffset`); an open popup
-// takes a copy when it opens, which the marker effect's move loop keeps in step. `placed` is
+// init effect built and hasn't removed. `shown` is the `markers` last applied, and `layout`
+// how they were grouped (`clusterMarkers`), at the floored zoom `zoom`: `live` holds one
+// `maplibregl.Marker` for each of its singles, and `icons` one for each of its clusters, by key.
+// `open` is set exactly while a popup is open: its `close` handler clears it, however the popup
+// closed. A marker's fan offset (`planMarkers`, through `diffClusters`) is held by MapLibre
+// (`getOffset`); an open popup takes a copy when it opens, which `applyLayout`'s move loop keeps
+// in step. `placed` is
 // set once the view is no longer the map's first: by the first view, a visitor's gesture that
 // moves it, or `focusTruck`; after it no first view applies. `firstViewPending` is set while the
 // first view waits for its frame.
 type MarkerLayer = {
   map: maplibregl.Map | null;
   live: Map<TruckId, maplibregl.Marker>;
+  icons: Map<ClusterKey, maplibregl.Marker>;
   shown: ReadonlyMap<TruckId, MarkerEntry>;
+  layout: ClusterLayout;
+  zoom: number;
   open: OpenPopup | null;
   now: Date;
   placed: boolean;
@@ -139,16 +144,35 @@ function openPopup(map: maplibregl.Map, layer: MarkerLayer, truckId: TruckId) {
   content.querySelector("button")?.focus({ preventScroll: true });
 }
 
+// MapLibre's `clickTolerance` default (`maplibre-gl-dev.mjs` 6.11.2, line 24377).
+const CLICK_TOLERANCE = 3;
+
+// Runs `handler` on a click on `el`, but not on one that ends a drag: a marker or icon moves with
+// the map, so a drag begun on it ends on it, and `click` goes to the nearest common ancestor of
+// its `mousedown` and `mouseup` targets (UI Events, "click"), here `el`. MapLibre's own drag
+// check (line 20752) covers only the map's `click`. A click whose pointer moved the tolerance or
+// more from its `pointerdown` is a drag, as that check counts it (`>=`). Either way it stops here,
+// so the map's `click` (`closeOnClick`) doesn't close an open popup for it.
+function onTap(el: HTMLElement, handler: () => void) {
+  let down: [number, number] | null = null;
+  el.addEventListener("pointerdown", (event) => {
+    down = [event.clientX, event.clientY];
+  });
+  el.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const dragged = down !== null && Math.hypot(event.clientX - down[0], event.clientY - down[1]) >= CLICK_TOLERANCE;
+    down = null;
+    if (!dragged) handler();
+  });
+}
+
 function addMarker(map: maplibregl.Map, layer: MarkerLayer, entry: MarkerEntry, offset: PixelOffset) {
   const truckId = entry.entry.truck.id;
   const el = createMarkerElement(entry);
   const marker = new maplibregl.Marker({ element: el, offset });
   layer.live.set(truckId, marker.setLngLat(lngLatOf(entry)).addTo(map));
 
-  el.addEventListener("click", (event) => {
-    event.stopPropagation(); // keep closeOnClick from closing the new popup
-    openPopup(map, layer, truckId);
-  });
+  onTap(el, () => openPopup(map, layer, truckId));
   // Opened on key-up: the popup moves focus to its "Stäng" button as it opens, so
   // opening on key-down let a held Enter's repeats press that button and close it. Only
   // a key pressed down on this marker counts: Enter on "Stäng" closes the popup and
@@ -170,13 +194,181 @@ function addMarker(map: maplibregl.Map, layer: MarkerLayer, entry: MarkerEntry, 
   el.addEventListener("blur", () => (pressed = null));
 }
 
-// Initialises MapLibre + PMTiles on the given container and keeps one marker per entry
-// of `markers` on it, changing only the markers `planMarkers` names: those `diffMarkers`
-// lists, and those whose fan offset changed (CLAUDE.md, UI Rules).
+const EMPTY_LAYOUT: ClusterLayout = { singles: new Map(), clusters: new Map() };
+
+// A cluster icon: an ink disc with the card's white count in a saffron ring, so it reads apart
+// from the saffron markers, `CLUSTER_ICON_SIZE` across (`first-view.ts` pads for half of it). Its accessible name is the count: "3 foodtruckar".
+const CLUSTER_FILL = "var(--ink)";
+const CLUSTER_TEXT = "var(--card)";
+
+function styleClusterElement(el: HTMLElement, cluster: Cluster) {
+  const count = cluster.members.length;
+  el.textContent = String(count);
+  el.setAttribute("aria-label", `${count} foodtruckar`);
+}
+
+// A button, as a marker is: a tab stop, and Enter or Space zooming in as a click does.
+function createClusterElement(cluster: Cluster): HTMLDivElement {
+  const el = document.createElement("div");
+  el.setAttribute("role", "button");
+  el.tabIndex = 0;
+  Object.assign(el.style, {
+    width: `${CLUSTER_ICON_SIZE}px`,
+    height: `${CLUSTER_ICON_SIZE}px`,
+    borderRadius: "50%",
+    boxSizing: "border-box",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    background: CLUSTER_FILL,
+    color: CLUSTER_TEXT,
+    border: `2px solid ${MARKER_COLOR}`,
+    boxShadow: "0 1px 4px rgba(0, 0, 0, 0.4)",
+    fontSize: "14px",
+    fontWeight: "600",
+    lineHeight: "1",
+    cursor: "pointer",
+  });
+  styleClusterElement(el, cluster);
+  return el;
+}
+
+// The padding `firstView` keeps elements inside, at the root font now, which the browser's font
+// size sets (`firstViewChrome`).
+function chromeNow() {
+  return firstViewChrome(parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+}
+
+// Zooms towards a cluster: to where its trucks fit inside the chrome, padded as `firstView` pads
+// (`elementPadding`), at least to the next whole zoom and at most to the split zoom, from which
+// every truck has its own marker (#20). A visitor's action, so it places the view (the first view
+// yields). A second activation on the icon during the ease, as a double click's, aims again from
+// where the map is then, at least to the whole zoom after that: it can end deeper than the first
+// aimed.
+function zoomToCluster(map: maplibregl.Map, layer: MarkerLayer, key: ClusterKey) {
+  const cluster = layer.layout.clusters.get(key);
+  if (!cluster) return;
+  layer.placed = true;
+  const bounds = new maplibregl.LngLatBounds();
+  const members = new Map<TruckId, MarkerEntry>();
+  for (const truckId of cluster.members) {
+    const marker = layer.shown.get(truckId);
+    if (!marker) continue;
+    bounds.extend(lngLatOf(marker));
+    members.set(truckId, marker);
+  }
+  const camera = map.cameraForBounds(bounds, { padding: elementPadding(chromeNow(), members), maxZoom: SPLIT_ZOOM });
+  const zoom = Math.min(Math.max(camera?.zoom ?? SPLIT_ZOOM, Math.floor(map.getZoom()) + 1), SPLIT_ZOOM);
+  map.easeTo({ center: camera?.center ?? cluster.lngLat, zoom });
+}
+
+function addClusterIcon(map: maplibregl.Map, layer: MarkerLayer, cluster: Cluster) {
+  const el = createClusterElement(cluster);
+  layer.icons.set(cluster.key, new maplibregl.Marker({ element: el }).setLngLat(cluster.lngLat).addTo(map));
+  const key = cluster.key;
+  onTap(el, () => zoomToCluster(map, layer, key));
+  // MapLibre's double-click zoom listens on the canvas container, the icon's parent
+  // (`maplibre-gl-dev.mjs` 6.11.2, lines 22751 and 22819), and would replace the ease with its own.
+  // Limits: a double click whose second click lands off the icon, which the ease (or, with reduced
+  // motion, the jump, line 23471) has moved or split, reaches it, as anywhere on the map; and a
+  // touch double tap reaches its tap zoom through `touchstart` and `touchend`, which stay with
+  // the map so a pinch can start on an icon, as on a marker.
+  el.addEventListener("dblclick", (event) => event.stopPropagation());
+  el.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault(); // Space would scroll the page
+    if (!event.repeat) zoomToCluster(map, layer, key);
+  });
+}
+
+// The element that shows a truck in the layout applied: its marker, or its cluster's icon.
+function elementOf(layer: MarkerLayer, truckId: TruckId): HTMLElement | undefined {
+  const marker = layer.live.get(truckId);
+  if (marker) return marker.getElement();
+  for (const cluster of layer.layout.clusters.values()) {
+    if (cluster.members.includes(truckId)) return layer.icons.get(cluster.key)?.getElement();
+  }
+  return undefined;
+}
+
+// Groups `markers` at the map's floored zoom and changes only the elements `diffClusters` names
+// (CLAUDE.md, UI Rules). Called by the marker effect on new data, and by the map's `zoom` and
+// `resize` events when the floored zoom changes, so a zoom regroups once per whole zoom it
+// crosses, not every frame, and a pinch once the map stops moving (the listeners). Returns
+// the singles updated, for the popup. Focus on an element that goes moves to what now shows its
+// truck: a marker merging into a cluster hands it to the icon, as
+// does its open popup (the plan's step 8), and an icon that goes hands it to what now shows its
+// first truck still in the data, a marker or another cluster's icon; with no such truck, to the
+// map's canvas. Each element goes before focus moves; the moves from a popup and from a marker to
+// an icon were seen in Chrome (PR #588's browser check, a `focusin` log with its stacks).
+function applyLayout(map: maplibregl.Map, layer: MarkerLayer, markers: ReadonlyMap<TruckId, MarkerEntry>): MarkerEntry[] {
+  const zoom = Math.floor(map.getZoom());
+  const prev = layer.layout;
+  const next = clusterMarkers(markers, zoom, prev.clusters.values());
+  const offsetOf = (truckId: TruckId): PixelOffset | undefined => {
+    const point = layer.live.get(truckId)?.getOffset();
+    return point && [point.x, point.y];
+  };
+  const { markers: plan, clusters } = diffClusters(prev, next, offsetOf);
+  layer.shown = markers;
+  layer.layout = next;
+  layer.zoom = zoom;
+  const handOver = (from: TruckId | undefined) => {
+    const to = from === undefined ? undefined : elementOf(layer, from);
+    (to ?? map.getCanvas()).focus({ preventScroll: true });
+  };
+
+  // Icons and markers are built before any goes, so focus has somewhere to move.
+  for (const cluster of clusters.add) addClusterIcon(map, layer, cluster);
+  for (const cluster of clusters.update) {
+    const icon = layer.icons.get(cluster.key);
+    icon?.setLngLat(cluster.lngLat);
+    if (icon) styleClusterElement(icon.getElement(), cluster);
+  }
+  for (const [entry, offset] of plan.add) addMarker(map, layer, entry, offset);
+  for (const entry of plan.update) {
+    const marker = layer.live.get(entry.entry.truck.id);
+    marker?.setLngLat(lngLatOf(entry));
+    if (marker) styleMarkerElement(marker.getElement(), entry);
+  }
+  for (const truckId of plan.remove) {
+    const marker = layer.live.get(truckId);
+    const popup = layer.open?.truckId === truckId ? layer.open.popup : null;
+    // The marker goes before the popup, so the popup's `close` handler finds it gone and moves
+    // no focus onto it, wherever focus was.
+    const focused = document.activeElement;
+    const held = !!focused && (!!marker?.getElement().contains(focused) || !!popup?.getElement()?.contains(focused));
+    marker?.remove();
+    layer.live.delete(truckId);
+    if (held) handOver(markers.has(truckId) ? truckId : undefined);
+    if (popup) closeOpenPopup(layer);
+  }
+  for (const key of clusters.remove) {
+    const icon = layer.icons.get(key);
+    const focused = document.activeElement;
+    const held = !!focused && !!icon?.getElement().contains(focused);
+    icon?.remove();
+    layer.icons.delete(key);
+    if (held) handOver(prev.clusters.get(key)?.members.find((truckId) => markers.has(truckId)));
+  }
+
+  // Only a marker whose offset changed is moved (`planMarkers` says when), and an open popup
+  // moves with its marker.
+  for (const [truckId, offset] of plan.move) {
+    layer.live.get(truckId)?.setOffset(offset);
+    if (layer.open?.truckId === truckId) layer.open.popup.setOffset(offset);
+  }
+  return plan.update;
+}
+
+// Initialises MapLibre + PMTiles on the given container and keeps `markers` on it, one marker
+// per truck, or one counted icon for trucks that crowd below the split zoom (`clusterMarkers`),
+// changing only the elements `diffClusters` names (`applyLayout`; CLAUDE.md, UI Rules).
 // `failed` is true when the browser can't draw the map, for `MapClient` to say so.
-// `focusTruck` moves the map to a truck's marker and opens its popup, which takes focus;
+// `focusTruck` moves the map to a truck's marker, at the split zoom first if the truck is in a
+// cluster (#20), and opens its popup, which takes focus;
 // `focusMap` focuses the map's canvas. Both are for the list (`useMapMode`), stable across
-// renders, and do nothing with no map or, for `focusTruck`, no marker for that truck. Call
+// renders, and do nothing with no map or, for `focusTruck`, no entry for that truck. Call
 // them from an event handler, once the map is shown: a hidden element can't take focus.
 export function useMapLibre(
   containerRef: RefObject<HTMLDivElement | null>,
@@ -191,7 +383,10 @@ export function useMapLibre(
   const layerRef = useRef<MarkerLayer>({
     map: null,
     live: new Map(),
+    icons: new Map(),
     shown: new Map(),
+    layout: EMPTY_LAYOUT,
+    zoom: NaN,
     open: null,
     now,
     placed: false,
@@ -220,17 +415,42 @@ export function useMapLibre(
     created.on("movestart", (event) => {
       if (event.originalEvent) layer.placed = true;
     });
+    // Regrouped when the floored zoom changes, in an animation or a wheel's zoom too, at most once
+    // per whole zoom crossed; a move within one zoom keeps every element (`clusterMarkers`). And on
+    // `resize`: MapLibre 6.11.2's `resize()` can change the zoom through the `maxBounds` constraint
+    // and fires `movestart`, `move`, `resize` and `moveend`, no `zoom` (`maplibre-gl-dev.mjs`,
+    // lines 25396 to 25405). Not in a touch gesture: a touch's events keep the element it began on
+    // as their target (Touch Events, `Touch.target`), and MapLibre listens for them on the canvas
+    // container (lines 22751 to 22780), which a removed element no longer reaches, so a marker or
+    // icon removed under a finger mid-pinch would leave MapLibre without that finger. A gesture's
+    // `zoom` carries its DOM event (`_fireEvents`, line 23094); one with `touches` waits for the
+    // `moveend` after which the map stops moving (`isMoving()`, line 25801: the camera or a
+    // gesture). A limit: new data while a finger is down still regroups (the marker effect).
+    const stale = () => layer.map === created && Math.floor(created.getZoom()) !== layer.zoom;
+    const regroup = (event: { originalEvent?: unknown }) => {
+      const touch = typeof event.originalEvent === "object" && event.originalEvent !== null && "touches" in event.originalEvent;
+      if (stale() && !touch) applyLayout(created, layer, layer.shown);
+    };
+    created.on("zoom", regroup);
+    created.on("resize", regroup);
+    created.on("moveend", () => {
+      if (stale() && !created.isMoving()) applyLayout(created, layer, layer.shown);
+    });
     setBuilds((count) => count + 1);
 
-    // Emptying `live` and `shown` makes a rebuilt map (StrictMode's mount → cleanup →
-    // mount in dev) diff from empty and get every marker.
+    // Emptying `live`, `icons`, `shown` and `layout` makes a rebuilt map (StrictMode's mount →
+    // cleanup → mount in dev) diff from empty and get every element.
     // Markers go before the popup: its `close` handler then finds its marker gone and
     // moves no focus onto it.
     return () => {
       for (const marker of layer.live.values()) marker.remove();
+      for (const icon of layer.icons.values()) icon.remove();
       closeOpenPopup(layer);
       layer.live.clear();
+      layer.icons.clear();
       layer.shown = new Map();
+      layer.layout = EMPTY_LAYOUT;
+      layer.zoom = NaN;
       layer.placed = false;
       layer.map = null;
       created.remove();
@@ -278,47 +498,14 @@ export function useMapLibre(
         current.resize();
         const box = current.getContainer();
         const viewport = { width: Math.floor(box.clientWidth) || 400, height: Math.floor(box.clientHeight) || 300 };
-        // The padding at the root font now, which the browser's font size sets (`firstViewChrome`).
-        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-        current.jumpTo(firstView(layer.shown, viewport, firstViewChrome(rem)));
+        current.jumpTo(firstView(layer.shown, viewport, chromeNow()));
       });
     }
 
-    const offsetOf = (truckId: TruckId): PixelOffset | undefined => {
-      const point = layer.live.get(truckId)?.getOffset();
-      return point && [point.x, point.y];
-    };
-    const { add, update, remove, move } = planMarkers(layer.shown, markers, offsetOf);
-    layer.shown = markers;
-
-    for (const [entry, offset] of add) addMarker(current, layer, entry, offset);
-    for (const entry of update) {
-      const marker = layer.live.get(entry.entry.truck.id);
-      marker?.setLngLat(lngLatOf(entry));
-      if (marker) styleMarkerElement(marker.getElement(), entry);
-    }
-    for (const truckId of remove) {
-      const marker = layer.live.get(truckId);
-      const popup = layer.open?.truckId === truckId ? layer.open.popup : null;
-      // Focus on the marker or in its popup would drop to the page when they go, so the
-      // map's canvas takes it first (probed in Chrome, PR #192). The marker goes before
-      // the popup, so the popup's `close` handler finds it gone and moves no focus onto
-      // it, wherever focus was.
-      const focused = document.activeElement;
-      if (focused && (marker?.getElement().contains(focused) || popup?.getElement()?.contains(focused))) {
-        current.getCanvas().focus({ preventScroll: true });
-      }
-      marker?.remove();
-      if (popup) closeOpenPopup(layer);
-      layer.live.delete(truckId);
-    }
-
-    // Only a marker whose offset changed is moved (`planMarkers` says when), and an open
-    // popup moves with its marker.
-    for (const [truckId, offset] of move) {
-      layer.live.get(truckId)?.setOffset(offset);
-      if (layer.open?.truckId === truckId) layer.open.popup.setOffset(offset);
-    }
+    // A tick alone regroups nothing: new `markers` do, and a floored zoom the listeners left stale
+    // only once the map stops moving, so a tick mid-pinch removes nothing under a finger.
+    const zoomStale = Math.floor(current.getZoom()) !== layer.zoom && !current.isMoving();
+    const update = markers !== layer.shown || zoomStale ? applyLayout(current, layer, markers) : [];
 
     // The status, hours and freshness text follow the tick (e.g. across Stockholm
     // midnight); an update moves the popup with its marker.
@@ -331,13 +518,20 @@ export function useMapLibre(
   // A jump, not an ease, at the current zoom, centred on the marker as drawn (its fan offset
   // included), so the popup opens beside a marker already in place rather than one still
   // moving in from off screen. Its focus can't scroll the map's box either
-  // way: `openPopup` focuses with `preventScroll`.
+  // way: `openPopup` focuses with `preventScroll`. A truck in a cluster has no marker: the map
+  // jumps to it at the split zoom first, where it has one (#20), regrouping at once.
   const focusTruck = useCallback((truckId: TruckId) => {
     const layer = layerRef.current;
     const map = layer.map;
-    const marker = layer.live.get(truckId);
-    if (!map || !marker) return;
+    const entry = layer.shown.get(truckId);
+    if (!map || !entry) return;
     layer.placed = true;
+    if (!layer.live.has(truckId)) {
+      map.jumpTo({ center: lngLatOf(entry), zoom: Math.max(map.getZoom(), SPLIT_ZOOM) });
+      if (Math.floor(map.getZoom()) !== layer.zoom) applyLayout(map, layer, layer.shown);
+    }
+    const marker = layer.live.get(truckId);
+    if (!marker) return;
     map.jumpTo({ center: map.unproject(map.project(marker.getLngLat()).add(marker.getOffset())) });
     openPopup(map, layer, truckId);
   }, []);

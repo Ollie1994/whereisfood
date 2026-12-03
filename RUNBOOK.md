@@ -125,7 +125,9 @@ show what changes. The labels are the screens' own.
    minutes after the morning's entries, and again after a change through the day: a save, a
    confirm or a cancel reaches the map within about 3 minutes (`/api/live`'s cache; "A marker
    check on the preview", below). It shows one marker per truck: today's entry open now, else
-   its next one today, so tomorrow's entries and a dinner after a lunch don't show yet.
+   its next one today, so tomorrow's entries and a dinner after a lunch don't show yet. Where
+   trucks crowd at city zoom they show as one counted icon. A tap zooms in towards its trucks,
+   which can leave a smaller icon to tap again; from zoom 14 every truck has its own marker.
 6. **Trucks, when needed,** on "Foodtrucks". A new truck only after it has been told ("Telling
    a new truck", below): fill in the "Ny foodtruck" form, "Namn" and the handle in "Instagram
    (valfritt)", since only a truck with its handle is entered, then "Spara". "Ändra" to correct

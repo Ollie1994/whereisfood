@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FIRST_VIEW_MAX_ZOOM, firstView, firstViewChrome } from "@/lib/first-view";
+import { CLUSTER_ICON_SIZE } from "@/lib/clusters";
+import { FIRST_VIEW_MAX_ZOOM, elementPadding, firstView, firstViewChrome } from "@/lib/first-view";
 import { GOTHENBURG_VIEW, type View } from "@/lib/map-view";
 import { GOTHENBURG_BBOX } from "@/lib/geo";
 import type { LiveEntry, MarkerEntry } from "@/lib/live";
@@ -10,7 +11,8 @@ import type { LiveEntry, MarkerEntry } from "@/lib/live";
 const PHONE = { width: 360, height: 584 };
 // The padding the hook passes, so the case that ships is the one tested.
 const CHROME = firstViewChrome(16);
-const RADIUS = 9;
+// Half the cluster icon, the larger element.
+const RADIUS = CLUSTER_ICON_SIZE / 2;
 
 function marker(id: string, latitude: number, longitude: number): MarkerEntry {
   const entry: LiveEntry = {
@@ -56,6 +58,16 @@ describe("firstViewChrome", () => {
   });
 });
 
+describe("elementPadding", () => {
+  it("adds half the cluster icon on every side, and the largest fan offset", () => {
+    const one = elementPadding(CHROME, markers(marker("a", ...JARNTORGET)));
+    expect(one).toEqual({ top: CHROME.top + 16, right: CHROME.right + 16, bottom: CHROME.bottom + 16, left: CHROME.left + 16 });
+    // Two at one spot fan 10 px left and right (`fanOffsets`).
+    const pair = elementPadding(CHROME, markers(marker("a", ...JARNTORGET), marker("b", ...JARNTORGET)));
+    expect(pair.top).toBe(CHROME.top + 26);
+  });
+});
+
 describe("firstView", () => {
   it("opens on Göteborg at zoom 13 with no marker", () => {
     const empty = firstView(new Map(), PHONE, CHROME);
@@ -70,7 +82,7 @@ describe("firstView", () => {
     const view = firstView(markers(marker("a", ...JARNTORGET)), PHONE, CHROME);
     expect(view.zoom).toBe(FIRST_VIEW_MAX_ZOOM);
     const [x, y] = screen(view, PHONE, ...JARNTORGET);
-    // Padded: the chrome and the 9 px radius on every side.
+    // In the middle of the chrome's area: the padding added to it is the same on every side.
     expect(x).toBeCloseTo((CHROME.left + RADIUS + (PHONE.width - CHROME.right - RADIUS)) / 2, 6);
     expect(y).toBeCloseTo((CHROME.top + RADIUS + (PHONE.height - CHROME.bottom - RADIUS)) / 2, 6);
   });
@@ -82,7 +94,7 @@ describe("firstView", () => {
     expect(near.zoom).toBe(FIRST_VIEW_MAX_ZOOM);
   });
 
-  it("fits trucks across the city inside the padding, the fan's offset and the marker's radius", () => {
+  it("fits trucks across the city inside the padding, the fan's offset and an element's radius", () => {
     const list = [
       marker("a", ...JARNTORGET),
       marker("b", ...JARNTORGET), // a spot of two: fanned 10 px left and right (`fanOffsets`)
@@ -116,7 +128,7 @@ describe("firstView", () => {
   });
 
   it("in portrait, opens where the box fills the height when the markers spread past what that shows across", () => {
-    // About 83 % of the box's width apart, past the 58 % the padded area of a 360 × 584 view fits at the
+    // About 83 % of the box's width apart, past the 55 % the padded area of a 360 × 584 view fits at the
     // fill zoom.
     const view = firstView(markers(marker("w", 57.7, 11.65), marker("e", 57.7, 12.15)), PHONE, CHROME);
     const [, north] = screen(view, PHONE, GOTHENBURG_BBOX.north, 11.97);
