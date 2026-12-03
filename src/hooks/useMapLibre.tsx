@@ -95,11 +95,21 @@ function openPopup(map: maplibregl.Map, layer: MarkerLayer, truckId: TruckId) {
   const content = document.createElement("div");
   const root = createRoot(content);
   // The marker's offset now, which a sibling joining or leaving may have changed.
-  const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: true, offset: marker.getOffset() });
+  // `focusAfterOpen: false`: MapLibre would focus the popup's first control with a plain
+  // `focus()` (`_focusFirstElement`, `maplibre-gl-dev.mjs` 6.11.2, line 30137), which can scroll
+  // the map's `overflow: hidden` box to a popup partly off screen, as one opened from the list
+  // near the box's edge can be (round 2 on #584). The same control, `TruckPopup`'s "Stäng"
+  // button, its first, takes focus below with `preventScroll`.
+  const popup = new maplibregl.Popup({
+    closeButton: false,
+    closeOnClick: true,
+    focusAfterOpen: false,
+    offset: marker.getOffset(),
+  });
   const open: OpenPopup = { truckId, popup, root };
   popup.on("close", () => {
     if (layer.open === open) layer.open = null;
-    // The popup takes focus when it opens (MapLibre's `focusAfterOpen`). `remove()`
+    // The popup takes focus when it opens (below). `remove()`
     // takes its DOM out before firing `close` (`maplibre-gl-dev.mjs` 6.11.2), so focus
     // that was inside it is on `body` here, and only that goes back to the marker; a
     // tap on the map or a tab elsewhere keeps its focus (probed in Chrome, PR #192).
@@ -110,6 +120,7 @@ function openPopup(map: maplibregl.Map, layer: MarkerLayer, truckId: TruckId) {
   layer.open = open;
   renderOpenPopup(layer, { sync: true });
   popup.setDOMContent(content).addTo(map);
+  content.querySelector("button")?.focus({ preventScroll: true });
 }
 
 function addMarker(map: maplibregl.Map, layer: MarkerLayer, entry: MarkerEntry, offset: PixelOffset) {
@@ -251,11 +262,9 @@ export function useMapLibre(
   }, [builds, markers, now]);
 
   // A jump, not an ease, at the current zoom, centred on the marker as drawn (its fan offset
-  // included), so the marker is on screen before its popup opens: the popup focuses its first
-  // control with a plain `focus()` (`_focusFirstElement`, `maplibre-gl-dev.mjs` 6.11.2, line
-  // 30137), which can scroll even an `overflow: hidden` box to a popup still off screen
-  // (round 1 on #584). `maxBounds` may hold the centre off the marker near the box's edge; the
-  // marker is inside the box, so still on screen.
+  // included), so the popup opens beside a marker already in place rather than one still
+  // moving in from off screen (round 1 on #584). Its focus can't scroll the map's box either
+  // way: `openPopup` focuses with `preventScroll`.
   const focusTruck = useCallback((truckId: TruckId) => {
     const layer = layerRef.current;
     const map = layer.map;

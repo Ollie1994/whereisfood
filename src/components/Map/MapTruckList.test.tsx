@@ -38,6 +38,15 @@ describe("MapTruckList", () => {
     expect(html).toMatch(/<\/button><a /);
   });
 
+  // Round 1 on #584: the link starts below its button, which drops its bottom padding for it;
+  // a link laid over the button (`-mt-3`) took part of the button's tap area.
+  it("drops a row's bottom padding where a handle's link follows, and lays no link over the button", () => {
+    const buttons = list().match(/<button[^>]*>/g) ?? [];
+    expect(buttons[0]).toMatch(/class="[^"]*\bpb-0\b/);
+    expect(buttons[1]).toMatch(/class="[^"]*\bpb-3\b/);
+    expect(list()).not.toMatch(/<a [^>]*class="[^"]*-mt-/);
+  });
+
   it("keeps its status region with no notice, and shows the notice in it", () => {
     expect(list()).toContain('<div id="list-notice" role="status"></div>');
     expect(list({ rows: [], notice: "Inga foodtruckar i listan just nu" })).toContain(
@@ -59,6 +68,7 @@ describe("MapTruckList with no map", () => {
     expect(html).toContain("Tacobilen");
     expect(html).toContain("Korvkiosken");
     expect(html).toContain('href="https://instagram.com/tacobilen"');
+    expect(html).toMatch(/<\/div><a /);
   });
 });
 

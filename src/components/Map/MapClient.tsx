@@ -17,8 +17,10 @@ export default function MapClient() {
   const { markers, now, fetchState } = useLocations();
   // A limit: when the map can't be drawn, `useLocations` still polls `/api/live` every
   // `POLL_MS` while the tab is visible, for markers that can't show; stopping it would be a
-  // change to `useLocations`. The list still shows them then, as text: a row has no button to
-  // show its truck on a map that can't be drawn (`MapTruckList`).
+  // change to `useLocations`. The list still shows them then, as text: in a browser that can't
+  // draw the map (no WebGL2, `failed`) a row has no button to show its truck on it
+  // (`MapTruckList`). With no tiles URL (`createBaseMap`'s null), a misconfigured deploy, the
+  // rows keep their buttons, and a tap shows the blank map.
   const { failed: mapFailed, focusTruck, focusMap } = useMapLibre(containerRef, markers, now);
   const { mode, show, showTruck, listRef } = useMapMode(focusMap, focusTruck);
   const notice = noticeText(fetchState, markers.size, mapFailed);
