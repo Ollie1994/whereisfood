@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 // Namespace import, for the reason `map-setup.ts` gives.
 import * as maplibregl from "maplibre-gl";
 import TruckPopup from "@/components/Map/TruckPopup";
-import { FIRST_VIEW_CHROME, firstView } from "@/lib/first-view";
+import { firstView, firstViewChrome } from "@/lib/first-view";
 import { cancelKeyRepeat } from "@/lib/key-repeat";
 import {
   planMarkers,
@@ -217,6 +217,13 @@ export function useMapLibre(
     created.on("movestart", (event) => {
       if (event.originalEvent) layer.placed = true;
     });
+    // A drag's, wheel's or pinch's `movestart` comes a frame late: the handler manager applies a
+    // gesture in its next animation frame (`_requestFrame` and `_applyChanges`, lines 23156–23161)
+    // and fires `movestart` from there (line 23103). A first answer in that frame would undo the
+    // gesture, so the input itself on the map's canvas container places the view, at once.
+    for (const type of ["pointerdown", "wheel", "touchstart", "keydown"]) {
+      created.getCanvasContainer().addEventListener(type, () => (layer.placed = true), { passive: true });
+    }
     setBuilds((count) => count + 1);
 
     // Emptying `live` and `shown` makes a rebuilt map (StrictMode's mount → cleanup →
@@ -263,7 +270,9 @@ export function useMapLibre(
       current.resize();
       const box = current.getContainer();
       const viewport = { width: Math.floor(box.clientWidth) || 400, height: Math.floor(box.clientHeight) || 300 };
-      current.jumpTo(firstView(markers, viewport, FIRST_VIEW_CHROME));
+      // The padding at the root font now, which the browser's font size sets (`firstViewChrome`).
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      current.jumpTo(firstView(markers, viewport, firstViewChrome(rem)));
     }
 
     const offsetOf = (truckId: TruckId): PixelOffset | undefined => {

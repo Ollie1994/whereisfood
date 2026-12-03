@@ -12,14 +12,19 @@ export type Padding = { top: number; right: number; bottom: number; left: number
 // 920 m across at 360 px, the district around the truck. #573's split zoom stays at or below it.
 export const FIRST_VIEW_MAX_ZOOM = 14;
 
-// What `MapClient` lays over the map's box, for `firstView` to keep markers clear of: at the top
-// the zoom buttons, which end 68 px down, to where the notices start, 80 (`top-20`); at the bottom
-// the "Karta | Lista" toggle, whose top is 110 px up (`MapModeToggle`'s `bottom-14`, 56 px, and its
-// 54 px pill: 44 px buttons, 4 px padding and a 1 px border, top and bottom; `MapTruckList.test.tsx`
-// pins them); 16 px a side, the notices' margin (`inset-x-4`). Fixed, not measured; the header is a
-// bar above the box, not over it (#567). A limit: a notice that shows later (a failed poll) lies
-// from 80 px down and can cover a marker near the top; taps pass through it (`pointer-events-none`).
-export const FIRST_VIEW_CHROME: Padding = { top: 80, right: 16, bottom: 110, left: 16 };
+// What `MapClient` lays over the map's box, for `firstView` to keep markers clear of, at a root
+// font of `rem` px: Tailwind's spacing is in rem, so the toggle and notices grow with the browser's
+// font size, while MapLibre's zoom buttons are in px. At the top, the notices' start, 5 rem
+// (`top-20`), and at least the zoom buttons' 68 px (maplibre-gl.css: a 10 px margin, two 29 px
+// buttons); at the bottom, the "Karta | Lista" toggle's top: `bottom-14` (3.5 rem), 2.75 rem
+// buttons (`min-h-11`), 0.25 rem of padding (`p-1`) and a 1 px border, top and bottom
+// (`MapTruckList.test.tsx` pins them); 1 rem a side, the notices' margin (`inset-x-4`). At 16 px:
+// 80, 110 and 16. The header is a bar above the box, not over it (#567). A limit: a notice that
+// shows later (a failed poll) lies from 5 rem down and can cover a marker near the top; taps pass
+// through it (`pointer-events-none`).
+export function firstViewChrome(rem: number): Padding {
+  return { top: Math.max(5 * rem, 68), right: rem, bottom: 6.75 * rem + 2, left: rem };
+}
 
 // Half the 18 px marker (`useMapLibre`'s `createMarkerElement`), so a marker's edge, not only
 // its centre, stays inside the padding.
@@ -49,7 +54,7 @@ function clampAxis(centre: number, boxMin: number, boxMax: number, viewport: num
   return Math.min(Math.max(centre, boxMin + viewport / 2), boxMax - viewport / 2);
 }
 
-// Fitted to today's markers inside the viewport less `chrome` (`FIRST_VIEW_CHROME`), less the
+// Fitted to today's markers inside the viewport less `chrome` (`firstViewChrome`), less the
 // largest fan offset (#248) and the marker's radius on every side; never closer than
 // `FIRST_VIEW_MAX_ZOOM`. Where `maxBounds` (`GOTHENBURG_BBOX`, #564) needs a closer zoom than that,
 // so the box fills the viewport across and down, it opens at that zoom, centred on the markers as
@@ -64,7 +69,8 @@ export function firstView(
   viewport: { width: number; height: number },
   chrome: Padding,
 ): View {
-  if (markers.size === 0) return GOTHENBURG_VIEW;
+  // A copy: `GOTHENBURG_VIEW` is also `createBaseMap`'s default, for both maps.
+  if (markers.size === 0) return { center: [...GOTHENBURG_VIEW.center], zoom: GOTHENBURG_VIEW.zoom };
 
   let fan = 0;
   for (const [x, y] of fanOffsets(markers).values()) fan = Math.max(fan, Math.abs(x), Math.abs(y));

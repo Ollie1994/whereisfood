@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIRST_VIEW_CHROME, FIRST_VIEW_MAX_ZOOM, firstView } from "@/lib/first-view";
+import { FIRST_VIEW_MAX_ZOOM, firstView, firstViewChrome } from "@/lib/first-view";
 import { GOTHENBURG_VIEW, type View } from "@/lib/map-view";
 import { GOTHENBURG_BBOX } from "@/lib/geo";
 import type { LiveEntry, MarkerEntry } from "@/lib/live";
@@ -9,7 +9,7 @@ import type { LiveEntry, MarkerEntry } from "@/lib/live";
 
 const PHONE = { width: 360, height: 584 };
 // The padding the hook passes, so the case that ships is the one tested.
-const CHROME = FIRST_VIEW_CHROME;
+const CHROME = firstViewChrome(16);
 const RADIUS = 9;
 
 function marker(id: string, latitude: number, longitude: number): MarkerEntry {
@@ -39,9 +39,28 @@ function screen(view: View, viewport: { width: number; height: number }, lat: nu
 
 const JARNTORGET = [57.6997, 11.9515] as const;
 
+describe("firstViewChrome", () => {
+  it("is 80, 110 and 16 at a 16 px root font", () => {
+    expect(firstViewChrome(16)).toEqual({ top: 80, right: 16, bottom: 110, left: 16 });
+  });
+
+  it("grows with the root font, as the toggle and notices do, but the 2 px of border", () => {
+    // At 20 px ("Large" in Chrome): the toggle's top 70 + 55 + 10 + 2 = 137 px up.
+    expect(firstViewChrome(20)).toEqual({ top: 100, right: 20, bottom: 137, left: 20 });
+  });
+
+  it("keeps the top clear of the zoom buttons' fixed 68 px at a small root font", () => {
+    expect(firstViewChrome(12).top).toBe(68);
+  });
+});
+
 describe("firstView", () => {
   it("opens on Göteborg at zoom 13 with no marker", () => {
-    expect(firstView(new Map(), PHONE, CHROME)).toEqual(GOTHENBURG_VIEW);
+    const empty = firstView(new Map(), PHONE, CHROME);
+    expect(empty).toEqual(GOTHENBURG_VIEW);
+    // A copy, so changing it can't move `createBaseMap`'s default.
+    expect(empty).not.toBe(GOTHENBURG_VIEW);
+    expect(empty.center).not.toBe(GOTHENBURG_VIEW.center);
     expect(GOTHENBURG_VIEW.zoom).toBe(13);
   });
 
