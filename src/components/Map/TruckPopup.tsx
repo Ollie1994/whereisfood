@@ -1,4 +1,4 @@
-import { freshnessText, hoursText, statusText, type MarkerEntry } from "@/lib/live";
+import { freshnessText, hoursText, instagramHandle, statusText, type MarkerEntry } from "@/lib/live";
 
 interface TruckPopupProps {
   marker: MarkerEntry;
@@ -12,8 +12,7 @@ export default function TruckPopup({ marker, now, onClose }: TruckPopupProps) {
   const { entry } = marker;
   const { truck } = entry;
 
-  // Normalise handle — strip a leading @ so the URL and display are always clean.
-  const handle = truck.instagram_handle?.replace(/^@/, "");
+  const handle = instagramHandle(truck.instagram_handle);
 
   return (
     <div className="relative w-64 rounded-lg border border-line bg-card p-4 text-ink shadow-lg">

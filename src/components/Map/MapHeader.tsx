@@ -9,8 +9,9 @@ import { ABOUT_PATH, PRIVACY_PATH } from "@/lib/paths";
 // `map-light`, so it follows dark mode as `/om` does (open decision 5, #566). Rendered by
 // `MapClient` and by `/karta`'s error page (`karta/error.tsx`), never by `karta/page.tsx`, whose
 // gate removal returns it to `<MapClient />` alone (`CLAUDE.md`, "The soft-launch gate").
-// #569's "Karta / Lista" toggle goes between the name and the links; the error page has no
-// map or list for it to switch, which #569 handles (its issue).
+// The "Karta | Lista" toggle isn't in the bar, which has no room for it at 360 px: it floats
+// over the map and the list (`MapModeToggle`, the owner's call on #569), so the error page,
+// which shows neither, has none.
 //
 // The name is the page's `h1` (an open popup adds the truck's name as an `h2`). The logo inside
 // it is labelled "Väm", so the heading's name is "Väm Var är maten", as `PublicShell`'s link's

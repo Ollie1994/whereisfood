@@ -1,8 +1,11 @@
 import {
   compareTrucks,
   hoursText,
+  instagramHandle,
+  noticeText,
   startsAtMs,
   statusText,
+  type FetchState,
   type MarkerEntry,
   type TruckId,
 } from "@/lib/live";
@@ -18,8 +21,10 @@ export type ListRow = {
   place: string | null;
   // `hoursText`, as the popup shows it: "11:00–14:00".
   time: string;
-  // `statusText`: "Öppet nu" or "Öppnar 17:00".
+  // `statusText`: "Öppet nu" or "Öppnar 17:00"; `open` for the row's look, as the popup's.
   status: string;
+  open: boolean;
+  // `instagramHandle`, as the popup links it: no leading "@", null for none.
   instagram: string | null;
 };
 
@@ -40,6 +45,19 @@ export function listRows(markers: ReadonlyMap<TruckId, MarkerEntry>, now: Date):
       place: marker.entry.label,
       time: hoursText(marker.entry, now),
       status: statusText(marker),
-      instagram: marker.entry.truck.instagram_handle,
+      open: marker.status === "open",
+      instagram: instagramHandle(marker.entry.truck.instagram_handle),
     }));
+}
+
+// The owner's text for a list with no row (open decision 6, on #569): the map's empty-day text
+// (the plan's #21) with "i listan" for "på kartan", true on the same two days.
+export const LIST_EMPTY = "Inga foodtruckar i listan just nu";
+
+// The list's notice: `noticeText`'s, the failure texts included, so a failed poll keeps the
+// rows and says so as the map does (open decision 6, on #569), but its own empty text, and
+// never the map's no-WebGL2 text, since the list needs no map.
+export function listNoticeText(fetchState: FetchState, rowCount: number): string | null {
+  if (fetchState === "ok" && rowCount === 0) return LIST_EMPTY;
+  return noticeText(fetchState, rowCount);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { markerFor, type LiveEntry, type MarkerEntry } from "@/lib/live";
-import { listRows } from "@/lib/truck-list";
+import { listNoticeText, listRows } from "@/lib/truck-list";
 
 // Timestamps are written with their Stockholm offset (+01:00 CET on 2026-10-31, after the
 // 10-25 DST change) so a case reads in local time.
@@ -101,10 +101,39 @@ describe("listRows", () => {
       entry("a", "Tacobilen", "10:00", "14:00"),
       entry("b", "Korvkiosken", "17:00", "20:00", { label: null }),
     ];
+    entries[0].truck.instagram_handle = "@a-ig";
     entries[1].truck.instagram_handle = null;
     expect(listRows(markerFor(entries, NOON), NOON)).toEqual([
-      { truckId: "a", name: "Tacobilen", place: "Järntorget", time: "10:00–14:00", status: "Öppet nu", instagram: "a-ig" },
-      { truckId: "b", name: "Korvkiosken", place: null, time: "17:00–20:00", status: "Öppnar 17:00", instagram: null },
+      {
+        truckId: "a",
+        name: "Tacobilen",
+        place: "Järntorget",
+        time: "10:00–14:00",
+        status: "Öppet nu",
+        open: true,
+        instagram: "a-ig",
+      },
+      {
+        truckId: "b",
+        name: "Korvkiosken",
+        place: null,
+        time: "17:00–20:00",
+        status: "Öppnar 17:00",
+        open: false,
+        instagram: null,
+      },
     ]);
+  });
+});
+
+describe("listNoticeText", () => {
+  it.each([
+    ["loading", 0, null],
+    ["ok", 0, "Inga foodtruckar i listan just nu"],
+    ["ok", 2, null],
+    ["failing", 0, "Kunde inte hämta foodtruckar. Försöker igen…"],
+    ["failing", 2, "Kunde inte uppdatera"],
+  ] as const)("%s with %d rows says %j", (fetchState, rows, text) => {
+    expect(listNoticeText(fetchState, rows)).toBe(text);
   });
 });

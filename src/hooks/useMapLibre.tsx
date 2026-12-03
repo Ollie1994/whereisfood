@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { flushSync } from "react-dom";
 // Namespace import, for the reason `map-setup.ts` gives.
 import * as maplibregl from "maplibre-gl";
 import TruckPopup from "@/components/Map/TruckPopup";
+import { cancelKeyRepeat } from "@/lib/key-repeat";
 import { planMarkers, statusText, type MarkerEntry, type PixelOffset, type TruckId } from "@/lib/live";
 import { NO_WEBGL2, createBaseMap } from "@/lib/map-setup";
 
@@ -12,6 +13,9 @@ import { NO_WEBGL2, createBaseMap } from "@/lib/map-setup";
 // variables are globals.css', read through `map-light` on `MapClient`.
 const MARKER_COLOR = "var(--saffron)";
 const MARKER_RING = "var(--card)";
+
+// The id of `MapClient`'s status region, which the map's canvas names as its description.
+export const MAP_NOTICE_ID = "map-notice";
 
 type OpenPopup = { truckId: TruckId; popup: maplibregl.Popup; root: Root };
 
@@ -80,44 +84,65 @@ function closeOpenPopup(layer: MarkerLayer) {
   layer.open?.popup.remove();
 }
 
+// Opens the popup of a truck with a live marker, from a click or key on the marker, or from
+// `focusTruck`. Call it from an event handler, not an effect: `renderOpenPopup` renders it
+// inside `flushSync`.
+function openPopup(map: maplibregl.Map, layer: MarkerLayer, truckId: TruckId) {
+  const marker = layer.live.get(truckId);
+  if (!marker) return;
+  const el = marker.getElement();
+  closeOpenPopup(layer);
+
+  const content = document.createElement("div");
+  // A held key's repeats don't reach the popup's controls (`cancelKeyRepeat`).
+  content.addEventListener("keydown", cancelKeyRepeat);
+  const root = createRoot(content);
+  // The marker's offset now, which a sibling joining or leaving may have changed.
+  // `focusAfterOpen: false`: MapLibre would focus the popup's first control with a plain
+  // `focus()` (`_focusFirstElement`, `maplibre-gl-dev.mjs` 6.11.2, line 30137), which can scroll
+  // the map's `overflow: hidden` box to a popup partly off screen, as one opened from the list
+  // near the box's edge can be. The same control, `TruckPopup`'s "Stäng" button, its first,
+  // takes focus below with `preventScroll`.
+  const popup = new maplibregl.Popup({
+    closeButton: false,
+    closeOnClick: true,
+    focusAfterOpen: false,
+    offset: marker.getOffset(),
+  });
+  const open: OpenPopup = { truckId, popup, root };
+  popup.on("close", () => {
+    if (layer.open === open) layer.open = null;
+    // The popup takes focus when it opens (below). `remove()` takes its DOM out before
+    // firing `close` (`maplibre-gl-dev.mjs` 6.11.2), so focus that was inside it is on
+    // `body` here, and only that goes back to the marker; a tap on the map or a tab
+    // elsewhere keeps its focus (probed in Chrome, PR #192).
+    if (document.activeElement === document.body && el.isConnected) el.focus({ preventScroll: true });
+    // Deferred: a synchronous unmount inside the popup's own React event warns.
+    queueMicrotask(() => root.unmount());
+  });
+  layer.open = open;
+  renderOpenPopup(layer, { sync: true });
+  popup.setDOMContent(content).addTo(map);
+  content.querySelector("button")?.focus({ preventScroll: true });
+}
+
 function addMarker(map: maplibregl.Map, layer: MarkerLayer, entry: MarkerEntry, offset: PixelOffset) {
   const truckId = entry.entry.truck.id;
   const el = createMarkerElement(entry);
   const marker = new maplibregl.Marker({ element: el, offset });
   layer.live.set(truckId, marker.setLngLat(lngLatOf(entry)).addTo(map));
 
-  function openPopup() {
-    closeOpenPopup(layer);
-
-    const content = document.createElement("div");
-    const root = createRoot(content);
-    // The marker's offset now, which a sibling joining or leaving may have changed.
-    const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: true, offset: marker.getOffset() });
-    const open: OpenPopup = { truckId, popup, root };
-    popup.on("close", () => {
-      if (layer.open === open) layer.open = null;
-      // The popup takes focus when it opens (MapLibre's `focusAfterOpen`). `remove()`
-      // takes its DOM out before firing `close` (`maplibre-gl-dev.mjs` 6.11.2), so focus
-      // that was inside it is on `body` here, and only that goes back to the marker; a
-      // tap on the map or a tab elsewhere keeps its focus (probed in Chrome, PR #192).
-      if (document.activeElement === document.body && el.isConnected) el.focus({ preventScroll: true });
-      // Deferred: a synchronous unmount inside the popup's own React event warns.
-      queueMicrotask(() => root.unmount());
-    });
-    layer.open = open;
-    renderOpenPopup(layer, { sync: true });
-    popup.setDOMContent(content).addTo(map);
-  }
-
   el.addEventListener("click", (event) => {
     event.stopPropagation(); // keep closeOnClick from closing the new popup
-    openPopup();
+    openPopup(map, layer, truckId);
   });
   // Opened on key-up: the popup moves focus to its "Stäng" button as it opens, so
   // opening on key-down let a held Enter's repeats press that button and close it. Only
   // a key pressed down on this marker counts: Enter on "Stäng" closes the popup and
   // hands focus back here, and that key's key-up must not reopen it. (Both probed in
-  // Chrome over CDP, PR #192: each control reproduced its failure.)
+  // Chrome over CDP, PR #192: each control reproduced its failure.) The popup's own
+  // `cancelKeyRepeat` listener now also stops the repeats, for the list's rows, which open
+  // it on a button's click; the key-up opening still keeps that key-up from reopening it.
   let pressed: string | null = null;
   el.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== " ") return;
@@ -127,7 +152,7 @@ function addMarker(map: maplibregl.Map, layer: MarkerLayer, entry: MarkerEntry, 
   el.addEventListener("keyup", (event) => {
     if (event.key !== pressed) return;
     pressed = null;
-    openPopup();
+    openPopup(map, layer, truckId);
   });
   el.addEventListener("blur", () => (pressed = null));
 }
@@ -135,12 +160,16 @@ function addMarker(map: maplibregl.Map, layer: MarkerLayer, entry: MarkerEntry, 
 // Initialises MapLibre + PMTiles on the given container and keeps one marker per entry
 // of `markers` on it, changing only the markers `planMarkers` names: those `diffMarkers`
 // lists, and those whose fan offset changed (CLAUDE.md, UI Rules).
-// True when the browser can't draw the map, for `MapClient` to say so.
+// `failed` is true when the browser can't draw the map, for `MapClient` to say so.
+// `focusTruck` moves the map to a truck's marker and opens its popup, which takes focus;
+// `focusMap` focuses the map's canvas. Both are for the list (`useMapMode`), stable across
+// renders, and do nothing with no map or, for `focusTruck`, no marker for that truck. Call
+// them from an event handler, once the map is shown: a hidden element can't take focus.
 export function useMapLibre(
   containerRef: RefObject<HTMLDivElement | null>,
   markers: ReadonlyMap<TruckId, MarkerEntry>,
   now: Date,
-): boolean {
+): { failed: boolean; focusTruck: (truckId: TruckId) => void; focusMap: () => void } {
   // Counts maps built, so the marker effect re-runs after a build whatever order the
   // effects run in. The map itself is only in the ref.
   const [builds, setBuilds] = useState(0);
@@ -158,6 +187,10 @@ export function useMapLibre(
     setFailed(created === NO_WEBGL2);
     if (!created || created === NO_WEBGL2) return;
     layer.map = created;
+    // The canvas takes focus on a switch back from the list (`focusMap`), and the notice it
+    // describes, `MapClient`'s status region, was hidden with the map, so isn't announced as
+    // it changed: a screen reader reads it as the canvas's description.
+    created.getCanvas().setAttribute("aria-describedby", MAP_NOTICE_ID);
     setBuilds((count) => count + 1);
 
     // Emptying `live` and `shown` makes a rebuilt map (StrictMode's mount → cleanup →
@@ -233,5 +266,22 @@ export function useMapLibre(
     }
   }, [builds, markers, now]);
 
-  return failed;
+  // A jump, not an ease, at the current zoom, centred on the marker as drawn (its fan offset
+  // included), so the popup opens beside a marker already in place rather than one still
+  // moving in from off screen. Its focus can't scroll the map's box either
+  // way: `openPopup` focuses with `preventScroll`.
+  const focusTruck = useCallback((truckId: TruckId) => {
+    const layer = layerRef.current;
+    const map = layer.map;
+    const marker = layer.live.get(truckId);
+    if (!map || !marker) return;
+    map.jumpTo({ center: map.unproject(map.project(marker.getLngLat()).add(marker.getOffset())) });
+    openPopup(map, layer, truckId);
+  }, []);
+
+  const focusMap = useCallback(() => {
+    layerRef.current.map?.getCanvas().focus({ preventScroll: true });
+  }, []);
+
+  return { failed, focusTruck, focusMap };
 }
