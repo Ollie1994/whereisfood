@@ -20,10 +20,12 @@ const ROW_LINK = "flex min-h-11 items-center underline decoration-saffron decora
 // shows the truck on the map with its popup open; with no map to show it on (`onShowTruck`
 // null) the row is text alone, so the list stays the way to today's trucks.
 // The row's links, "Vägbeskrivning" and the Instagram handle, sit beside the button, not
-// inside it, since a link can't nest in a button, on one line below it: the button has no
-// bottom padding, so the links' 44 px boxes (`min-h-11`) start where the button ends, not over
-// its tap area, and their text sits 12 px under the place (the owner's browser check, #569).
-// Both open in a new tab with `noopener noreferrer`, as the popup's do (the plan's #19).
+// inside it, since a link can't nest in a button, on a line below it that wraps where the width
+// can't hold both: the button has no bottom padding, so the links' 44 px boxes (`min-h-11`)
+// start where the button ends, not over its tap area, and centre their 20 px line of text 12 px
+// under the place. Both open in a new tab with `noopener noreferrer`, as the popup's do (the
+// plan's #19). "Vägbeskrivning" is named for its truck ("Vägbeskrivning till Burgarbilen"),
+// its visible text first, so a screen reader's list of links tells the rows apart.
 // It covers the map, which stays mounted beneath it (`MapClient`), and follows dark mode, as
 // the header does: no `map-light`. While the map shows it is hidden as the map is in the
 // list's turn, by `invisible` and `inert`, and keeps its scroll position across a switch;
@@ -87,7 +89,13 @@ export default function MapTruckList({ ref, rows, notice, hidden, onShowTruck }:
                   <div className={padding}>{content}</div>
                 )}
                 <p className="mx-4 mb-1 flex flex-wrap gap-x-4 text-sm">
-                  <a href={row.directions} target="_blank" rel="noopener noreferrer" className={ROW_LINK}>
+                  <a
+                    href={row.directions}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Vägbeskrivning till ${row.name}`}
+                    className={ROW_LINK}
+                  >
                     Vägbeskrivning
                   </a>
                   {row.instagram && (

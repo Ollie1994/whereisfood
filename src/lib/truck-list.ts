@@ -55,7 +55,10 @@ export function listRows(markers: ReadonlyMap<TruckId, MarkerEntry>, now: Date):
 
 // Google Maps' universal directions link to the coordinates (the plan's #19): it opens the Maps
 // app on a phone, or the web. The destination is latitude, then longitude, as given; the app
-// reads no location, and the visitor's app routes from where they are (#11, D2).
+// reads no location, and the visitor's app routes from where they are (#11, D2). JavaScript
+// prints a number under 1e-6 in exponent form (`1e-7`), which Google wouldn't read: an app
+// write is held to `GOTHENBURG_BBOX` (`validators/location.ts`' `isInGothenburg`), far from
+// that, though a row written by hand isn't, the schema having no range CHECK (`live.ts`).
 export function directionsUrl(latitude: number, longitude: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`;
 }

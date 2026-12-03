@@ -1,7 +1,8 @@
 import { freshnessText, hoursText, instagramHandle, statusText, type MarkerEntry } from "@/lib/live";
 import { directionsUrl } from "@/lib/truck-list";
 
-const POPUP_LINK = "inline-block underline decoration-saffron decoration-2 underline-offset-4";
+// 44 px tall (`min-h-11`), as the list's links are, for a thumb on a phone.
+const POPUP_LINK = "flex min-h-11 items-center underline decoration-saffron decoration-2 underline-offset-4";
 
 interface TruckPopupProps {
   marker: MarkerEntry;
@@ -55,12 +56,14 @@ export default function TruckPopup({ marker, now, onClose }: TruckPopupProps) {
 
       {/* Both links open in a new tab with `noopener noreferrer`: `noreferrer` sends no
           `Referer`, so Google and Instagram get not even the site's origin (the plan's #19).
-          They wrap onto two lines where the popup's width can't hold both. */}
-      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          They wrap onto two lines where the popup's width can't hold both. "Vägbeskrivning" is
+          named for its truck, as in the list (`MapTruckList`). */}
+      <p className="mt-1 flex flex-wrap gap-x-4 text-sm">
         <a
           href={directionsUrl(entry.latitude, entry.longitude)}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={`Vägbeskrivning till ${truck.name}`}
           className={POPUP_LINK}
         >
           Vägbeskrivning

@@ -99,7 +99,7 @@ describe("listRows", () => {
   it("fills each row from its marker's entry", () => {
     const entries = [
       entry("a", "Tacobilen", "10:00", "14:00"),
-      entry("b", "Korvkiosken", "17:00", "20:00", { label: null }),
+      entry("b", "Korvkiosken", "17:00", "20:00", { label: null, latitude: 57.7072, longitude: 11.9671 }),
     ];
     entries[0].truck.instagram_handle = "@a-ig";
     entries[1].truck.instagram_handle = null;
@@ -122,7 +122,7 @@ describe("listRows", () => {
         status: "Öppnar 17:00",
         open: false,
         instagram: null,
-        directions: "https://www.google.com/maps/dir/?api=1&destination=57.6997,11.9515",
+        directions: "https://www.google.com/maps/dir/?api=1&destination=57.7072,11.9671",
       },
     ]);
   });

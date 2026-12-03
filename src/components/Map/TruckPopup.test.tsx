@@ -33,6 +33,7 @@ describe("TruckPopup", () => {
     expect(links[0]).toContain('target="_blank"');
     expect(links[0]).toContain('rel="noopener noreferrer"');
     expect(links[0]).toContain(">Vägbeskrivning</a>");
+    expect(links[0]).toContain('aria-label="Vägbeskrivning till Tacobilen"');
   });
 
   it("links the handle beside it where the truck has one", () => {
