@@ -18,20 +18,23 @@ export const CLUSTER_DISTANCE = 40;
 
 // One counted icon. `members` are its trucks in truck id order, two or more; their count is its
 // number. `lngLat` is their centroid in Mercator, so a pan or a zoom moves it with the map.
-// `key` is one of `members`, unique among clusters since a truck is in one at most, and the
-// key `diffClusters` matches a live icon by.
-export type Cluster = { key: TruckId; members: TruckId[]; lngLat: [number, number] };
+// `key` is what `diffClusters` matches a live icon by: unique among a layout's clusters, kept
+// from the icon shown before where there is one (`clusterMarkers`), and never a truck id (a UUID,
+// `0001_baseline.sql`), since it starts `cluster:`, so a marker and an icon can't share one.
+export type ClusterKey = string;
+export type Cluster = { key: ClusterKey; members: TruckId[]; lngLat: [number, number] };
 
 // What the map shows at one floored zoom: the trucks drawn on their own, as `markerFor` gives
 // them, and the clusters, by key. Every truck of the input is in exactly one of the two.
 export type ClusterLayout = {
   singles: ReadonlyMap<TruckId, MarkerEntry>;
-  clusters: ReadonlyMap<TruckId, Cluster>;
+  clusters: ReadonlyMap<ClusterKey, Cluster>;
 };
 
 type Group = { members: TruckId[]; sumX: number; sumY: number };
 
-function byId(a: TruckId, b: TruckId): number {
+// By UTF-16 code unit, for truck ids and keys: no locale, so the order is the same everywhere.
+function byCodeUnit(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
@@ -46,18 +49,23 @@ function byId(a: TruckId, b: TruckId): number {
 // machine, trucks scattered over about 11 × 12 km (the PR for #572): under 1 ms at 30, 5 ms at
 // 100, 33 ms at 200 and 270 ms at 400; a phone is not timed.
 //
-// `keep` are the keys of the clusters shown now (`diffClusters`' `prev`): a cluster that holds
-// one keeps it, the first in id order where it holds several, so an icon that gains or loses a
-// member is updated in place, not rebuilt. Otherwise its key is its first member.
+// `shown` are the clusters shown now (`diffClusters`' `prev`). Each new cluster takes the key of
+// the shown one it shares the most trucks with, each key going once: the pairs sharing most first,
+// a tie to the new cluster first in the groups' order, then the key first by `byCodeUnit`. So
+// an icon that gains or loses a member, the truck it was keyed by included, is updated in place,
+// not rebuilt, and an icon is never moved to a group it shares no truck with. A cluster sharing
+// none, or whose shown ones went to others, gets `cluster:` and its first member, numbered
+// `#2`, `#3`… past any key shown. Two new ones can't collide: a truck is in one cluster at most, and
+// a UUID holds no `#`.
 export function clusterMarkers(
   markers: ReadonlyMap<TruckId, MarkerEntry>,
   zoom: number,
-  keep: Iterable<TruckId> = [],
+  shown: Iterable<Cluster> = [],
 ): ClusterLayout {
   const z = Math.floor(zoom);
   if (z >= SPLIT_ZOOM) return { singles: new Map(markers), clusters: new Map() };
 
-  const groups: Group[] = [...markers.keys()].sort(byId).map((truckId) => {
+  const groups: Group[] = [...markers.keys()].sort(byCodeUnit).map((truckId) => {
     const { entry } = markers.get(truckId)!;
     return { members: [truckId], sumX: worldX(entry.longitude), sumY: worldY(entry.latitude) };
   });
@@ -82,31 +90,67 @@ export function clusterMarkers(
     if (!best) break;
     const [i, j] = best;
     const [a, b] = [groups[i], groups[j]];
-    groups[i] = { members: [...a.members, ...b.members].sort(byId), sumX: a.sumX + b.sumX, sumY: a.sumY + b.sumY };
+    groups[i] = { members: [...a.members, ...b.members].sort(byCodeUnit), sumX: a.sumX + b.sumX, sumY: a.sumY + b.sumY };
     groups.splice(j, 1);
   }
 
-  const kept = new Set(keep);
   const singles = new Map<TruckId, MarkerEntry>();
-  const clusters = new Map<TruckId, Cluster>();
-  for (const { members, sumX, sumY } of groups) {
-    if (members.length === 1) {
-      singles.set(members[0], markers.get(members[0])!);
-      continue;
-    }
-    const key = members.find((truckId) => kept.has(truckId)) ?? members[0];
+  const many = groups.filter(({ members }) => {
+    if (members.length > 1) return true;
+    singles.set(members[0], markers.get(members[0])!);
+    return false;
+  });
+  const keys = clusterKeys(many, shown);
+  const clusters = new Map<ClusterKey, Cluster>();
+  many.forEach(({ members, sumX, sumY }, i) => {
     const n = members.length;
-    clusters.set(key, { key, members, lngLat: [lngOf(sumX / n), latOf(sumY / n)] });
-  }
+    clusters.set(keys[i], { key: keys[i], members, lngLat: [lngOf(sumX / n), latOf(sumY / n)] });
+  });
   return { singles, clusters };
 }
 
-export type ClusterDiff = { add: Cluster[]; update: Cluster[]; remove: TruckId[] };
+// The key of each of `groups`, by `clusterMarkers`' rule for `shown`.
+function clusterKeys(groups: readonly Group[], shown: Iterable<Cluster>): ClusterKey[] {
+  const shownOf = new Map<TruckId, ClusterKey>();
+  const taken = new Set<ClusterKey>();
+  for (const { key, members } of shown) {
+    taken.add(key);
+    for (const truckId of members) shownOf.set(truckId, key);
+  }
+  const pairs: { group: number; key: ClusterKey; shared: number }[] = [];
+  groups.forEach(({ members }, group) => {
+    const shared = new Map<ClusterKey, number>();
+    for (const truckId of members) {
+      const key = shownOf.get(truckId);
+      if (key !== undefined) shared.set(key, (shared.get(key) ?? 0) + 1);
+    }
+    for (const [key, count] of shared) pairs.push({ group, key, shared: count });
+  });
+  pairs.sort((a, b) => b.shared - a.shared || a.group - b.group || byCodeUnit(a.key, b.key));
+  const keys: (ClusterKey | undefined)[] = groups.map(() => undefined);
+  const given = new Set<ClusterKey>();
+  for (const { group, key } of pairs) {
+    if (keys[group] === undefined && !given.has(key)) {
+      keys[group] = key;
+      given.add(key);
+    }
+  }
+  return groups.map(({ members }, group) => {
+    const kept = keys[group];
+    if (kept !== undefined) return kept;
+    let key = `cluster:${members[0]}`;
+    for (let n = 2; taken.has(key); n++) key = `cluster:${members[0]}#${n}`;
+    return key;
+  });
+}
+
+export type ClusterDiff = { add: Cluster[]; update: Cluster[]; remove: ClusterKey[] };
 
 // The single markers' plan is `planMarkers`' (`live.ts`), with #248's fan offsets and moves;
 // the clusters', by key: a key only in `next` is added, one only in `prev` removed, and one in
 // both updated if its members or position changed. A truck joining a cluster is removed from the
-// singles and the cluster updated; one leaving it, added and the cluster updated or removed.
+// singles and its cluster updated or added; one leaving it, added and the cluster updated or
+// removed.
 export type ClusterPlan = { markers: MarkerPlan; clusters: ClusterDiff };
 
 function sameCluster(a: Cluster, b: Cluster): boolean {
@@ -119,8 +163,8 @@ function sameCluster(a: Cluster, b: Cluster): boolean {
 }
 
 // What the map applies to go from `prev` to `next`, so only changed elements update (`CLAUDE.md`,
-// "UI Rules"). `next` is grouped with `prev`'s keys kept (`clusterMarkers`' `keep`). `offsetOf`
-// reads a live single marker's offset, as `planMarkers` takes it.
+// "UI Rules"). `next` is grouped with `prev.clusters.values()` as `clusterMarkers`' `shown`.
+// `offsetOf` reads a live single marker's offset, as `planMarkers` takes it.
 export function diffClusters(
   prev: ClusterLayout,
   next: ClusterLayout,

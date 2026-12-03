@@ -4,7 +4,7 @@
 // `z`, a distance here is `2 ** z` times as many screen pixels, wherever the map is panned.
 // `first-view.ts` and `clusters.ts` share it.
 
-export const TILE = 512;
+const TILE = 512;
 
 export function worldX(lng: number): number {
   return ((lng + 180) / 360) * TILE;

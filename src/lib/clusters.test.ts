@@ -59,7 +59,7 @@ describe("clusterMarkers", () => {
     expect(layout.clusters.size).toBe(1);
     expect(cluster.members).toEqual(["a", "b"]);
     expect(cluster.members.length).toBe(2);
-    expect(cluster.key).toBe("a");
+    expect(cluster.key).toBe("cluster:a");
     expect(cluster.lngLat[0]).toBeCloseTo(east(10), 10);
     expect(cluster.lngLat[1]).toBeCloseTo(LAT, 10);
   });
@@ -120,10 +120,17 @@ describe("clusterMarkers", () => {
   });
 
   it("groups the same input the same way, whatever the map's order", () => {
-    const list = Array.from({ length: 12 }, (_, i) => marker(`t${i}`, LAT + (i % 3) * 0.0004, east(i * 13)));
+    // Five pairs 20 px apart and two trucks alone, 200 px between them at zoom 13: 10 and 100 at 12.
+    const list = Array.from({ length: 12 }, (_, i) => marker(`t${i}`, LAT, east(i < 10 ? Math.floor(i / 2) * 200 + (i % 2) * 20 : i * 200)));
     const one = clusterMarkers(markers(...list), 12);
-    expect(clusterMarkers(markers(...[...list].reverse()), 12)).toEqual(one);
-    expect(clusterMarkers(markers(...list), 12)).toEqual(one);
+    const order = (layout: ClusterLayout) => [[...layout.singles.keys()], [...layout.clusters.keys()]];
+    expect(one.singles.size).toBe(2);
+    expect(one.clusters.size).toBe(5);
+    // `toEqual` doesn't see a Map's order, which the hook will add elements in.
+    for (const again of [clusterMarkers(markers(...[...list].reverse()), 12), clusterMarkers(markers(...list), 12)]) {
+      expect(again).toEqual(one);
+      expect(order(again)).toEqual(order(one));
+    }
   });
 
   it("puts every truck in exactly one element, none drawn closer than the distance, and trucks at one spot together", () => {
@@ -152,13 +159,20 @@ describe("clusterMarkers", () => {
     }
   });
 
-  it("keeps a shown cluster's key, the first in id order where it holds several", () => {
+  it("keys a new cluster `cluster:` and its first member, numbered past a key shown", () => {
     const list = markers(marker("b", LAT, east(0)), marker("c", LAT, east(10)), marker("a", LAT, east(20)));
-    expect([...clusterMarkers(list, 13).clusters.keys()]).toEqual(["a"]);
-    expect([...clusterMarkers(list, 13, ["c"]).clusters.keys()]).toEqual(["c"]);
-    expect([...clusterMarkers(list, 13, ["c", "b"]).clusters.keys()]).toEqual(["b"]);
-    // A key no longer in any cluster is dropped.
-    expect([...clusterMarkers(list, 13, ["z"]).clusters.keys()]).toEqual(["a"]);
+    expect([...clusterMarkers(list, 13).clusters.keys()]).toEqual(["cluster:a"]);
+    const shown = (key: string, ...members: string[]) => ({ key, members, lngLat: [LNG, LAT] as [number, number] });
+    // Sharing no truck with it, the cluster doesn't take the shown key, nor collide with it.
+    expect([...clusterMarkers(list, 13, [shown("cluster:a", "x", "y")]).clusters.keys()]).toEqual(["cluster:a#2"]);
+    expect([...clusterMarkers(list, 13, [shown("cluster:a", "x", "y"), shown("cluster:a#2", "z", "w")]).clusters.keys()]).toEqual(["cluster:a#3"]);
+  });
+
+  it("keys a cluster by the shown one it shares most trucks with, a tie to the key first", () => {
+    const list = markers(marker("a", LAT, east(0)), marker("b", LAT, east(10)), marker("c", LAT, east(20)));
+    const shown = (key: string, ...members: string[]) => ({ key, members, lngLat: [LNG, LAT] as [number, number] });
+    expect([...clusterMarkers(list, 13, [shown("cluster:x", "a"), shown("cluster:y", "b", "c")]).clusters.keys()]).toEqual(["cluster:y"]);
+    expect([...clusterMarkers(list, 13, [shown("cluster:y", "a"), shown("cluster:x", "b")]).clusters.keys()]).toEqual(["cluster:x"]);
   });
 });
 
@@ -167,7 +181,7 @@ describe("diffClusters", () => {
   const far = () => marker("c", LAT, east(200));
   // A layout drawn, then the next one grouped with its keys, as the hook does.
   const step = (prev: ClusterLayout, list: MarkerEntry[], zoom: number) => {
-    const next = clusterMarkers(markers(...list), zoom, prev.clusters.keys());
+    const next = clusterMarkers(markers(...list), zoom, prev.clusters.values());
     return { next, plan: diffClusters(prev, next, (id) => (prev.singles.has(id) ? [0, 0] : undefined)) };
   };
 
@@ -196,7 +210,7 @@ describe("diffClusters", () => {
   it("changes only its cluster when a clustered truck moves, and nothing for one that changes in place", () => {
     const shown = clusterMarkers(markers(...near(), far()), 13);
     const moved = step(shown, [marker("a", LAT, east(0)), marker("b", LAT, east(12)), far()], 13).plan;
-    expect(moved.clusters.update.map((c) => c.key)).toEqual(["a"]);
+    expect(moved.clusters.update.map((c) => c.key)).toEqual(["cluster:a"]);
     expect(moved.clusters.add).toEqual([]);
     expect(moved.clusters.remove).toEqual([]);
     expect(moved.markers).toEqual({ add: [], update: [], remove: [], move: [] });
@@ -208,7 +222,7 @@ describe("diffClusters", () => {
   it("updates a cluster gaining a member, its key kept though the newcomer sorts first", () => {
     const shown = clusterMarkers(markers(...near(), far()), 13);
     const { plan } = step(shown, [...near(), far(), marker("0", LAT, east(5))], 13);
-    expect(plan.clusters.update.map((c) => [c.key, c.members])).toEqual([["a", ["0", "a", "b"]]]);
+    expect(plan.clusters.update.map((c) => [c.key, c.members])).toEqual([["cluster:a", ["0", "a", "b"]]]);
     expect(plan.clusters.add).toEqual([]);
     expect(plan.clusters.remove).toEqual([]);
     expect(plan.markers).toEqual({ add: [], update: [], remove: [], move: [] });
@@ -218,37 +232,61 @@ describe("diffClusters", () => {
     const three = [...near(), marker("d", LAT, east(5)), far()];
     const shown = clusterMarkers(markers(...three), 13);
     const { plan } = step(shown, [...near(), marker("d", LAT, east(100)), far()], 13);
-    expect(plan.clusters.update.map((c) => [c.key, c.members])).toEqual([["a", ["a", "b"]]]);
+    expect(plan.clusters.update.map((c) => [c.key, c.members])).toEqual([["cluster:a", ["a", "b"]]]);
     expect(plan.markers.add.map(([m, offset]) => [m.entry.truck.id, offset])).toEqual([["d", [0, 0]]]);
     expect(plan.markers.remove).toEqual([]);
+  });
+
+  it("updates a cluster losing the truck it was keyed by, and gives that truck's new cluster a key of its own", () => {
+    const shown = clusterMarkers(markers(marker("a", LAT, east(0)), marker("b", LAT, east(10)), marker("d", LAT, east(5)), far()), 13);
+    expect([...shown.clusters.keys()]).toEqual(["cluster:a"]);
+    // a leaves for c: b and d keep the icon, and a and c get a new one, not the old icon moved.
+    const { next, plan } = step(shown, [marker("a", LAT, east(205)), marker("b", LAT, east(10)), marker("d", LAT, east(5)), far()], 13);
+    expect(plan.clusters.update.map((c) => [c.key, c.members])).toEqual([["cluster:a", ["b", "d"]]]);
+    expect(plan.clusters.add.map((c) => [c.key, c.members])).toEqual([["cluster:a#2", ["a", "c"]]]);
+    expect(plan.clusters.remove).toEqual([]);
+    expect(plan.markers.remove).toEqual(["c"]);
+    // When b and d part, their icon goes, and a new cluster of a's never takes its key.
+    const after = step(next, [marker("a", LAT, east(205)), marker("b", LAT, east(400)), marker("d", LAT, east(5)), far()], 13).plan;
+    expect(after.clusters).toEqual({ add: [], update: [], remove: ["cluster:a"] });
   });
 
   it("removes a cluster left with one truck, drawing it as a marker, and builds one when a single joins another", () => {
     const shown = clusterMarkers(markers(...near(), far()), 13);
     const split = step(shown, [near()[0], marker("b", LAT, east(100)), far()], 13).plan;
-    expect(split.clusters).toEqual({ add: [], update: [], remove: ["a"] });
+    expect(split.clusters).toEqual({ add: [], update: [], remove: ["cluster:a"] });
     expect(split.markers.add.map(([m]) => m.entry.truck.id).sort()).toEqual(["a", "b"]);
     const joined = step(shown, [...near(), marker("c", LAT, east(220)), marker("e", LAT, east(225))], 13).plan;
-    expect(joined.clusters.add.map((c) => [c.key, c.members])).toEqual([["c", ["c", "e"]]]);
+    expect(joined.clusters.add.map((c) => [c.key, c.members])).toEqual([["cluster:c", ["c", "e"]]]);
     expect(joined.markers.remove).toEqual(["c"]);
   });
 
-  it("removes the second key when two clusters merge, keeping the first's icon", () => {
+  it("keeps one icon when two clusters merge, and gives it back to the first group when they part", () => {
     // Two clusters 50 px apart at 13 merge at 12, 25 px apart.
     const list = [marker("a", LAT, east(0)), marker("b", LAT, east(10)), marker("c", LAT, east(60)), marker("d", LAT, east(70))];
     const shown = clusterMarkers(markers(...list), 13);
-    expect([...shown.clusters.keys()]).toEqual(["a", "c"]);
-    const { plan } = step(shown, list, 12);
-    expect(plan.clusters.update.map((c) => [c.key, c.members])).toEqual([["a", ["a", "b", "c", "d"]]]);
-    expect(plan.clusters.remove).toEqual(["c"]);
+    expect([...shown.clusters.keys()]).toEqual(["cluster:a", "cluster:c"]);
+    const { next, plan } = step(shown, list, 12);
+    // Each shares two trucks: the tie goes to the key first.
+    expect(plan.clusters.update.map((c) => [c.key, c.members])).toEqual([["cluster:a", ["a", "b", "c", "d"]]]);
+    expect(plan.clusters.remove).toEqual(["cluster:c"]);
     expect(plan.clusters.add).toEqual([]);
+    // Parting, both groups share two: the tie goes to the group first, and c's group gets a new key.
+    const back = step(next, list, 13).plan;
+    expect(back.clusters.update.map((c) => [c.key, c.members])).toEqual([["cluster:a", ["a", "b"]]]);
+    expect(back.clusters.add.map((c) => [c.key, c.members])).toEqual([["cluster:c", ["c", "d"]]]);
+    // The one sharing more keeps its icon, though its key sorts later.
+    const three = [...list, marker("e", LAT, east(65))];
+    const most = step(clusterMarkers(markers(...three), 13), three, 12).plan;
+    expect(most.clusters.update.map((c) => c.key)).toEqual(["cluster:c"]);
+    expect(most.clusters.remove).toEqual(["cluster:a"]);
   });
 
   it("splits a spot's cluster at the split zoom into fanned markers", () => {
     const spot = [marker("a", LAT, LNG), marker("b", LAT, LNG)];
     const shown = clusterMarkers(markers(...spot), SPLIT_ZOOM - 1);
     const { plan } = step(shown, spot, SPLIT_ZOOM);
-    expect(plan.clusters.remove).toEqual(["a"]);
+    expect(plan.clusters.remove).toEqual(["cluster:a"]);
     // `fanOffsets`, by name: "Bil a" left, "Bil b" right.
     expect(plan.markers.add.map(([m, offset]) => [m.entry.truck.id, offset])).toEqual([
       ["a", [-10, 0]],
@@ -258,7 +296,7 @@ describe("diffClusters", () => {
 
   it("keeps today's fan for markers on their own: a truck joining a spot from the split zoom moves the one there", () => {
     const shown = clusterMarkers(markers(marker("t", LAT, LNG)), SPLIT_ZOOM);
-    const next = clusterMarkers(markers(marker("t", LAT, LNG), marker("u", LAT, LNG)), SPLIT_ZOOM, shown.clusters.keys());
+    const next = clusterMarkers(markers(marker("t", LAT, LNG), marker("u", LAT, LNG)), SPLIT_ZOOM, shown.clusters.values());
     const plan = diffClusters(shown, next, (id) => (id === "t" ? [0, 0] : undefined));
     expect(plan.markers.add.map(([m, offset]) => [m.entry.truck.id, offset])).toEqual([["u", [10, 0]]]);
     expect(plan.markers.move).toEqual([["t", [-10, 0]]]);
