@@ -87,7 +87,7 @@ describe("firstView", () => {
   });
 
   it("keeps the view inside the box for a marker near its edge, as MapLibre's constraint would", () => {
-    // Centred, the marker would put the box's north edge 88 px below the screen's top.
+    // Centred, the marker would put the box's north edge below the screen's top.
     const view = firstView(markers(marker("n", 57.849, 11.97)), PHONE, CHROME);
     const [, north] = screen(view, PHONE, GOTHENBURG_BBOX.north, 11.97);
     expect(north).toBeCloseTo(0, 6);

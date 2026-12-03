@@ -7,9 +7,10 @@ import { GOTHENBURG_VIEW, type View } from "@/lib/map-view";
 
 export type Padding = { top: number; right: number; bottom: number; left: number };
 
-// The zoom cap (open decision 3, the owner's call on #571): a fit never opens closer, so one
-// marker, one spot or two trucks metres apart open at 15. #573's split zoom stays at or below it.
-export const FIRST_VIEW_MAX_ZOOM = 15;
+// The zoom cap (open decision 3, the owner's call on #571, after trying 15 in the browser): a fit
+// never opens closer, so one marker, one spot or two trucks metres apart open at 14, about
+// 920 m across at 360 px, the district around the truck. #573's split zoom stays at or below it.
+export const FIRST_VIEW_MAX_ZOOM = 14;
 
 // Half the 18 px marker (`useMapLibre`'s `createMarkerElement`), so a marker's edge, not only
 // its centre, stays inside the padding.
