@@ -16,17 +16,19 @@ const LIST_NOTICE_ID = "list-notice";
 
 // The list of today's trucks (the Phase 11 plan's #14), `listRows`' order. A row's button
 // shows the truck on the map with its popup open; with no map to show it on (`onShowTruck`
-// null) the row is text alone, so the list stays the way to today's trucks (round 1 on #584).
+// null) the row is text alone, so the list stays the way to today's trucks.
 // The Instagram link sits beside the button, not inside it, since a link can't nest in a
 // button, and below it: the button drops its bottom padding when a link follows, so the
-// link's 44 px box (`min-h-11`) starts where the button ends and its text sits 12 px under the
-// place, where a 12 px padding put it about twice as far (the owner's browser check, #569).
+// link's 44 px box (`min-h-11`) starts where the button ends, not over the button's tap area,
+// and its text sits 12 px under the place (the owner's browser check, #569).
 // It covers the map, which stays mounted beneath it (`MapClient`), and follows dark mode, as
-// the header does: no `map-light`. The section is named "Lista", as the toggle's button is,
-// and takes focus on a switch to it (`useMapMode`). Its status region, with
-// `listNoticeText`'s text, is in the first render, but hidden with the section while the map
-// shows, so a text it took then isn't announced: the section names it as its description
-// (`aria-describedby`), read when the section takes focus (round 1 on #584). The bottom
+// the header does: no `map-light`. While the map shows it is hidden as the map is in the
+// list's turn, by `invisible` and `inert`, not `display: none`, which would drop its scroll
+// position; invisible, it takes no taps, which reach the map beneath. The section is named
+// "Lista", as the toggle's button is, and takes focus on a switch to it (`useMapMode`). Its
+// status region, with `listNoticeText`'s text, is in the first render, but hidden with the
+// section while the map shows, so a text it took then isn't announced: the section names it
+// as its description (`aria-describedby`), read when the section takes focus. The bottom
 // padding (`pb-32`, 128 px) keeps the last row clear of the toggle floating over it, whose top
 // is 110 px up: `bottom-14` and 54 px of pill (44 px buttons, 4 px padding, 1 px border).
 export default function MapTruckList({ ref, rows, notice, hidden, onShowTruck }: MapTruckListProps) {
@@ -36,8 +38,10 @@ export default function MapTruckList({ ref, rows, notice, hidden, onShowTruck }:
       tabIndex={-1}
       aria-label="Lista"
       aria-describedby={LIST_NOTICE_ID}
-      hidden={hidden}
-      className="absolute inset-0 z-10 overflow-y-auto bg-paper pb-32 text-ink focus:outline-none"
+      inert={hidden}
+      className={`absolute inset-0 z-10 overflow-y-auto bg-paper pb-32 text-ink focus:outline-none ${
+        hidden ? "invisible" : ""
+      }`}
     >
       <div id={LIST_NOTICE_ID} role="status">
         {notice && <p className="px-4 py-4 text-center text-sm">{notice}</p>}

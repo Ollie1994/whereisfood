@@ -98,7 +98,7 @@ function openPopup(map: maplibregl.Map, layer: MarkerLayer, truckId: TruckId) {
   // `focusAfterOpen: false`: MapLibre would focus the popup's first control with a plain
   // `focus()` (`_focusFirstElement`, `maplibre-gl-dev.mjs` 6.11.2, line 30137), which can scroll
   // the map's `overflow: hidden` box to a popup partly off screen, as one opened from the list
-  // near the box's edge can be (round 2 on #584). The same control, `TruckPopup`'s "Stäng"
+  // near the box's edge can be. The same control, `TruckPopup`'s "Stäng"
   // button, its first, takes focus below with `preventScroll`.
   const popup = new maplibregl.Popup({
     closeButton: false,
@@ -184,7 +184,7 @@ export function useMapLibre(
     layer.map = created;
     // The canvas takes focus on a switch back from the list (`focusMap`), and the notice it
     // describes, `MapClient`'s status region, was hidden with the map, so isn't announced as
-    // it changed (round 1 on #584): a screen reader reads it as the canvas's description.
+    // it changed: a screen reader reads it as the canvas's description.
     created.getCanvas().setAttribute("aria-describedby", MAP_NOTICE_ID);
     setBuilds((count) => count + 1);
 
@@ -263,7 +263,7 @@ export function useMapLibre(
 
   // A jump, not an ease, at the current zoom, centred on the marker as drawn (its fan offset
   // included), so the popup opens beside a marker already in place rather than one still
-  // moving in from off screen (round 1 on #584). Its focus can't scroll the map's box either
+  // moving in from off screen. Its focus can't scroll the map's box either
   // way: `openPopup` focuses with `preventScroll`.
   const focusTruck = useCallback((truckId: TruckId) => {
     const layer = layerRef.current;

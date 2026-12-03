@@ -20,7 +20,8 @@ export default function MapClient() {
   // change to `useLocations`. The list still shows them then, as text: in a browser that can't
   // draw the map (no WebGL2, `failed`) a row has no button to show its truck on it
   // (`MapTruckList`). With no tiles URL (`createBaseMap`'s null), a misconfigured deploy, the
-  // rows keep their buttons, and a tap shows the blank map.
+  // rows keep their buttons, and a tap shows the blank map, with focus, on the button the list
+  // hid, dropped to the page: `focusTruck` has no map to place.
   const { failed: mapFailed, focusTruck, focusMap } = useMapLibre(containerRef, markers, now);
   const { mode, show, showTruck, listRef } = useMapMode(focusMap, focusTruck);
   const notice = noticeText(fetchState, markers.size, mapFailed);

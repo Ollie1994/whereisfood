@@ -38,8 +38,8 @@ describe("MapTruckList", () => {
     expect(html).toMatch(/<\/button><a /);
   });
 
-  // Round 1 on #584: the link starts below its button, which drops its bottom padding for it;
-  // a link laid over the button (`-mt-3`) took part of the button's tap area.
+  // The link starts below its button, which drops its bottom padding for it, so no part of the
+  // link's box lies over the button's tap area.
   it("drops a row's bottom padding where a handle's link follows, and lays no link over the button", () => {
     const buttons = list().match(/<button[^>]*>/g) ?? [];
     expect(buttons[0]).toMatch(/class="[^"]*\bpb-0\b/);
@@ -55,9 +55,13 @@ describe("MapTruckList", () => {
     expect(list({ rows: [] })).not.toContain("<ul");
   });
 
-  it("is a focusable region named Lista, described by its notice, hidden while the map shows", () => {
+  it("is a focusable region named Lista, described by its notice, hidden but laid out while the map shows", () => {
     expect(list()).toMatch(/^<section tabindex="-1" aria-label="Lista" aria-describedby="list-notice" class=/);
-    expect(list({ hidden: true })).toMatch(/^<section [^>]*hidden=""/);
+    expect(list()).not.toMatch(/^<section [^>]*(inert|invisible)/);
+    const hidden = list({ hidden: true });
+    expect(hidden).toMatch(/^<section [^>]*inert=""/);
+    expect(hidden).toMatch(/^<section [^>]*class="[^"]*\binvisible\b/);
+    expect(hidden).not.toMatch(/^<section [^>]* hidden=/);
   });
 });
 
