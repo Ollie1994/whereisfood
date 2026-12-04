@@ -62,9 +62,9 @@ describe("elementPadding", () => {
   it("adds half the cluster icon on every side, and the largest fan offset", () => {
     const one = elementPadding(CHROME, markers(marker("a", ...JARNTORGET)));
     expect(one).toEqual({ top: CHROME.top + 16, right: CHROME.right + 16, bottom: CHROME.bottom + 16, left: CHROME.left + 16 });
-    // Two at one spot fan 10 px left and right (`fanOffsets`).
+    // Two at one spot fan 11 px left and right (`fanOffsets`).
     const pair = elementPadding(CHROME, markers(marker("a", ...JARNTORGET), marker("b", ...JARNTORGET)));
-    expect(pair.top).toBe(CHROME.top + 26);
+    expect(pair.top).toBe(CHROME.top + 27);
   });
 });
 
@@ -97,14 +97,14 @@ describe("firstView", () => {
   it("fits trucks across the city inside the padding, the fan's offset and an element's radius", () => {
     const list = [
       marker("a", ...JARNTORGET),
-      marker("b", ...JARNTORGET), // a spot of two: fanned 10 px left and right (`fanOffsets`)
+      marker("b", ...JARNTORGET), // a spot of two: fanned 11 px left and right (`fanOffsets`)
       marker("c", 57.7072, 11.9671),
       marker("d", 57.65, 11.91),
       marker("e", 57.75, 12.03),
     ];
     const view = firstView(markers(...list), PHONE, CHROME);
     expect(view.zoom).toBeLessThan(FIRST_VIEW_MAX_ZOOM);
-    const fan = 10;
+    const fan = 11;
     const edges: number[] = [];
     for (const { entry } of list) {
       const [x, y] = screen(view, PHONE, entry.latitude, entry.longitude);

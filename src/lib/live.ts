@@ -166,11 +166,12 @@ export function diffMarkers(
 
 export type PixelOffset = [number, number];
 
-// The marker is 18 px across (`useMapLibre`'s `createMarkerElement`); neighbours in a fan
-// are at least this far apart, centre to centre, after rounding, so 2 px show between them
-// (the owner's choice, IS #248).
-const FAN_SPACING = 20;
-const FAN_MIN_RADIUS = 10;
+// The marker is 20 px across with its 1 px ink ring (`useMapLibre`'s `createMarkerElement`, IS
+// #574); neighbours in a fan are at least this far apart, centre to centre, after rounding, so
+// 2 px show between them (the owner's choice, IS #248; kept at 22 px for the ring, the owner's
+// call on IS #574). The smallest radius is half of it, two trucks side by side.
+const FAN_SPACING = 22;
+const FAN_MIN_RADIUS = FAN_SPACING / 2;
 
 // Half away from zero, after absorbing float error near .5: `Math.round` rounds -10.5 up to
 // -10, and 21 sin(150°) is 10.500000000000007 where 21 sin(-30°) is -10.5, so a six-truck fan

@@ -1,3 +1,4 @@
+import { useId } from "react";
 import ExternalLink from "@/components/ExternalLink";
 import { freshnessText, hoursText, instagramHandle, statusText, type MarkerEntry } from "@/lib/live";
 import { directionsUrl } from "@/lib/truck-list";
@@ -19,13 +20,13 @@ export default function TruckPopup({ marker, now, onClose }: TruckPopupProps) {
   const { truck } = entry;
 
   const handle = instagramHandle(truck.instagram_handle);
+  const titleId = useId();
 
-  // A non-modal dialog named for its truck: the popup takes focus on its "Stäng" button as it
-  // opens (`useMapLibre`'s `openPopup`), which had no role or name around it; Chrome's
-  // accessibility tree now shows `dialog "<name>" modal: false` (IS #574's browser check).
-  // Escape closes it (`openPopup`).
+  // A non-modal dialog named by its heading, the truck's name, so a screen reader names it when
+  // focus lands on "Stäng" as it opens (`useMapLibre`'s `openPopup`): Chrome's accessibility tree
+  // shows `dialog "<name>" modal: false` (IS #574's browser check). Escape closes it (`openPopup`).
   return (
-    <div role="dialog" aria-label={truck.name} className="relative w-64 rounded-lg border border-line bg-card p-4 text-ink shadow-lg">
+    <div role="dialog" aria-labelledby={titleId} className="relative w-64 rounded-lg border border-line bg-card p-4 text-ink shadow-lg">
       <button
         type="button"
         onClick={onClose}
@@ -35,7 +36,7 @@ export default function TruckPopup({ marker, now, onClose }: TruckPopupProps) {
         ×
       </button>
 
-      <h2 className="pr-8 text-lg font-semibold">{truck.name}</h2>
+      <h2 id={titleId} className="pr-8 text-lg font-semibold">{truck.name}</h2>
 
       {truck.cuisine_type && (
         <p className="text-sm text-muted">{truck.cuisine_type}</p>

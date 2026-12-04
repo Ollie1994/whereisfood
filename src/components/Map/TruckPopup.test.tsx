@@ -26,8 +26,11 @@ const popup = (instagram: string | null) =>
   );
 
 describe("TruckPopup", () => {
-  it("is a dialog named for its truck", () => {
-    expect(popup(null)).toMatch(/^<div role="dialog" aria-label="Tacobilen"/);
+  it("is a dialog named by its heading, the truck's name", () => {
+    const html = popup(null);
+    const id = html.match(/^<div role="dialog" aria-labelledby="([^"]+)"/)?.[1];
+    expect(id).toBeTruthy();
+    expect(html).toContain(`<h2 id="${id}" class="pr-8 text-lg font-semibold">Tacobilen</h2>`);
   });
 
   it("links directions to the truck's coordinates in a new tab, with no referrer", () => {

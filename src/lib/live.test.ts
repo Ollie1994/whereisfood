@@ -335,7 +335,7 @@ describe("fanOffsets", () => {
   });
 
   it("puts two trucks at one spot side by side, in name order whatever the map's order", () => {
-    const expected = new Map([["t2", [-10, 0]], ["t1", [10, 0]]]);
+    const expected = new Map([["t2", [-11, 0]], ["t1", [11, 0]]]);
     expect(fanOffsets(markers(named("t1", "Tacobilen"), named("t2", "Burgarbilen")))).toEqual(expected);
     expect(fanOffsets(markers(named("t2", "Burgarbilen"), named("t1", "Tacobilen")))).toEqual(expected);
   });
@@ -343,34 +343,34 @@ describe("fanOffsets", () => {
   it("orders by Swedish alphabetical order, then by truck id", () => {
     // In Swedish, Ö sorts after Z; "Öl" comes last.
     const three = fanOffsets(markers(named("t1", "Öl"), named("t2", "Zebra"), named("t3", "Apa")));
-    expect(three.get("t3")).toEqual([0, -12]); // first: at the top
+    expect(three.get("t3")).toEqual([0, -13]); // first: at the top
     expect(three.get("t2")![0]).toBeGreaterThan(0); // second: clockwise, right
     expect(three.get("t1")![0]).toBeLessThan(0); // third: left
     const tie = fanOffsets(markers(named("b", "Samma"), named("a", "Samma")));
-    expect(tie.get("a")).toEqual([-10, 0]);
-    expect(tie.get("b")).toEqual([10, 0]);
+    expect(tie.get("a")).toEqual([-11, 0]);
+    expect(tie.get("b")).toEqual([11, 0]);
   });
 
   it("grows the radius only as far as the spacing needs", () => {
-    // Six: the radius 20 that 20 / 2 / sin(30°) gives rounds two neighbours to 19.7 px
-    // apart, so it grows to 21.
+    // Six: the radius 22 that 22 / 2 / sin(30°) gives rounds two neighbours to 21.95 px
+    // apart, so it grows to 23.
     const six = [...fanOffsets(markers(...Array.from({ length: 6 }, (_, i) => named(`t${i}`, `Bil ${i}`)))).values()];
-    expect(six[0]).toEqual([0, -21]);
-    expect(fanOffsets(markers(named("a", "A"), named("b", "B"))).get("a")).toEqual([-10, 0]);
+    expect(six[0]).toEqual([0, -23]);
+    expect(fanOffsets(markers(named("a", "A"), named("b", "B"))).get("a")).toEqual([-11, 0]);
   });
 
-  it("keeps every pair 20 px apart at the smallest radius from 10 that does, for 2 to 12 at a spot", () => {
+  it("keeps every pair 22 px apart at the smallest radius from 11 that does, for 2 to 12 at a spot", () => {
     // Only the search is independent here: the layout copies the code's (left and right for
-    // two; from the top, clockwise, for more; `roundPx`), so it checks the 20 px and the bound
+    // two; from the top, clockwise, for more; `roundPx`), so it checks the 22 px and the bound
     // the search starts at, not the points. The mirror test below checks the points.
     const layout = (n: number, r: number) =>
       Array.from({ length: n }, (_, i) => {
         const a = n === 2 ? Math.PI * (i + 1) : -Math.PI / 2 + (2 * Math.PI * i) / n;
         return [roundPx(r * Math.cos(a)), roundPx(r * Math.sin(a))];
       });
-    const ok = (pts: number[][]) => pts.every((p, i) => pts.every((q, j) => j <= i || apart(p, q) >= 20));
+    const ok = (pts: number[][]) => pts.every((p, i) => pts.every((q, j) => j <= i || apart(p, q) >= 22));
     for (let n = 2; n <= 12; n++) {
-      let r = 10;
+      let r = 11;
       while (!ok(layout(n, r))) r++;
       const list = Array.from({ length: n }, (_, i) => named(`t${String(i).padStart(2, "0")}`, `Bil ${String(i).padStart(2, "0")}`));
       expect([...fanOffsets(markers(...list)).values()]).toEqual(layout(n, r));
@@ -418,8 +418,8 @@ describe("fanOffsets", () => {
     expect(offsets.get("t3")).toEqual([0, 0]);
     expect(offsets.get("t4")).toEqual([0, 0]);
     expect(offsets.get("t5")).toEqual([0, 0]);
-    expect(offsets.get("t2")).toEqual([-10, 0]);
-    expect(offsets.get("t1")).toEqual([10, 0]);
+    expect(offsets.get("t2")).toEqual([-11, 0]);
+    expect(offsets.get("t1")).toEqual([11, 0]);
   });
 });
 
@@ -459,26 +459,26 @@ describe("planMarkers", () => {
 
   it("does nothing on a tick: no change, no moves, no live offset read", () => {
     const shown = markers(at("a", "A"), at("b", "B"));
-    const live = offsetsOf(["a", [-10, 0]], ["b", [10, 0]]);
+    const live = offsetsOf(["a", [-11, 0]], ["b", [11, 0]]);
     expect(planMarkers(shown, markers(at("a", "A"), at("b", "B")), live)).toEqual({ add: [], update: [], remove: [], move: [] });
     expect(live.calls).toBe(0);
   });
 
   it("builds a truck joining a spot with its offset and moves the one already there", () => {
     const plan = planMarkers(markers(at("t", "Tacobilen")), markers(at("t", "Tacobilen"), at("b", "Burgarbilen")), offsetsOf(["t", [0, 0]]));
-    expect(plan.add.map(([m, offset]) => [m.entry.truck.id, offset])).toEqual([["b", [-10, 0]]]);
-    expect(plan.move).toEqual([["t", [10, 0]]]);
+    expect(plan.add.map(([m, offset]) => [m.entry.truck.id, offset])).toEqual([["b", [-11, 0]]]);
+    expect(plan.move).toEqual([["t", [11, 0]]]);
   });
 
   it("moves nothing on a status change at a fanned spot", () => {
     const later: MarkerEntry = { ...at("t", "Tacobilen"), status: "later" };
-    const plan = planMarkers(markers(later, at("b", "Burgarbilen")), markers(at("t", "Tacobilen"), at("b", "Burgarbilen")), offsetsOf(["t", [10, 0]], ["b", [-10, 0]]));
+    const plan = planMarkers(markers(later, at("b", "Burgarbilen")), markers(at("t", "Tacobilen"), at("b", "Burgarbilen")), offsetsOf(["t", [11, 0]], ["b", [-11, 0]]));
     expect(plan.update.map((m) => m.entry.truck.id)).toEqual(["t"]);
     expect(plan.move).toEqual([]);
   });
 
   it("moves the one left behind back to the spot when the other leaves", () => {
-    const plan = planMarkers(markers(at("t", "Tacobilen"), at("b", "Burgarbilen")), markers(at("t", "Tacobilen")), offsetsOf(["t", [10, 0]], ["b", [-10, 0]]));
+    const plan = planMarkers(markers(at("t", "Tacobilen"), at("b", "Burgarbilen")), markers(at("t", "Tacobilen")), offsetsOf(["t", [11, 0]], ["b", [-11, 0]]));
     expect(plan.remove).toEqual(["b"]);
     expect(plan.move).toEqual([["t", [0, 0]]]);
   });
@@ -490,16 +490,16 @@ describe("planMarkers", () => {
       offsetsOf(["t", [0, 0]], ["b", [0, 0]]),
     );
     expect(plan.update.map((m) => m.entry.truck.id)).toEqual(["b"]);
-    expect(new Map(plan.move)).toEqual(new Map([["t", [10, 0]], ["b", [-10, 0]]]));
+    expect(new Map(plan.move)).toEqual(new Map([["t", [11, 0]], ["b", [-11, 0]]]));
   });
 
   it("swaps a fan when a rename re-sorts it, with nobody joining or leaving", () => {
     const plan = planMarkers(
       markers(at("a", "Ankan"), at("b", "Björnen")),
       markers(at("a", "Örat"), at("b", "Björnen")),
-      offsetsOf(["a", [-10, 0]], ["b", [10, 0]]),
+      offsetsOf(["a", [-11, 0]], ["b", [11, 0]]),
     );
-    expect(new Map(plan.move)).toEqual(new Map([["a", [10, 0]], ["b", [-10, 0]]]));
+    expect(new Map(plan.move)).toEqual(new Map([["a", [11, 0]], ["b", [-11, 0]]]));
   });
 });
 

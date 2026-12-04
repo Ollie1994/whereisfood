@@ -71,10 +71,10 @@ function styleMarkerElement(el: HTMLElement, marker: MarkerEntry) {
 // (IS #574): the markers and cluster icons come before MapLibre's zoom buttons in tab order,
 // since its control container follows the canvas container that holds them; the focused
 // canvas zooms with + and - and pans with the arrows (MapLibre's `KeyboardHandler`), so the
-// order stays (the owner's call); at 18 px a marker is under WCAG 2.5.8's 24 px, under its "Equivalent"
-// exception, since the list's row does the same; and a focused marker or icon under the floating
-// "Karta | Lista" toggle can be hidden by it (WCAG 2.4.11), which the first view pads for but a
-// pan doesn't.
+// order stays (the owner's call); a marker's 18 px box (the ring is a shadow, which takes no
+// taps) is under WCAG 2.5.8's 24 px, under its "Equivalent" exception, since the list's row does
+// the same; and a focused marker or icon under the floating "Karta | Lista" toggle can be hidden
+// by it (WCAG 2.4.11), which the first view pads for but a pan doesn't.
 function createMarkerElement(marker: MarkerEntry): HTMLDivElement {
   const el = document.createElement("div");
   el.setAttribute("role", "button");
@@ -141,7 +141,8 @@ function openPopup(map: maplibregl.Map, layer: MarkerLayer, truckId: TruckId) {
   });
   const open: OpenPopup = { truckId, popup, root };
   // Escape inside the popup closes it, as "Stäng" does, and focus goes back to the marker (the
-  // `close` handler below; IS #574).
+  // `close` handler below), seen in IS #574's browser check; no test runs it, since the unit
+  // project has no DOM (`vitest.config.ts`).
   content.addEventListener("keydown", (event) => {
     if (event.key === "Escape") popup.remove();
   });
