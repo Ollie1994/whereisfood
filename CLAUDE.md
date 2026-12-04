@@ -3,7 +3,7 @@
 Full project reference: `.claude/context/project-context.md`
 Read it at the start of any non-trivial task.
 
-**Current phase plan: `.claude/plans/phase-11-map.md`.**
+**Current phase plan: none (the last one: `.claude/plans/phase-11-map.md`).**
 
 While that line names no plan (between phases, after a reconciliation and before the
 next plan's step 0), the reconciled `project-context.md` is current and wins over the
@@ -391,7 +391,7 @@ said otherwise: Phase 4 plan decision #14.
   history silently (Phase 5 plan decision #7)
 - `starts_at` and `ends_at` are both required; a human always knows the end time
 
-**Trucks not yet told** (between phases, IS #540)
+**Trucks not yet told** (Phase 11 plan #7, IS #540)
 - No list of trucks not yet told is kept, in a file, the repo, an issue or anywhere else: a truck
   is told and entered the same day its posts are read, or nothing is kept (`RUNBOOK.md`, "Telling
   a new truck", step 1, which says why). Research that names trucks, an agent's included, stays in
@@ -496,7 +496,7 @@ doesn't cover:
   from `main` to `dev` counts its run against `main` (IS #356's review). Open a PR fresh
   against the branch it merges into, don't retarget it, and re-run only its newest run.
 
-**Which branches go into `main`** (between phases, IS #493). A PR into `main` comes only from
+**Which branches go into `main`** (Phase 11 plan #9, IS #493). A PR into `main` comes only from
 this repository's `dev` (a release, `RUNBOOK.md`'s "A release"), from a `probe/…` branch closed
 unmerged (a required check's probe, below, or a probe of the rulesets, as PRs #355 and #360
 were), or as the fix for a vulnerability deployed in production, from a branch off `main`, its PR
@@ -669,7 +669,7 @@ diff and a `PR #n / IS #n` to point at.
   is public from the push of its branch. The issue, the round records and the process-log rows are
   written when the advisory is published.
 
-**What goes where** (between phases, IS #264): `README.md` shows off the project and holds
+**What goes where** (Phase 11 plan #1, IS #264): `README.md` shows off the project and holds
 no how-to; setting it up, locally and on the hosted projects, and checking that setup
 (`SETUP.md`'s "The hosted Security Advisor" and "Checking the CDN cache"), is `SETUP.md`;
 operating it, an operating step's own advisor run included, is `RUNBOOK.md`.
