@@ -694,9 +694,12 @@ helpers in `src/lib/live.ts`, `clusters.ts`, `first-view.ts` and `truck-list.ts`
    opens its popup and an icon zooms in ("3 foodtruckar, zooma in").
 5. `clusterMarkers` groups the markers at the floored zoom, and `diffClusters` (its singles
    through `planMarkers`) computes which markers and icons to add, update, move or remove;
-   `useMapLibre` applies only that, regrouping on each new `markers` (every poll, and every
-   30 s tick, which gives `markers` anew: IS #595) and when the floored zoom changes, not every
-   frame of a pinch: the map is never fully re-rendered (Phase 6 #14).
+   `useMapLibre` applies only that, regrouping on new `markers` (a poll or a tick that changes a
+   marker: `useLocations` keeps an equal set, `sameMarkers`) and when the floored zoom changes,
+   once per whole zoom crossed, so not every frame of a pinch. New `markers` wait while the map
+   moves, and a touch gesture's zoom for its `moveend`; a wheel's or an animation's zoom, and a
+   `resize`, regroup mid-move (IS #595; the deferral's limits are `useMapLibre`'s). The map is
+   never fully re-rendered (Phase 6 #14).
 6. The popup, a dialog named for the truck and closed by "Stäng" or Escape: the truck's name,
    its kind of food, the place (no line when `label` is null, Phase 6 #13), whether it is
    open, its hours (naming the day of a start that isn't today and of an end on another day
@@ -746,9 +749,9 @@ not with trucks. In the order they would be hit:
 - **Not placed in that order, the grouping is cubic in the trucks** below zoom 14
   (`clusterMarkers`, Phase 11 #15, #20): under 1 ms at 30 trucks, 5 ms at 100, 33 ms at 200
   and 270 ms at 400, timed under Vitest on the developer's machine (`clusters.ts`' header, the
-  PR for #572); a phone is untimed. It runs on each 30 s tick, since a tick gives `markers`
-  anew, each new poll and each change of the floored zoom; a tick mid-pinch regrouping is
-  IS #595's. No fix is chosen.
+  PR for #572); a phone is untimed. It runs on each poll or 30 s tick that changes a marker and each
+  change of the floored zoom, once per whole zoom crossed, a wheel's or an animation's mid-move
+  (IS #595). No fix is chosen.
 - Outside the code: one admin entering every entry by hand, a Gothenburg-only tile
   file, Swedish-only text.
 
