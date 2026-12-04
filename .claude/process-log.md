@@ -1390,6 +1390,9 @@ Old rows that point at them are now pointing there: "see note" (rows 14, 15, 17,
 | 1096 | 2026-12-04 | PR #590 / IS #575 | `process-log` | `/code-review` round 1 on #590, full, found 2 (2 nits); all applied. **Row 1095, written without re-reading the comment I had just edited, named only D and E's "Järntorget" as the setup's wrong spot, but F's "Lindholmen" wasn't a known spot's name either (the edit history shows both changed); the PR summary and #575's result comment left F out too.** Also: round 1 judged row 1095's Cause `imprecise-claim`, not `unverified-assumption`. | `code-review` r1 on PR #590, full | `pre-merge` | `unverified-assumption` | Row 1095's Miss names F too, and round 1 set its Cause to `imprecise-claim`; the PR summary and #575's result comment edited to name both. |
 | 1097 | 2026-12-04 | PR #590 / IS #575 | `process-log` | `/code-review` round 2 on #590, scoped to round 1's fixes, found 3 (3 nits); all applied. **Round 1 moved row 1095's Cause to `imprecise-claim` while its Miss still told an unchecked source, `unverified-assumption`, and round 1's own row 1096 took `imprecise-claim` for an omission.** Also: row 1095's widened sentence made F's wrong name a cause of the fan's problem. | `code-review` r2 on PR #590, scoped to `302470f..630e848` | `pre-merge` | `overcorrection` | Row 1095's Cause back to `unverified-assumption`, its Miss leading with the posted setup acted on, the fan and F split; row 1096's Cause `unverified-assumption`, its account of round 1 kept. |
 | 1098 | 2026-12-04 | PR #590 / IS #575 | `process-log` | `/code-review` round 3 on #590, full, the last, found 3 (3 nits); all applied. **The PR's title, opening and "What changed" still described one row, 1095, after rounds 1 and 2 added rows 1096 and 1097.** Also: row 1096's Miss named no assumption for its Cause; it stated round 1's view of row 1095's Cause as the log's current one. | `code-review` r3 on PR #590, full | `pre-merge` | `manual-drift` | The title, opening and "What changed" name rows 1095 to 1098; row 1096's Miss names the comment not re-read, and puts round 1's Cause call as that round's judgement. No defect in what runs, so no further round. |
+| 1099 | 2026-12-04 | PR #592 / IS #576 | `process-log` | `/code-review` round 1 on #592, full, found 10 (1 important, 9 nits); all applied, one after the owner's call. **The retrospective took the claims grep's hits for the whole class "a check's result written before it ran", 962 and 968, and left out 1030, found by reading the output of the run it cited, so the owner declined the records listing on an undercount.** Also: the claims grep's hits; "twice" against three examples, copied into #591; 920 and 936 called unchecked; 962 and 968 filed under #513; the 27's label; 974's count; whose overcorrection; "narrowed"; the new action's candidate. | `code-review` r1 on PR #592, full | `pre-merge` | `unverified-assumption` | 1030 added, the class five times; the owner kept the call. The grep's real hits; "three times" here and in #591; Phase 10's split; 962 and 968 as item 4's; 24 and 3; "five more left"; 1097's wording; "reverted"; adapted from #576's second. |
+| 1100 | 2026-12-04 | PR #592 / IS #576 | `process-log` | `/code-review` round 2 on #592, scoped to round 1's fixes, found 9 (2 important, 7 nits); all applied. **Round 1's fix still undercounted the class: 978, a round record written from memory and read for item 1, is its sixth row; and it set 1030 apart as found after posting, as 962 and 968 were too.** Also: row 1099 nine of its ten and no assumption named; the 24's label; "made" and "missed" for rounds that found the errors; #576's "prose" dropped; the listing not flagging 1030; 1035 classed on no record. | `code-review` r2 on PR #592, scoped to `0c254e1..ea0d17e` | `pre-merge` | `overcorrection` | 978 added, six times; 1030 told apart by reading its run's output; row 1099 names the grep taken for the class and its tenth finding; the label; "found in"; the quote whole; which rows the listing flags; 1035's making unrecorded. The owner's call holds. |
+| 1101 | 2026-12-04 | PR #592 / IS #576 | `process-log` | `/code-review` round 3 on #592, full, the last, found 6 (2 important, 4 nits); all applied, one after the owner's call. **The check-result class was undercounted a third time (963, found by review, and 819's two cases), and "checks that couldn't fail" fell from 7 to 3 on a grep that missed 994, 1039 and 1045, compared with Phase 10's floor as if exact.** Also: round 2's corrected evidence recorded as the owner's call unasked; a reflow that joined two paragraphs; 15 "as built" notes for 14; the summary without the round rows. | `code-review` r3 on PR #592, full | `pre-merge` | `incomplete-guard` | 963 added, seven rows and eight cases; six checks, a floor; the owner asked again, the call kept; the blank line; 14 with the grep named; "What changed" names rows 1099–1101. No defect in what runs, so no further round. |
 
 ---
 
@@ -3110,3 +3113,228 @@ of its merge, grepped for the four names case-insensitively). The owner took non
 ### Follow-ups
 
 - #513: `post-body.mjs --closes`. In #467's `Blocked by`.
+
+## Phase 11 retrospective (2026-12-04, #576)
+
+**Rows counted: 962–1098 (137 rows).** The range runs from the Phase 10 retrospective's own
+rows (962–967, PR #514) to the last row written before this retrospective started (1098, PR
+#590, 2026-12-04). Row 1099 onward belong to the next range, this retrospective's own rows
+included.
+What the rows came from:
+- **Rows 962–1035, Phase 10's closing steps and the work between the phases:**
+  - the retrospective (PR #514, 962–967), its follow-up #513 (PR #515, 968–973) and the
+    reconciliation #467 (PR #516, 974–978, and 1011, found later);
+  - issues outside any milestone: #264, #518, #519, #525, #523, #502, #527, #532, #537, #540,
+    #542, #493 and #549 (PRs #520–#550, 979–1034, but 1011);
+  - 1035, the tiles' bounds, found on production's map (→ IS #551).
+- **Rows 1036–1047, the scope draft and the Phase 11 plan** (PRs #558, #560 and #562).
+- **Rows 1048–1098, Phase 11's steps** (PRs #578–#590, IS #563–#575).
+
+```bash
+bash scripts/process-log.sh tally 9 962 1098    # Cause
+bash scripts/process-log.sh tally 7 962 1098    # Caught by
+bash scripts/process-log.sh tally 8 962 1098    # Escaped
+```
+
+### By `Cause`
+
+| Cause | Rows | Share | Phase 10 (793–961) |
+|---|---|---|---|
+| `overcorrection` | 43 | 31% | 54 (32%) |
+| `incomplete-guard` | 37 | 27% | 45 (27%) |
+| `unverified-assumption` | 30 | 22% | 31 (18%) |
+| `imprecise-claim` | 13 | 9% | 29 (17%) |
+| `gate-skipped` | 10 | 7% | 7 (4%) |
+| `manual-drift` | 3 | 2% | 2 (1%) |
+| `stale-doc` | 1 | 1% | 0 (0%) |
+| `missing-gate` | 0 | 0% | 1 (1%) |
+
+The two parts:
+- **Rows 962–1047 (`tally 9 962 1047`, 86 rows):** `overcorrection` 27, `incomplete-guard` 27,
+  `unverified-assumption` 16, `imprecise-claim` 7, `gate-skipped` 7, `manual-drift` 2.
+- **Rows 1048–1098 (`tally 9 1048 1098`, 51 rows):** `overcorrection` 16,
+  `unverified-assumption` 14, `incomplete-guard` 10, `imprecise-claim` 6, `gate-skipped` 3,
+  `stale-doc` 1, `manual-drift` 1.
+
+### By `Caught by`
+
+`tally 7` grouped all 137 rows:
+
+| Group | Rows | Phase 10 |
+|---|---|---|
+| `code-review` | 122 | 147 |
+| `self` | 13 | 20 |
+| `user` | 2 | 2 |
+
+**`Escaped`:**
+
+| Escaped | Rows |
+|---|---|
+| `pre-merge` | 132 |
+| `pre-commit` | 3 (1048, 1072, 1094) |
+| `merged` | 1 (1011) |
+| `production` | 1 (1035) |
+
+Two rows passed merge, both `self` or `user`, neither found by a review:
+- **1011** (`manual-drift`): round 4 on #516 wrote two dated statements naming the release #517
+  as still to come; once #517 shipped, both were stale. Found by `self` reading where the project
+  stood; reworded so they don't go stale at a release (#537).
+- **1035** (`imprecise-claim`): `project-context.md` said deploys read tiles cut to `geo.ts`' box,
+  but the file's header read a smaller box, so production's map went grey near the edges and at
+  Amundön. Found by the owner's screenshot of production. Phase 11's step 1 (#563) re-cut the
+  tiles to the box, checked the new header locally and on R2, and holds the map to the box
+  (`maxBounds`). It is the class of Phase 10's four rows past merge (884, 915, 920, 936), claims
+  about a hosted service or an account's settings (two made without a check on the real thing, two
+  with one that stopped short); how 1035's claim was made isn't recorded. Phase 10 offered
+  `hosted:` lines in `claims.sh` for that class, and they weren't taken; they would not have
+  flagged 1035, whose claim was written before the range.
+
+The escape-character class (806's) came back twice, and existing gates caught it both times
+before anything was stored: 1072, a `\b` turned into U+0008 in a test file (the test failed;
+`tracked-text.test.mjs` would have failed it too), and 1094, the same in a PR body (`post-body.mjs`
+refused it). No row in the range records such a character stored.
+
+### Review rounds
+
+122 rounds, 756 findings, on 32 PRs. The Phase 6 retrospective's round script, run with
+`first=962 last=1098`, read a round, a scope and a count from every one of the 122
+`code-review` rows.
+
+| Round | Rounds | Findings | Per round | Headline `overcorrection` |
+|---|---|---|---|---|
+| r1 | 32 | 204 | 6.4 | 0 |
+| r2 | 32 | 187 | 5.8 | 22 |
+| r3 | 31 | 184 | 5.9 | 4 |
+| r4 | 21 | 129 | 6.1 | 14 |
+| r5 | 5 | 42 | 8.4 | 2 |
+| r6 | 1 | 10 | 10.0 | 1 |
+
+- **Rounds found fewer.** 6.2 findings a round, against 7.4 in Phase 10. 14 of the 122 rounds
+  found exactly 10 (Phase 10: 29 of 147), and none found more.
+- **A scoped round's headline is still mostly the last round's fixes.** 43 of the 90 rounds
+  after a first review have `overcorrection` as their headline (Phase 10: 50 of 108): 38 of the
+  56 scoped rounds and 5 of the 34 later full rounds. Scoped and later full rounds found about the
+  same, 6.2 and 6.0 a round.
+- **Some PRs' rounds ran down.** Each PR's last round found 1 to 10: 1 on two PRs (#538, #583),
+  2 on one, 3 on six, 4 on two, 5 on three, 6 on nine, 7 on three, 8 on two, 9 on two and 10 on
+  two. In Phase 10 no PR's last round found fewer than 3.
+- **Rounds per PR held:** 3.8 (122 over 32), as in Phase 10.
+
+### The Phase 10 retrospective's actions
+
+The Phase 10 retrospective kept the eight actions before it and added `post-body.mjs --closes`
+(#513). The owner's call, 2026-12-04, on the evidence below, was to keep all nine unchanged.
+
+**1. The fix sweep and `scripts/sweep.sh` (#200). Keep, unchanged.**
+- **The copy grep** (the Phase 6 retrospective's) matches 22 of the 137 rows (16%), down from
+  20%: 972, 979, 980, 990, 999, 1007, 1011, 1025, 1031, 1036, 1037, 1040, 1041, 1049, 1051, 1053,
+  1054, 1065, 1071, 1073, 1090 and 1098.
+- **Sweep misses.** A grep of the Miss cells for `sweep|swept` finds 8 rows, each read. A sweep
+  missed a copy, a sibling or a place in 6, all found by review (Phase 10: 9 of 169):
+  - 974: one README sentence on Production's variables fixed, five more left;
+  - 979: the open issue bodies (#308, #406, #518), and two checklist rows hidden by a grep's
+    output cut at 200 characters;
+  - 988: "Restoring"'s bare push, a sibling of the guarded blocks;
+  - 989: #519's Non-goals;
+  - 1037: SETUP's "it was cut that way";
+  - 1051: RUNBOOK's private-vulnerability reset, a sibling.
+
+  983 names "a sweep before round 1" as an overclaim in README, and 978 a round record written
+  from memory; neither is a sweep miss. 6 of 137 (4%) against Phase 10's 9 of 169 (5%), a floor.
+
+**2. Negative controls and the "Failure modes" field (#170). Keep, unchanged.**
+- **The share held.** `incomplete-guard` is 37 of 137 (27%), as in Phase 10; 27 of the 37 are in
+  rows 962–1047: 24 in Phase 10's closing steps and the work between the phases
+  (`tally 9 962 1035`), and 3 in the scope draft and the plan (1039, 1041, 1046).
+- **Checks that couldn't fail.** The Phase 8 retrospective's grep, with Phase 10's addition
+  (`can.t show|showed nothing`), matches 4 rows, each read. Three are such checks:
+  - 973, two of #515's assertions;
+  - 1053, `MAP_LOCALE`'s test copying the literals it checked;
+  - 1084, a cluster-position test.
+
+  963 is the Phase 10 retrospective miscounting such rows (803, 808, 810), not a new check.
+  Read in other words, three more record such checks: 994 (`curl` checks that pass with the old
+  tile file too), 1039 (an acceptance grep that passed with both mentions stale) and 1045 (a test
+  that can't tell the two cases). So 6, a floor; Phase 10's 7 was a floor too.
+
+**3. `scripts/process-log.sh check`. Keep, unchanged.** A grep of the Miss cells for
+`process-log.sh`, `` `check` ``, `` `add` `` and "without waiting" finds no row. The log passes
+`check` as this section is written (exit 0).
+
+**4. The claims check, with the probe words (#200). Keep, unchanged.**
+- **The share fell again.** `imprecise-claim` went from 29 of 169 (17%) to 13 of 137 (9%).
+- **Rows that name it** (a grep of the Miss cells for `claims check|claims.sh`, 4 hits, each
+  read):
+  - 968, `self`: the check's counts written before they were read, found by re-running it;
+  - 967, `self`: its `closing:` lines read on the body before round 1 only, so the later round
+    records' closing forms went unread (item 7);
+  - 970: a sibling's line counting behind its `closing:` lines (#515's work);
+  - 963: the Phase 10 retrospective leaving 935 out of the check's catches.
+- **968's class, a check's result written before the check ran or without reading its output,**
+  has three more rows the grep doesn't match: 962 ("none in the body", the check named only in its
+  `Caught by`), 978 (a round record's severities written from memory, not from the review's
+  list) and 1030 (`git grep` "lists no file", written in the command that ran the grep). Each was
+  found by `self` after its text was posted: 962 and 968 by running the check again, 978 and 1030
+  by reading the output already there. 963 is the class too, found by review: the Phase 10
+  retrospective's counts written from grep hits it hadn't read whole. With 819 (twice, as Phase
+  10 counted it) and 958: seven rows, eight cases; none past merge.
+
+**5. `Caught by` groups, with #421's round form. Keep, unchanged.** `tally 7` grouped all 137
+rows, and the round script read every `code-review` row's round, scope and count from its cells.
+
+**6. The round ceiling: full, scoped, full (#260, PR #262). Keep, unchanged.**
+- **PRs past it.** 5 of the 32 PRs had rounds past it (Phase 10: 7 of 39): #515 (round 5, 973),
+  #526 (round 5, 994), #531 (round 5, 1006), #541 (round 5, 1019) and #562 (rounds 5 and 6,
+  1046 and 1047).
+- **What those rounds found,** by each row's headline:
+  - in code or steps that would have run: 973 (`post-body.mjs` refusing valid bodies, which
+    would block every PR), 994 (a cache check that never reloaded the page), 1006 (a file of
+    accounts that let a line go while a truck was still listed), 1046 and 1047 (the plan's
+    dependencies, wrong a third time, and a zoom cap and padding that ignored `maxBounds`);
+  - in rule wording: 1019.
+- **At the other end:** #590, one process-log row, took the full ceiling at the owner's call and
+  its three rounds added three rows (1096–1098), one, 1097, an `overcorrection`: round 1 changed
+  row 1095's Cause and round 2 reversed it.
+
+**7. The closing-keyword check (#368, PR #371). Keep, unchanged.** A grep of the Miss cells for
+`closed|closing|closes` finds 13 rows, each read. 967 is the class: #514's round records quoted
+closing forms, and GitHub linked three issues to close on merge (all already closed), read from
+`closingIssuesReferences` before the merge. 962 and 968 are item 4's class, matched on another
+word; the other hits in 962–973 are about #513's spec and build (PRs #514 and #515); 977 and 1071
+are about other closing.
+
+**8. The posting helper, `scripts/post-body.mjs` (#403). Keep, unchanged.** It refused 1094's
+U+0008 before posting. No text-posting row is labelled `merged`.
+
+**9. `post-body.mjs --closes` (#513, PR #515). Keep, unchanged.** Since PR #515 merged, no row
+records a closing keyword in a PR body. #515's rounds 3 to 5 each found new cases in its naming
+check (971–973), round 5 bodies it refused though valid; the owner's call there reverted it to
+round 2's rule, any closing match to a listed number counting as naming it.
+
+### New actions
+
+**1. A plan states its steps' dependencies once, in a "Needs" table that `/create-issues` turns
+into each issue's "Blocked by" (#591).** The Phase 11 plan's dependency prose was wrong in four of
+#562's six rounds (1044 to 1047), three times right after the round before had changed them, each
+found by the next round: in round 4, step 6 made independent of step 5 by round 3's fix (1045); in
+round 5, step 7's need of step 5 (1046); in round 6, step 4's of step 3 (1047). The issues'
+"Blocked by", the copy that gated the work, records no miss in 1048–1098. `/create-milestone` gets
+a `| Step | Needs |` table as the one statement, and `/create-issues`' Step 5 a check that each
+issue's "Blocked by" matches it. The owner's call, 2026-12-04. It is adapted from the second of
+the two candidates #576 names, which would let the issues' "Blocked by" carry the dependencies
+"instead of the plan's prose": here the plan's prose gives way to one table, from which the
+issues' copy is derived. The first, capping a plan's detail at what its steps need, is advice, not
+a mechanism, though the Phase 11 plan gained 14 "as built" notes over its 28 commits
+(`grep -i "as built"` finds 15; one is step 12's "rewrites Part 1 for the map as built").
+
+**Offered and not taken: a `claims.sh` listing of record lines that give a check's result.** It
+would list each added line stating a count, "none" or "no other copy", to be matched to output that
+ran. The class is item 4's, seven rows and eight cases, none past merge. As described, the
+listing would flag 962's "none" and 968's and 963's counts, not 978's severities or 1030's "lists
+no file"; and it couldn't tell whether a line's check ran, as `claims.sh`'s probe words don't. Not
+taken, on my recommendation, the owner agreeing (2026-12-04) on four cases, again after round 1 on
+PR #592 found 1030, and again after round 3 on the count above (rounds 2 and 3 added 978 and 963).
+
+### Follow-ups
+
+- #591: the "Needs" table. In #577's `Blocked by`.
