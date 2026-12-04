@@ -30,7 +30,7 @@ export function firstViewChrome(rem: number): Padding {
 }
 
 // Half the cluster icon (`CLUSTER_ICON_SIZE`, 32 px), the larger of the elements a view can
-// show (a marker is 20 px with its ring, `useMapLibre`'s `createMarkerElement`), so an
+// show (a marker is drawn 20 px across, `useMapLibre`'s `createMarkerElement`), so an
 // element's edge, not only its centre, stays inside the padding (the owner's call on PR #588).
 const ELEMENT_RADIUS = CLUSTER_ICON_SIZE / 2;
 

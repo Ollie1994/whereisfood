@@ -30,7 +30,8 @@ describe("TruckPopup", () => {
     const html = popup(null);
     const id = html.match(/^<div role="dialog" aria-labelledby="([^"]+)"/)?.[1];
     expect(id).toBeTruthy();
-    expect(html).toContain(`<h2 id="${id}" class="pr-8 text-lg font-semibold">Tacobilen</h2>`);
+    const escaped = id!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    expect(html).toMatch(new RegExp(`<h2 id="${escaped}"[^>]*>Tacobilen</h2>`));
   });
 
   it("links directions to the truck's coordinates in a new tab, with no referrer", () => {

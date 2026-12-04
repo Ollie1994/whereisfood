@@ -86,7 +86,9 @@ function createMarkerElement(marker: MarkerEntry): HTMLDivElement {
   // A 1 px ink ring outside the marker, for WCAG 1.4.11's 3:1 against the basemap: against the
   // light flavour's fill and line colours (land, water, parks, buildings, roads, rail, borders;
   // not its label text), saffron and white measured 1.0 to 2.2:1, ink at least 7.8:1 (IS #574's
-  // PR's table; the ring is the owner's call there).
+  // PR's table; the ring is the owner's call there). So a marker is drawn 20 px across on its
+  // 18 px box, which alone takes taps; `live.ts`' `FAN_SPACING` and `first-view.ts`'
+  // `ELEMENT_RADIUS` comment count on the 20 px.
   el.style.boxShadow = "0 0 0 1px var(--ink), 0 1px 4px rgba(0, 0, 0, 0.4)";
   el.style.cursor = "pointer";
   styleMarkerElement(el, marker);
