@@ -1392,6 +1392,7 @@ Old rows that point at them are now pointing there: "see note" (rows 14, 15, 17,
 | 1098 | 2026-12-04 | PR #590 / IS #575 | `process-log` | `/code-review` round 3 on #590, full, the last, found 3 (3 nits); all applied. **The PR's title, opening and "What changed" still described one row, 1095, after rounds 1 and 2 added rows 1096 and 1097.** Also: row 1096's Miss named no assumption for its Cause; it stated round 1's view of row 1095's Cause as the log's current one. | `code-review` r3 on PR #590, full | `pre-merge` | `manual-drift` | The title, opening and "What changed" name rows 1095 to 1098; row 1096's Miss names the comment not re-read, and puts round 1's Cause call as that round's judgement. No defect in what runs, so no further round. |
 | 1099 | 2026-12-04 | PR #592 / IS #576 | `process-log` | `/code-review` round 1 on #592, full, found 10 (1 important, 9 nits); all applied, one after the owner's call. **The retrospective took the claims grep's hits for the whole class "a check's result written before it ran", 962 and 968, and left out 1030, found by reading the output of the run it cited, so the owner declined the records listing on an undercount.** Also: the claims grep's hits; "twice" against three examples, copied into #591; 920 and 936 called unchecked; 962 and 968 filed under #513; the 27's label; 974's count; whose overcorrection; "narrowed"; the new action's candidate. | `code-review` r1 on PR #592, full | `pre-merge` | `unverified-assumption` | 1030 added, the class five times; the owner kept the call. The grep's real hits; "three times" here and in #591; Phase 10's split; 962 and 968 as item 4's; 24 and 3; "five more left"; 1097's wording; "reverted"; adapted from #576's second. |
 | 1100 | 2026-12-04 | PR #592 / IS #576 | `process-log` | `/code-review` round 2 on #592, scoped to round 1's fixes, found 9 (2 important, 7 nits); all applied. **Round 1's fix still undercounted the class: 978, a round record written from memory and read for item 1, is its sixth row; and it set 1030 apart as found after posting, as 962 and 968 were too.** Also: row 1099 nine of its ten and no assumption named; the 24's label; "made" and "missed" for rounds that found the errors; #576's "prose" dropped; the listing not flagging 1030; 1035 classed on no record. | `code-review` r2 on PR #592, scoped to `0c254e1..ea0d17e` | `pre-merge` | `overcorrection` | 978 added, six times; 1030 told apart by reading its run's output; row 1099 names the grep taken for the class and its tenth finding; the label; "found in"; the quote whole; which rows the listing flags; 1035's making unrecorded. The owner's call holds. |
+| 1101 | 2026-12-04 | PR #592 / IS #576 | `process-log` | `/code-review` round 3 on #592, full, the last, found 6 (2 important, 4 nits); all applied, one after the owner's call. **The check-result class was undercounted a third time (963, found by review, and 819's two cases), and "checks that couldn't fail" fell from 7 to 3 on a grep that missed 994, 1039 and 1045, compared with Phase 10's floor as if exact.** Also: round 2's corrected evidence recorded as the owner's call unasked; a reflow that joined two paragraphs; 15 "as built" notes for 14; the summary without the round rows. | `code-review` r3 on PR #592, full | `pre-merge` | `incomplete-guard` | 963 added, seven rows and eight cases; six checks, a floor; the owner asked again, the call kept; the blank line; 14 with the grep named; "What changed" names rows 1099–1101. No defect in what runs, so no further round. |
 
 ---
 
@@ -3252,7 +3253,9 @@ The Phase 10 retrospective kept the eight actions before it and added `post-body
   - 1084, a cluster-position test.
 
   963 is the Phase 10 retrospective miscounting such rows (803, 808, 810), not a new check.
-  Phase 10 had 7.
+  Read in other words, three more record such checks: 994 (`curl` checks that pass with the old
+  tile file too), 1039 (an acceptance grep that passed with both mentions stale) and 1045 (a test
+  that can't tell the two cases). So 6, a floor; Phase 10's 7 was a floor too.
 
 **3. `scripts/process-log.sh check`. Keep, unchanged.** A grep of the Miss cells for
 `process-log.sh`, `` `check` ``, `` `add` `` and "without waiting" finds no row. The log passes
@@ -3272,7 +3275,9 @@ The Phase 10 retrospective kept the eight actions before it and added `post-body
   `Caught by`), 978 (a round record's severities written from memory, not from the review's
   list) and 1030 (`git grep` "lists no file", written in the command that ran the grep). Each was
   found by `self` after its text was posted: 962 and 968 by running the check again, 978 and 1030
-  by reading the output already there. With 819 and 958, six times; none past merge.
+  by reading the output already there. 963 is the class too, found by review: the Phase 10
+  retrospective's counts written from grep hits it hadn't read whole. With 819 (twice, as Phase
+  10 counted it) and 958: seven rows, eight cases; none past merge.
 
 **5. `Caught by` groups, with #421's round form. Keep, unchanged.** `tally 7` grouped all 137
 rows, and the round script read every `code-review` row's round, scope and count from its cells.
@@ -3319,14 +3324,16 @@ issue's "Blocked by" matches it. The owner's call, 2026-12-04. It is adapted fro
 the two candidates #576 names, which would let the issues' "Blocked by" carry the dependencies
 "instead of the plan's prose": here the plan's prose gives way to one table, from which the
 issues' copy is derived. The first, capping a plan's detail at what its steps need, is advice, not
-a mechanism, though the Phase 11 plan gained 15 "as built" notes over its 28 commits. 
+a mechanism, though the Phase 11 plan gained 14 "as built" notes over its 28 commits
+(`grep -i "as built"` finds 15; one is step 12's "rewrites Part 1 for the map as built").
+
 **Offered and not taken: a `claims.sh` listing of record lines that give a check's result.** It
 would list each added line stating a count, "none" or "no other copy", to be matched to output that
-ran. The class is item 4's, six times, none past merge. As described, the listing would flag 962's
-"none" and 968's counts, not 978's severities or 1030's "lists no file"; and it couldn't tell
-whether a line's check ran, as `claims.sh`'s probe words don't. Not taken, on my recommendation,
-the owner agreeing (2026-12-04), and again after round 1 on PR #592 found 1030, which this
-paragraph first left out; round 2 added 978.
+ran. The class is item 4's, seven rows and eight cases, none past merge. As described, the
+listing would flag 962's "none" and 968's and 963's counts, not 978's severities or 1030's "lists
+no file"; and it couldn't tell whether a line's check ran, as `claims.sh`'s probe words don't. Not
+taken, on my recommendation, the owner agreeing (2026-12-04) on four cases, again after round 1 on
+PR #592 found 1030, and again after round 3 on the count above (rounds 2 and 3 added 978 and 963).
 
 ### Follow-ups
 
