@@ -297,7 +297,7 @@ with no error (PR #167 round 5). The rule is `CLAUDE.md`'s ("db layer").
 
 | Module | What it is | Used again in |
 |---|---|---|
-| `src/lib/live.ts` | the `/api/live` contract (`LiveEntry`, `LiveResponse`) and its guards (`isLiveEntry`, `isLiveResponse`), and the map's pure helpers: `todaysEntries`, `markerFor`, `compareTrucks`, `fanOffsets` (#248's fan at a shared spot) and `planMarkers` (over `diffMarkers`, with the fan's offsets and moves), and the popup's and notice's text (+ test) | the server and the client both (Part 2, "Read path"); `clusters.ts`' `diffClusters` plans its singles through `planMarkers` (Phase 11 #20); `truck-list.ts` (`compareTrucks` and the texts); `first-view.ts` (`fanOffsets`) |
+| `src/lib/live.ts` | the `/api/live` contract (`LiveEntry`, `LiveResponse`) and its guards (`isLiveEntry`, `isLiveResponse`), and the map's pure helpers: `todaysEntries`, `markerFor`, `compareTrucks`, `fanOffsets` (#248's fan at a shared spot) and `planMarkers` (over `diffMarkers`, with the fan's offsets and moves), and the popup's and notice's text (+ test) | the server and the client both (Part 2, "Read path"); `clusters.ts`' `diffClusters` plans its singles through `planMarkers` (Phase 11 #20); `truck-list.ts` (`compareTrucks`, `startsAtMs` and the popup's texts); `first-view.ts` (`fanOffsets`) |
 | `src/lib/live-loader.ts` | `createLiveLoader`: the fetch rules (supersede, timeout, failure), unit-tested without a DOM (+ test) | `useLocations` |
 | `src/lib/services/live.ts` | `getLiveMap`, the first service: the window, the `is_active` filter, the entries built field by field | `/api/live` |
 | `src/app/api/live/route.ts` | `GET /api/live`: the service's result with `Cache-Control` (+ test) | every poll |
@@ -611,8 +611,7 @@ powers the checklist, "recent places" and proof of value to trucks.
 
 ## Read path: `GET /api/live` (built in Phases 6 and 11)
 
-What Phase 6 built, and why, with Phase 11's client additions (the clusters, the first view,
-the list); the reasons are the Phase 6 plan's numbered decisions, cited as "Phase 6 #n", its
+What Phase 6 built, and why, with Phase 11's client additions; the reasons are the Phase 6 plan's numbered decisions, cited as "Phase 6 #n", its
 answered open decisions, and the Phase 11 plan's, cited as "Phase 11 #n". The rules are `CLAUDE.md`'s
 ("`/api/live`", "UI Rules").
 
@@ -704,10 +703,10 @@ helpers in `src/lib/live.ts`, `clusters.ts`, `first-view.ts` and `truck-list.ts`
    5), "Vägbeskrivning" (Phase 11 #19) and the Instagram link. Components never read the
    clock: `now` reaches the popup as a prop (Phase 6 #15).
 7. The view: the first good answer fits it to today's markers, at most zoom 14, unless a
-   gesture or a list tap has placed it (`first-view.ts`); with none, Göteborg at zoom 13. The
+   gesture, a cluster icon or a list tap has placed it (`first-view.ts`); with none, Göteborg at zoom 13. The
    list (`truck-list.ts`' `listRows`) shows every truck with an entry today, the open ones
    first, then by start time (Phase 11 #14), or "Inga foodtruckar i listan just nu" with none
-   (`LIST_EMPTY`, through `listNoticeText`; #21's text for the list, approved on #569); a
+   (`LIST_EMPTY`, through `listNoticeText`; Phase 11 #21's text for the list, approved on #569); a
    row's tap shows the truck on the map with its popup open (`focusTruck`, at zoom 14 for a
    clustered truck).
 
@@ -741,12 +740,14 @@ not with trucks. In the order they would be hit:
   HTML markers, keeps that rule and cuts how many are drawn below zoom 14 (Phase 11 #15, #20).
   The further fix, if that isn't enough: a GeoJSON source with clustering, which changes
   `CLAUDE.md`'s HTML-marker rule.
-- **The grouping is cubic in the trucks** (`clusterMarkers`, run on each new poll and each change
-  of the floored zoom): under 1 ms at 30 trucks, 5 ms at 100, 33 ms at 200 and 270 ms at 400,
-  timed under Vitest on the developer's machine (`clusters.ts`' header, the PR for #572); a
-  phone is untimed, so where this falls in the order is unknown. No fix is chosen.
 - **One time zone** (`Europe/Stockholm`, `stockholm.ts`'s `TZ`, PR #238). Fix: a time
   zone per entry.
+- **Not placed in that order, the grouping is cubic in the trucks** below zoom 14
+  (`clusterMarkers`, Phase 11 #15, #20): under 1 ms at 30 trucks, 5 ms at 100, 33 ms at 200
+  and 270 ms at 400, timed under Vitest on the developer's machine (`clusters.ts`' header, the
+  PR for #572); a phone is untimed. It runs on each 30 s tick, since a tick gives `markers`
+  anew, each new poll and each change of the floored zoom; a tick mid-pinch regrouping is
+  IS #595's. No fix is chosen.
 - Outside the code: one admin entering every entry by hand, a Gothenburg-only tile
   file, Swedish-only text.
 
@@ -1180,7 +1181,7 @@ says.
 | Phase 6 #9, #10, #11, #17, #20 | The read path's server: the `is_active` filter in the service, the first service, entries built field by field, no segment config on the route, a row failing `isLiveEntry` dropped | Part 2 "Read path" (server); `CLAUDE.md` "`/api/live`" (no segment config, the column list) |
 | Phase 6 #12, #14, #15, #16, #21; open decisions 5–8 | The map's behaviour: one marker per truck (or one counted icon where trucks crowd below the split zoom, Phase 11 #15 and #20 below), a pure marker diff, the clock only in hooks, a failed poll keeping the last good markers with a notice, the popup's hours and freshness text, the empty state, two marker states | `CLAUDE.md` "UI Rules" (#12, #16, open decision 5); Part 2 "Read path" (client) |
 | Phase 6 #18 | The preview database is a separate, disposable free project, with preview keys only; production has its own project, new in Phase 10 (IS #458), in an organization of its own | Part 2's Phase map (Phase 10 row); "Pricing" ("Supabase Free"); `SETUP.md` "Production" |
-| Phase 6 #22 | The read path's scaling limits are known and written down, with their fixes and the first trigger; nothing is built for them yet | Part 2 "Read path" ("Scaling limits") |
+| Phase 6 #22 | The read path's scaling limits are known and written down, with their fixes where one is chosen and the first trigger; nothing is built for them yet. Phase 11 added the grouping's cost (the PR for #572) | Part 2 "Read path" ("Scaling limits") |
 | Phase 6 #23 (PR #201) | The Phase 6 retrospective's calls: `scripts/sweep.sh` (IS #200); the review-row level and limit rule retired (from row 422 a review row records neither, and a count may have been cut by the default limit); no action on row 325's repeats | `CLAUDE.md` "Review rounds"; the log's "Columns" ("What one row is") |
 | Phase 6 #24 | Dependabot alert #7 (`minimatch` before 11.0.1, dev only) dismissed, its advisory in alert #8 since 2026-11-07 and kept dismissed (#299); revisit if `npm audit --omit=dev` lists it or a lint run takes glob patterns from outside the repo | Part 1 "Versions" |
 | Phase 6 open decisions 1, 3, 4, 9, 10, 11 | The preview setup: the bucket's `r2.dev` URL, the newer Supabase keys in the old variable names, Stockholm for both regions, `onFail: "error"` and `engines.node: "26.x"`, the CORS pattern, Deployment Protection with a bypass secret | `SETUP.md` "Map tiles on R2", "Hosted preview database", "Preview deploys"; `CLAUDE.md` "Dependencies" (open decision 9) |
@@ -1266,7 +1267,7 @@ says.
 | Phase 11 #16 (PR #562) | The tiles and both maps' `maxBounds` are one box, `GOTHENBURG_BBOX`: what can be entered is what is drawn and where the map goes, so no pin sits on grey; no second, tighter view box | Part 1 "Map tiles"; `src/lib/map-setup.ts` (`mapBounds`); `SETUP.md` "2. Get the map tiles" |
 | Phase 11 #17 (PR #562) | Rotation and pitch are off on both maps, by touch, mouse and keyboard, with no compass to reset them | `src/lib/map-setup.ts` (`createBaseMap`) |
 | Phase 11 #19 (PR #562) | "Vägbeskrivning" is Google Maps' universal directions link to the truck's coordinates, in a new tab with `rel="noopener noreferrer"`, so the app reads no location and Google gets not even the site's origin | `src/lib/truck-list.ts` (`directionsUrl`); `src/components/ExternalLink.tsx` |
-| Phase 11 #21 (PR #562 round 3) | The empty map says "Inga foodtruckar på kartan just nu", true on a day with nothing entered and once every entry has ended, since `/api/live` and `todaysEntries` drop ended entries; the failure text says "foodtruckar" too, and the list's empty text is the same with "i listan" (`LIST_EMPTY`, approved on #569) | `src/lib/live.ts` (`noticeText`); `src/lib/truck-list.ts` (`LIST_EMPTY`) |
+| Phase 11 #21 (PR #562); IS #569 (the list's text) | The empty map says "Inga foodtruckar på kartan just nu", true on a day with nothing entered and once every entry has ended, since `/api/live` and `todaysEntries` drop ended entries; the failure text says "foodtruckar" too, and the list's empty text is the same with "i listan" (`LIST_EMPTY`, approved on #569) | `src/lib/live.ts` (`noticeText`); `src/lib/truck-list.ts` (`LIST_EMPTY`) |
 | IS #576 (PR #592), IS #591 (PR #593) | The Phase 11 retrospective's calls: the Phase 10 retrospective's nine actions kept; one new action, a plan stating its steps' dependencies once, in a Needs table that `/create-issues` reads for each issue's "Blocked by" by two rules, an earlier part of a split step checked by the first alone, a stated limit (#591); a `claims.sh` listing of record lines giving a check's result offered and not taken | `.claude/commands/create-milestone.md` and `create-issues.md`; the process log's Phase 11 retrospective |
 | **between phases**, 2026-12-01, IS #551 (Phase 12), for Phase 12 | Phase 12 · Data entry, scoped at its step 0 from the owner's notes on real mornings in production during Phase 11, which need trucks told and entered while it runs; without notes, the draft's candidates stand and each issue times its own change first: #256's time pickers, "same as last week", fewer taps from the checklist, #529, and a timed walkthrough against "under ~10 seconds" | Part 2's Phase map (Phase 12 row); the draft |
 | **between phases**, 2026-12-01, IS #551 (Phase 13), for Phase 13 | Phase 13 · Prep starts right after Phase 12, with no trigger (Q5), behind the gate. The IS #551 (Phase 14) row replaces the IS #373 (Phase 11) row, and this row takes its custom domain: the app's custom domain on Vercel, its origin in R2's CORS rule, and Supabase Auth's Site and Redirect URLs; the tiles' custom domain on R2, with `NEXT_PUBLIC_PMTILES_URL` and the CSP's tiles host following (one domain with the tiles on a subdomain, Claude's suggestion, left to the plan); HSTS; link previews; `robots` and a sitemap; the create-next-app files in `public/` (with RUNBOOK's and SETUP's notes naming `vercel.svg`). A free external uptime monitor on `/api/live` (Q3): Vercel's alerts need Pro and Observability Plus and are anomaly alerts, not uptime checks; the plan picks the service by the draft's criteria, on the vendor's own pages | Part 2's Phase map (Phase 13 row); "Pricing and upgrade triggers"; Part 1 "Map tiles"; the draft |
