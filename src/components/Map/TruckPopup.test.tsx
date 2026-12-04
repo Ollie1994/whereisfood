@@ -30,8 +30,9 @@ describe("TruckPopup", () => {
     const html = popup(null);
     // The root element's opening tag, its attributes in any order.
     const root = html.match(/^<div\b[^>]*>/)?.[0] ?? "";
-    expect(root).toMatch(/\brole="dialog"/);
-    const id = root.match(/\baria-labelledby="([^"]+)"/)?.[1];
+    // Whitespace before each name: `\b` would also match `data-role` (a hyphen is a boundary).
+    expect(root).toMatch(/\srole="dialog"/);
+    const id = root.match(/\saria-labelledby="([^"]+)"/)?.[1];
     expect(id).toBeTruthy();
     const escaped = id!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     expect(html).toMatch(new RegExp(`<h2 id="${escaped}"[^>]*>Tacobilen</h2>`));

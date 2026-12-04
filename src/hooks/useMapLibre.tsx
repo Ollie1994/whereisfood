@@ -428,10 +428,13 @@ export function useMapLibre(
     // closes an open popup, as "Stäng" does; from inside it, focus goes back to the marker (the
     // popup's `close` handler). The whole box, not the popup alone: MapLibre appends the popup to
     // the map's container (`maplibre-gl-dev.mjs` 6.11.2, line 29796), after the control
-    // container (line 27415), so Shift+Tab from "Stäng" reaches "Zooma ut", not the marker, and a
-    // Tab past its last link leaves the map, with the popup still open: a limit (IS #574). Seen
-    // in IS #574's browser check; no test runs it, since the unit project has no DOM
-    // (`vitest.config.ts`).
+    // container (line 27415), so Shift+Tab from "Stäng" reaches the controls, the attribution's
+    // "Visa eller dölj källor" (or its links, when wide) before the zoom buttons, not the marker,
+    // and a Tab past its last link leaves the map, with the popup still open: a limit (IS #574;
+    // that order is Chrome's accessibility tree in the owner's screenshot on PR #589). Escape
+    // from inside the popup, from outside it after Shift+Tab, and from the canvas or a marker was
+    // seen in the owner's check after round 3 on PR #589; no test runs it, since the unit project
+    // has no DOM (`vitest.config.ts`).
     const box = created.getContainer();
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeOpenPopup(layer);
