@@ -82,8 +82,9 @@ function createMarkerElement(marker: MarkerEntry): HTMLDivElement {
   el.style.height = "18px";
   el.style.borderRadius = "50%";
   el.style.boxSizing = "border-box";
-  // A 1 px ink ring outside the marker, for WCAG 1.4.11's 3:1 against the basemap: saffron and
-  // white measured 1.0 to 2.0:1 against the light flavour's colours, ink at least 7.8:1 (IS #574's
+  // A 1 px ink ring outside the marker, for WCAG 1.4.11's 3:1 against the basemap: against the
+  // light flavour's fill and line colours (land, water, parks, buildings, roads, rail, borders;
+  // not its label text), saffron and white measured 1.0 to 2.2:1, ink at least 7.8:1 (IS #574's
   // PR's table; the ring is the owner's call there).
   el.style.boxShadow = "0 0 0 1px var(--ink), 0 1px 4px rgba(0, 0, 0, 0.4)";
   el.style.cursor = "pointer";
