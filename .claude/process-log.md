@@ -3212,7 +3212,7 @@ refused it). No row in the range records such a character stored.
   56 scoped rounds and 5 of the 34 later full rounds. Scoped and later full rounds found about the
   same, 6.2 and 6.0 a round.
 - **Some PRs' rounds ran down.** Each PR's last round found 1 to 10: 1 on two PRs (#538, #583),
-  2 on one, 3 on seven, 4 on two, 5 on two, 6 on nine, 7 on three, 8 on two, 9 on two and 10 on
+  2 on one, 3 on six, 4 on two, 5 on three, 6 on nine, 7 on three, 8 on two, 9 on two and 10 on
   two. In Phase 10 no PR's last round found fewer than 3.
 - **Rounds per PR held:** 3.8 (122 over 32), as in Phase 10.
 
