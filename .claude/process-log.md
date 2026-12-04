@@ -3110,3 +3110,210 @@ of its merge, grepped for the four names case-insensitively). The owner took non
 ### Follow-ups
 
 - #513: `post-body.mjs --closes`. In #467's `Blocked by`.
+
+## Phase 11 retrospective (2026-12-04, #576)
+
+**Rows counted: 962–1098 (137 rows).** The range runs from the Phase 10 retrospective's own
+rows (962–967, PR #514) to the last row written before this retrospective started (1098, PR
+#590, 2026-12-04). Row 1099 onward belong to the next range, this retrospective's own rows
+included.
+What the rows came from:
+- **Rows 962–1035, Phase 10's closing steps and the work between the phases:**
+  - the retrospective (PR #514, 962–967), its follow-up #513 (PR #515, 968–973) and the
+    reconciliation #467 (PR #516, 974–978, and 1011, found later);
+  - issues outside any milestone: #264, #518, #519, #525, #523, #502, #527, #532, #537, #540,
+    #542, #493 and #549 (PRs #520–#550, 979–1034, but 1011);
+  - 1035, the tiles' bounds, found on production's map (→ IS #551).
+- **Rows 1036–1047, the scope draft and the Phase 11 plan** (PRs #558, #560 and #562).
+- **Rows 1048–1098, Phase 11's steps** (PRs #578–#590, IS #563–#575).
+
+```bash
+bash scripts/process-log.sh tally 9 962 1098    # Cause
+bash scripts/process-log.sh tally 7 962 1098    # Caught by
+bash scripts/process-log.sh tally 8 962 1098    # Escaped
+```
+
+### By `Cause`
+
+| Cause | Rows | Share | Phase 10 (793–961) |
+|---|---|---|---|
+| `overcorrection` | 43 | 31% | 54 (32%) |
+| `incomplete-guard` | 37 | 27% | 45 (27%) |
+| `unverified-assumption` | 30 | 22% | 31 (18%) |
+| `imprecise-claim` | 13 | 9% | 29 (17%) |
+| `gate-skipped` | 10 | 7% | 7 (4%) |
+| `manual-drift` | 3 | 2% | 2 (1%) |
+| `stale-doc` | 1 | 1% | 0 (0%) |
+| `missing-gate` | 0 | 0% | 1 (1%) |
+
+The two parts:
+- **Rows 962–1047 (`tally 9 962 1047`, 86 rows):** `overcorrection` 27, `incomplete-guard` 27,
+  `unverified-assumption` 16, `imprecise-claim` 7, `gate-skipped` 7, `manual-drift` 2.
+- **Rows 1048–1098 (`tally 9 1048 1098`, 51 rows):** `overcorrection` 16,
+  `unverified-assumption` 14, `incomplete-guard` 10, `imprecise-claim` 6, `gate-skipped` 3,
+  `stale-doc` 1, `manual-drift` 1.
+
+### By `Caught by`
+
+`tally 7` grouped all 137 rows:
+
+| Group | Rows | Phase 10 |
+|---|---|---|
+| `code-review` | 122 | 147 |
+| `self` | 13 | 20 |
+| `user` | 2 | 2 |
+
+**`Escaped`:**
+
+| Escaped | Rows |
+|---|---|
+| `pre-merge` | 132 |
+| `pre-commit` | 3 (1048, 1072, 1094) |
+| `merged` | 1 (1011) |
+| `production` | 1 (1035) |
+
+Two rows passed merge, both `self` or `user`, neither found by a review:
+- **1011** (`manual-drift`): round 4 on #516 wrote two dated statements naming the release #517
+  as still to come; once #517 shipped, both were stale. Found by `self` reading where the project
+  stood; reworded so they don't go stale at a release (#537).
+- **1035** (`imprecise-claim`): `project-context.md` said deploys read tiles cut to `geo.ts`'
+  box, but the file's header read a smaller box, so production's map went grey near the edges and
+  at Amundön. Found by the owner's screenshot of production. Phase 11's step 1 (#563) re-cut the
+  tiles to the box, checked the new header locally and on R2, and holds the map to the box
+  (`maxBounds`). It is the hosted-claim class of Phase 10's four rows past merge (884, 915, 920,
+  936): a statement about a hosted thing, made without reading it. Phase 10 offered `hosted:`
+  lines in `claims.sh` for that class, and they weren't taken; they would not have flagged 1035,
+  whose claim was written before the range.
+
+The escape-character class (806's) came back twice, and existing gates caught it both times
+before anything was stored: 1072, a `\b` turned into U+0008 in a test file (the test failed;
+`tracked-text.test.mjs` would have failed it too), and 1094, the same in a PR body (`post-body.mjs`
+refused it). No row in the range records such a character stored.
+
+### Review rounds
+
+122 rounds, 756 findings, on 32 PRs. The Phase 6 retrospective's round script, run with
+`first=962 last=1098`, read a round, a scope and a count from every one of the 122
+`code-review` rows.
+
+| Round | Rounds | Findings | Per round | Headline `overcorrection` |
+|---|---|---|---|---|
+| r1 | 32 | 204 | 6.4 | 0 |
+| r2 | 32 | 187 | 5.8 | 22 |
+| r3 | 31 | 184 | 5.9 | 4 |
+| r4 | 21 | 129 | 6.1 | 14 |
+| r5 | 5 | 42 | 8.4 | 2 |
+| r6 | 1 | 10 | 10.0 | 1 |
+
+- **Rounds found fewer.** 6.2 findings a round, against 7.4 in Phase 10. 14 of the 122 rounds
+  found exactly 10 (Phase 10: 29 of 147), and none found more.
+- **A scoped round's headline is still mostly the last round's fixes.** 43 of the 90 rounds
+  after a first review have `overcorrection` as their headline (Phase 10: 50 of 108): 38 of the
+  56 scoped rounds and 5 of the 34 later full rounds. Scoped and later full rounds found about the
+  same, 6.2 and 6.0 a round.
+- **Some PRs' rounds ran down.** Each PR's last round found 1 to 10: 1 on two PRs (#538, #583),
+  2 on one, 3 on seven, 4 on two, 5 on two, 6 on nine, 7 on three, 8 on two, 9 on two and 10 on
+  two. In Phase 10 no PR's last round found fewer than 3.
+- **Rounds per PR held:** 3.8 (122 over 32), as in Phase 10.
+
+### The Phase 10 retrospective's actions
+
+The Phase 10 retrospective kept the eight actions before it and added `post-body.mjs --closes`
+(#513). The owner's call, 2026-12-04, on the evidence below, was to keep all nine unchanged.
+
+**1. The fix sweep and `scripts/sweep.sh` (#200). Keep, unchanged.**
+- **The copy grep** (the Phase 6 retrospective's) matches 22 of the 137 rows (16%), down from
+  20%: 972, 979, 980, 990, 999, 1007, 1011, 1025, 1031, 1036, 1037, 1040, 1041, 1049, 1051, 1053,
+  1054, 1065, 1071, 1073, 1090 and 1098.
+- **Sweep misses.** A grep of the Miss cells for `sweep|swept` finds 8 rows, each read. A sweep
+  missed a copy, a sibling or a place in 6, all found by review (Phase 10: 9 of 169):
+  - 974: five README sentences on Production's variables, one fixed;
+  - 979: the open issue bodies (#308, #406, #518), and two checklist rows hidden by a grep's
+    output cut at 200 characters;
+  - 988: "Restoring"'s bare push, a sibling of the guarded blocks;
+  - 989: #519's Non-goals;
+  - 1037: SETUP's "it was cut that way";
+  - 1051: RUNBOOK's private-vulnerability reset, a sibling.
+
+  983 names "a sweep before round 1" as an overclaim in README, and 978 a round record written
+  from memory; neither is a sweep miss. 6 of 137 (4%) against Phase 10's 9 of 169 (5%), a floor.
+
+**2. Negative controls and the "Failure modes" field (#170). Keep, unchanged.**
+- **The share held.** `incomplete-guard` is 37 of 137 (27%), as in Phase 10; 27 of the 37 are in
+  rows 962–1047, the procedures and scripts between the phases.
+- **Checks that couldn't fail.** The Phase 8 retrospective's grep, with Phase 10's addition
+  (`can.t show|showed nothing`), matches 4 rows, each read. Three are such checks:
+  - 973, two of #515's assertions;
+  - 1053, `MAP_LOCALE`'s test copying the literals it checked;
+  - 1084, a cluster-position test.
+
+  963 is the Phase 10 retrospective miscounting such rows (803, 808, 810), not a new check.
+  Phase 10 had 7.
+
+**3. `scripts/process-log.sh check`. Keep, unchanged.** A grep of the Miss cells for `process-log.sh`,
+`` `check` ``, `` `add` `` and "without waiting" finds no row. The log passes `check` as this
+section is written (exit 0).
+
+**4. The claims check, with the probe words (#200). Keep, unchanged.**
+- **The share fell again.** `imprecise-claim` went from 29 of 169 (17%) to 13 of 137 (9%).
+- **Rows that name it** (a grep for `claims check|claims.sh`, 4 hits, each read):
+  - 962 and 968, `self`: a check's result written before the check ran, found by re-running
+    it; the class of 819 and 958, a third and fourth time;
+  - 967, `self`: its `closing:` lines read on the body before round 1 only, so the later round
+    records' closing forms went unread (item 7);
+  - 970: a sibling's line counting behind its `closing:` lines (#515's work).
+
+**5. `Caught by` groups, with #421's round form. Keep, unchanged.** `tally 7` grouped all 137 rows, and
+the round script read every `code-review` row's round, scope and count from its cells.
+
+**6. The round ceiling: full, scoped, full (#260, PR #262). Keep, unchanged.**
+- **PRs past it.** 5 of the 32 PRs had rounds past it (Phase 10: 7 of 39): #515 (round 5, 973),
+  #526 (round 5, 994), #531 (round 5, 1006), #541 (round 5, 1019) and #562 (rounds 5 and 6,
+  1046 and 1047).
+- **What those rounds found,** by each row's headline:
+  - in code or steps that would have run: 973 (`post-body.mjs` refusing valid bodies, which
+    would block every PR), 994 (a cache check that never reloaded the page), 1006 (a file of
+    accounts that let a line go while a truck was still listed), 1046 and 1047 (the plan's
+    dependencies, wrong a third time, and a zoom cap and padding that ignored `maxBounds`);
+  - in rule wording: 1019.
+- **At the other end:** #590, one process-log row, took the full ceiling at the owner's call and
+  its three rounds added three rows (1096–1098), one an `overcorrection` that reversed round 1's
+  Cause for row 1095.
+
+**7. The closing-keyword check (#368, PR #371). Keep, unchanged.** A grep of the Miss cells for
+`closed|closing|closes` finds 13 rows, each read. 967 is the class: #514's round records quoted
+closing forms, and GitHub linked three issues to close on merge (all already closed), read from
+`closingIssuesReferences` before the merge. The other hits in 962–973 are about #513's spec and
+build (PRs #514 and #515); 977 and 1071 are about other closing.
+
+**8. The posting helper, `scripts/post-body.mjs` (#403). Keep, unchanged.** It refused 1094's U+0008
+before posting. No text-posting row is labelled `merged`.
+
+**9. `post-body.mjs --closes` (#513, PR #515). Keep, unchanged.** Since PR #515 merged, no row records a closing
+keyword in a PR body. #515's rounds 3 to 5 each found new cases in its naming check (971–973),
+round 5 bodies it refused though valid; the owner's call there narrowed it to any closing match
+to a listed number.
+
+### New actions
+
+**1. A plan states its steps' dependencies once, in a "Needs" table that `/create-issues` turns
+into each issue's "Blocked by" (#591).** The Phase 11 plan's dependency prose was wrong in four of
+#562's six rounds (1044 to 1047), twice right after the round before had fixed it: step 6 made
+independent of step 5 in round 4 (1045), step 7's need of step 5 in round 5 (1046), step 4's of
+step 3 in round 6 (1047). The issues' "Blocked by", the copy that gated the work, records no miss
+in 1048–1098. `/create-milestone` gets a `| Step | Needs |` table as the one statement, and
+`/create-issues`' Step 5 a check that each issue's "Blocked by" matches it. The owner's call,
+2026-12-04. This is the second of the two candidates #576 names; the first, capping a plan's
+detail at what its steps need, is advice, not a mechanism, though the Phase 11 plan gained 15
+"as built" notes over its 28 commits.
+
+**Offered and not taken: a `claims.sh` listing of record lines that give a check's result.** It
+would list each added line stating a count, "none" or "no other copy", to be matched to output that
+ran. The class is 962 and 968, a check's result written before the check ran (with 819 and 958,
+four times); both were found by `self` before merge, re-running the check. It would list lines
+but couldn't tell whether their check ran, as `claims.sh`'s probe words don't. Not taken,
+on my recommendation, the owner agreeing (2026-12-04).
+
+### Follow-ups
+
+- #591: the "Needs" table. In #577's `Blocked by`.
