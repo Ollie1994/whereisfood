@@ -39,7 +39,7 @@ type OpenPopup = { truckId: TruckId; popup: maplibregl.Popup; root: Root };
 // set once the view is no longer the map's first: by the first view, a visitor's gesture that
 // moves it, or `focusTruck`; after it no first view applies. `firstViewPending` is set while the
 // first view waits for its frame. `pending` holds new `markers` that came while the map moved,
-// applied at its `moveend` (IS #595).
+// applied at its `moveend`, or first by `focusTruck`; the first view fits it if set (IS #595).
 type MarkerLayer = {
   map: maplibregl.Map | null;
   live: Map<TruckId, maplibregl.Marker>;
@@ -310,7 +310,8 @@ function elementOf(layer: MarkerLayer, truckId: TruckId): HTMLElement | undefine
 }
 
 // Groups `markers` at the map's floored zoom and changes only the elements `diffClusters` names
-// (CLAUDE.md, UI Rules). Called by the marker effect on new data, and by the map's `zoom` and
+// (CLAUDE.md, UI Rules). Called by the marker effect on new data (while the map is still), by the
+// `moveend` listener and `focusTruck` for data that waited (`pending`), and by the map's `zoom` and
 // `resize` events when the floored zoom changes, so a zoom regroups once per whole zoom it
 // crosses, not every frame, and a pinch once the map stops moving (the listeners). Returns
 // the singles updated, for the popup. Focus on an element that goes moves to what now shows its
@@ -589,12 +590,15 @@ export function useMapLibre(
     const layer = layerRef.current;
     const map = layer.map;
     if (!map) return;
-    // Markers waiting for a `moveend` are applied first: a list tap comes with the map hidden
-    // under the list, so no finger is on it.
+    // Markers waiting for a `moveend` are applied first, and an open popup whose truck they
+    // change is rendered with them. `focusTruck` is called from a list row's click
+    // (`useMapMode`'s `showTruck`), which the list, opaque over the map, received, not the map.
     if (layer.pending) {
       const next = layer.pending;
       layer.pending = null;
-      applyLayout(map, layer, next);
+      const update = applyLayout(map, layer, next);
+      const openTruck = layer.open?.truckId;
+      if (update.some((marker) => marker.entry.truck.id === openTruck)) renderOpenPopup(layer);
     }
     const entry = layer.shown.get(truckId);
     if (!entry) return;

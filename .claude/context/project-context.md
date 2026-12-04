@@ -694,12 +694,12 @@ helpers in `src/lib/live.ts`, `clusters.ts`, `first-view.ts` and `truck-list.ts`
    opens its popup and an icon zooms in ("3 foodtruckar, zooma in").
 5. `clusterMarkers` groups the markers at the floored zoom, and `diffClusters` (its singles
    through `planMarkers`) computes which markers and icons to add, update, move or remove;
-   `useMapLibre` applies only that, regrouping on new `markers` (a poll or a tick that changes
-   a marker: `useLocations` keeps an equal set, `sameMarkers`) and when the floored zoom
-   changes, once per whole zoom crossed, so not every frame of a pinch. New `markers` wait while
-   the map moves, and a touch gesture's zoom for its `moveend`; a wheel's or an animation's
-   zoom regroups mid-move (IS #595; the deferral's limits are `useMapLibre`'s). The map is never
-   fully re-rendered (Phase 6 #14).
+   `useMapLibre` applies only that, regrouping on new `markers` (a poll or a tick that changes a
+   marker: `useLocations` keeps an equal set, `sameMarkers`) and when the floored zoom changes,
+   once per whole zoom crossed, so not every frame of a pinch. New `markers` wait while the map
+   moves, and a touch gesture's zoom for its `moveend`; a wheel's or an animation's zoom, and a
+   `resize`, regroup mid-move (IS #595; the deferral's limits are `useMapLibre`'s). The map is
+   never fully re-rendered (Phase 6 #14).
 6. The popup, a dialog named for the truck and closed by "Stäng" or Escape: the truck's name,
    its kind of food, the place (no line when `label` is null, Phase 6 #13), whether it is
    open, its hours (naming the day of a start that isn't today and of an end on another day
