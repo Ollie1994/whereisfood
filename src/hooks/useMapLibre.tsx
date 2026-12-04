@@ -560,8 +560,8 @@ export function useMapLibre(
     // the map moves (`isMoving()`), new `markers` wait in `pending` for its `moveend` (the init
     // effect's listener; its limits are there). A limit: meanwhile an open popup renders the
     // markers drawn, with the new `now`, so its status can lag the list and the notice until the
-    // map stops moving (its `moveend`). No test runs this path: the unit project has no DOM (`vitest.config.ts`); IS
-    // #595's PR saw it in the browser.
+    // map stops moving (its `moveend`). No test runs this path: the unit project has no DOM
+    // (`vitest.config.ts`); IS #595's PR saw it in the browser.
     const moving = current.isMoving();
     let update: MarkerEntry[] = [];
     if (moving) {
