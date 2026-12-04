@@ -33,8 +33,8 @@ After all questions are answered, produce the plan doc. Then ask the user if the
 
 6. **What are the steps, in order, and what does each one need?**
    (First the steps: each names the file and function worked on. Then, for each step,
-   which earlier steps must be done before it, and why. The needs become the plan's
-   `| Step | Needs |` table, its one statement of the steps' dependencies.)
+   which earlier steps it needs directly, and why. The needs become the plan's
+   `| Step | Needs | Why |` table, its one statement of the steps' dependencies.)
    Don't ask about the plan's **closing steps**; the Output Format adds them.
 
 7. **Why are the key decisions being made this way?**
@@ -68,17 +68,19 @@ Save the plan to `.claude/plans/phase-<N>-<short-name>.md` using this structure:
 <first, always: step 0, this plan file, and CLAUDE.md's bold "Current phase plan" line
 naming it, where between phases it reads `none (the last one: <path>)`; only that
 line changes>
-<ordered list — each step names the file and function being worked on. Nothing in the plan
-outside the table below, neither a step's text nor prose around the steps, states which of
-steps 1 to n needs which; the closing steps are exempt, since the procedure gives their
-blocking in their own text>
+<ordered list — each step names the file and function being worked on. Nothing else in
+this section, neither a step's text nor prose around the steps, states which of steps 1
+to n needs which; the closing steps are exempt, since the procedure gives their blocking
+in their own text. A Rationale decision may say why the order is so, pointing to the
+table rather than restating it>
 <then, always: the closing steps of the milestone-retrospective procedure in
 `.claude/process-log.md` ("How to use it"), as that procedure orders them>
-<last, a `| Step | Needs |` table: one row per step from 1 to the last before the closing
-steps, naming the earlier steps it needs (or "none") and why, in a few words. It is the
-plan's one statement of its steps' dependencies, which `/create-issues` turns into each
-issue's "Blocked by" (the Phase 11 retrospective, #591); the closing steps are blocked as
-that procedure says, not by the table.>
+<last, a table headed `| Step | Needs | Why |`: one row per step from 1 to the last before
+the closing steps, naming the earlier steps it needs directly (or "none"; a step reached
+through them is needed too) and why, in a few words. It is the plan's one statement of
+its steps' dependencies, which `/create-issues` turns into each issue's "Blocked by" (the
+Phase 11 retrospective, #591); the closing steps are blocked as that procedure says, not
+by the table.>
 
 ## Rationale
 <key decisions and why, numbered: one `### #N — <decision>` heading per decision.
