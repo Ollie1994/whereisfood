@@ -31,8 +31,9 @@ After all questions are answered, produce the plan doc. Then ask the user if the
 5. **What functions or components need to be written?**
    (Name each one. For each: what does it do, what layer does it belong to.)
 
-6. **What is the strict order of steps?**
-   (Step 1 must be done before Step 2, etc. Why does this order matter?)
+6. **What does each step need?**
+   (For each step: which earlier steps must be done before it, and why. The answers become
+   the plan's `| Step | Needs |` table, its one statement of the steps' dependencies.)
    Don't ask about the plan's **closing steps**; the Output Format adds them.
 
 7. **Why are the key decisions being made this way?**
@@ -66,9 +67,15 @@ Save the plan to `.claude/plans/phase-<N>-<short-name>.md` using this structure:
 <first, always: step 0, this plan file, and CLAUDE.md's bold "Current phase plan" line
 naming it, where between phases it reads `none (the last one: <path>)`; only that
 line changes>
-<strict ordered list — each step names the file and function being worked on>
+<ordered list — each step names the file and function being worked on; no step's text says
+which other steps it needs or follows: the table below does>
 <then, always: the closing steps of the milestone-retrospective procedure in
 `.claude/process-log.md` ("How to use it"), as that procedure orders them>
+<last, a `| Step | Needs |` table: one row per step from 1 to the last before the closing
+steps, naming the earlier steps it needs (or "none") and why, in a few words. It is the
+plan's one statement of its steps' dependencies, which `/create-issues` turns into each
+issue's "Blocked by" (the Phase 11 retrospective, #591); the closing steps are blocked as
+that procedure says, not by the table.>
 
 ## Rationale
 <key decisions and why, numbered: one `### #N — <decision>` heading per decision.

@@ -135,6 +135,20 @@ Rules for issue breakdown:
 - Include integration tests as a separate issue — they are never trivial
 - Dependencies must be explicit: "Blocked by Issue N" — never implicit.
   Asset / env / external dependencies go under **Prerequisites**, not Blocked by.
+- **Blocked by comes from the plan's `| Step | Needs |` table** (its one statement of
+  dependencies, #591), through Step 2's step-to-issue mapping. Three rules:
+  - an issue's blockers are issues of steps its step needs, or an earlier issue of its own
+    step: never a step its step doesn't need;
+  - a step's last issue waits, directly or through its blockers, for every step its step
+    needs; a blocker already reached through another may be left out;
+  - an earlier issue of a split step may need less than the step (a library function the
+    later part draws), and its mapping answer says so.
+
+  Phase 11's step 8 needed steps 5 and 7 (and step 1, as every step did). Its first issue,
+  #572, a library function, was blocked by #564 (step 1's) alone; its last, #573, by #569
+  (the last of step 5's issues), #571 (step 7's) and #572. A plan written before the table
+  states its dependencies in its steps' prose; read them from there. The closing steps
+  are blocked as the procedure below says, not by the table.
 - **A plan's closing steps become its last issues, ordered and blocked as the
   milestone-retrospective procedure in `.claude/process-log.md` ("How to use it")
   says.** The retrospective issue's body points at that procedure instead of
@@ -172,6 +186,9 @@ repair any issue that is missing a required section or value:
 
 - [ ] Branch, Base / PR target, Labels, Size all present
 - [ ] Blocked by present (issues only); Prerequisites present (assets/env, or "none")
+- [ ] Each issue's Blocked by keeps Step 3's three rules against the plan's
+  `| Step | Needs |` table and the step-to-issue mapping (the closing steps excepted; not
+  for a retrospective's follow-up issues, which have no plan step)
 - [ ] Context present, with the "read CLAUDE.md / project-context.md" line
 - [ ] Reference rules present (or "none")
 - [ ] Contract present (or "none" — never omitted)
