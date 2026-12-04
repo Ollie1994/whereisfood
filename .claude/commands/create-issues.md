@@ -35,7 +35,8 @@ matches, list what is in `.claude/plans/` and stop.
 If the plan's Steps section has no table whose header starts `| Step | Needs |`, ask the
 user whether the plan was written before #591 (Phase 11's plan and earlier were). If not,
 stop: the table is added to the plan first. If so, Step 2's question 1 settles one with
-the user before the mapping.
+the user before the mapping. A limit: that agreed table lives only in this session; an
+issue added to the plan later is checked against a table agreed again.
 
 ---
 
@@ -46,7 +47,7 @@ Ask these one at a time:
 1. **How should the steps in the plan map to issues?**
    For a plan written before #591, first propose a `| Step | Needs | Why |` table read from the plan's prose and let the user agree it; it stands in for the plan's table from here on.
    Walk through each step and ask: should this be one issue, split into smaller issues, or combined with the next step (whole steps only; a split step's parts aren't combined with another step)? Propose a mapping and let the user react.
-   For a split step, also ask what each part before the last waits for: issues of the step's needs (direct or reached through its row) and of earlier parts of the same step; the last part waits for everything the step needs (Step 3's rules).
+   For a split step, also ask what each part before the last waits for: issues of the step's needs (direct or reached through its row) and of earlier parts of the same step; the last part waits for everything the step needs and for the step's earlier parts (Step 3's rules).
 
 2. **What GitHub labels should be used?**
    Propose labels based on the phase (e.g. `foundation`, `map`, `types`, `chore`, `bug`). Let the user adjust.
@@ -145,9 +146,9 @@ Rules for issue breakdown:
 - **Blocked by comes from the Needs table**: the plan's `| Step | Needs | Why |` (its one
   statement of dependencies, #591), or for a plan written before it, the one Step 2
   agreed; through Step 2's step-to-issue mapping. A row names the steps its step needs
-  directly; a step reached through them is needed too. An issue's *steps* are the whole
-  steps it covers (one, or several when combined); its *needs* are its steps' needs, less
-  those steps. Two rules:
+  directly; a step reached through them is needed too. An issue's *steps* are the step it
+  covers or is a part of, or the whole steps combined into it; its *needs* are its steps'
+  needs, less those steps. Two rules:
   - every issue: each blocker is an issue of a step it needs, or an earlier issue of one
     of its steps;
   - a step's last issue (a combined issue is the last of each step it covers) waits,
@@ -155,12 +156,13 @@ Rules for issue breakdown:
     for every earlier issue of its steps; a blocker already reached through another may
     be left out.
 
-  A split step's earlier parts wait for what Step 2 agreed for each. A limit: only the
-  first rule checks them, so a blocker an earlier part was agreed to have and doesn't is
-  seen at Step 4, when the user reads the breakdown, not by Step 5. Phase 11's step 8
-  needed steps 5 and 7. Its first issue, #572, a library function agreed to wait for step
-  1 alone, was blocked by #564 (step 1's last); its last, #573, by #569 (step 5's last),
-  #571 (step 7's) and #572. The closing steps are blocked as the procedure below says,
+  A split step's earlier parts wait for what Step 2 agreed for each, written beside their
+  "Blocked by" in the breakdown shown at Step 4. A limit: only the first rule checks
+  them, so an earlier part missing an agreed blocker, or given one never agreed (still
+  of a needed step), passes Step 5 and can be seen only at Step 4, by comparing the two.
+  Phase 11's step 8 needed steps 5 and 7. Its first issue, #572, a library function that
+  waited for step 1 alone, was blocked by #564 (step 1's last); its last, #573, by #569
+  (step 5's last), #571 (step 7's) and #572. The closing steps are blocked as the procedure below says,
   not by the table.
 - **A plan's closing steps become its last issues, ordered and blocked as the
   milestone-retrospective procedure in `.claude/process-log.md` ("How to use it")
