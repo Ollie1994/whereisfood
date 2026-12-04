@@ -159,7 +159,7 @@ alone, adds MapLibre's zoom control without a compass to the public map, in step
 | `MapHeader` (new) | Väm's name, links to `/om` and `/integritet` (the toggle moved out: the bar has no room for it at 360 px, the owner's call on #569) |
 | `MapModeToggle` (new) | The "Karta \| Lista" pill, floating at the bottom centre over the map and the list (the owner's call on #569) |
 | `MapTruckList` (new) | `listRows` as a list; a tap switches to the map and calls `focusTruck` |
-| The cluster icon (new; an HTML element built in `useMapLibre`, as markers are today) | A round counted icon with a Swedish accessible name ("3 foodtruckar") (as built, #573: an ink disc, the card's white count, a saffron ring, 32 px, the owner's call; a tap or Enter eases to where its trucks fit inside `firstViewChrome` and `elementPadding`, as the first view pads, at least to the next whole zoom and at most to the split zoom) |
+| The cluster icon (new; an HTML element built in `useMapLibre`, as markers are today) | A round counted icon with a Swedish accessible name ("3 foodtruckar"; as built, #574: "3 foodtruckar, zooma in") (as built, #573: an ink disc, the card's white count, a saffron ring, 32 px, the owner's call; a tap or Enter eases to where its trucks fit inside `firstViewChrome` and `elementPadding`, as the first view pads, at least to the next whole zoom and at most to the split zoom) |
 | `TruckPopup` (changed) | The palette, the fixed close button, "Vägbeskrivning" |
 | `MapClient` (changed) | Header, toggle, map and list |
 

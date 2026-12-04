@@ -26,6 +26,18 @@ const popup = (instagram: string | null) =>
   );
 
 describe("TruckPopup", () => {
+  it("is a dialog named by its heading, the truck's name", () => {
+    const html = popup(null);
+    // The root element's opening tag, its attributes in any order.
+    const root = html.match(/^<div\b[^>]*>/)?.[0] ?? "";
+    // Whitespace before each name: `\b` would also match `data-role` (a hyphen is a boundary).
+    expect(root).toMatch(/\srole="dialog"/);
+    const id = root.match(/\saria-labelledby="([^"]+)"/)?.[1];
+    expect(id).toBeTruthy();
+    const escaped = id!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    expect(html).toMatch(new RegExp(`<h2 id="${escaped}"[^>]*>Tacobilen</h2>`));
+  });
+
   it("links directions to the truck's coordinates in a new tab, with no referrer", () => {
     const links = popup(null).match(/<a [^>]*>.*?<\/a>/g) ?? [];
     expect(links).toHaveLength(1);

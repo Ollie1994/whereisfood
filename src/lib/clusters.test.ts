@@ -315,8 +315,8 @@ describe("diffClusters", () => {
     expect(plan.clusters.remove).toEqual(["cluster:a"]);
     // `fanOffsets`, by name: "Bil a" left, "Bil b" right.
     expect(plan.markers.add.map(([m, offset]) => [m.entry.truck.id, offset])).toEqual([
-      ["a", [-10, 0]],
-      ["b", [10, 0]],
+      ["a", [-11, 0]],
+      ["b", [11, 0]],
     ]);
   });
 
@@ -324,7 +324,7 @@ describe("diffClusters", () => {
     const shown = clusterMarkers(markers(marker("t", LAT, LNG)), SPLIT_ZOOM);
     const next = clusterMarkers(markers(marker("t", LAT, LNG), marker("u", LAT, LNG)), SPLIT_ZOOM, shown.clusters.values());
     const plan = diffClusters(shown, next, (id) => (id === "t" ? [0, 0] : undefined));
-    expect(plan.markers.add.map(([m, offset]) => [m.entry.truck.id, offset])).toEqual([["u", [10, 0]]]);
-    expect(plan.markers.move).toEqual([["t", [-10, 0]]]);
+    expect(plan.markers.add.map(([m, offset]) => [m.entry.truck.id, offset])).toEqual([["u", [11, 0]]]);
+    expect(plan.markers.move).toEqual([["t", [-11, 0]]]);
   });
 });

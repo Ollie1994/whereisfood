@@ -17,8 +17,9 @@ import {
 import { NO_WEBGL2, createBaseMap } from "@/lib/map-setup";
 
 // Open is filled, later is outlined (plan, open decision 8), in Väm's saffron with the
-// card's white, 18 px (open decision 5 and the size, the owner's answers on #566). The
-// variables are globals.css', read through `map-light` on `MapClient`.
+// card's white, 18 px (open decision 5 and the size, the owner's answers on #566), inside an ink
+// ring (`createMarkerElement`, IS #574). The variables are globals.css', read through `map-light`
+// on `MapClient`.
 const MARKER_COLOR = "var(--saffron)";
 const MARKER_RING = "var(--card)";
 
@@ -66,7 +67,14 @@ function styleMarkerElement(el: HTMLElement, marker: MarkerEntry) {
 // A button for keyboards and screen readers: a tab stop, its name from
 // `styleMarkerElement`, and Enter or Space opening the popup as a click does (`addMarker`).
 // Tab order is the order markers were added, not their place on the map, nor their
-// clockwise name order in a fan at a shared spot (`fanOffsets`): a limit, IS #248.
+// clockwise name order in a fan at a shared spot (`fanOffsets`): a limit, IS #248. Other limits
+// (IS #574): the markers and cluster icons come before MapLibre's zoom buttons in tab order,
+// since its control container follows the canvas container that holds them; the focused
+// canvas zooms with + and - and pans with the arrows (MapLibre's `KeyboardHandler`), so the
+// order stays (the owner's call); a marker's 18 px box (the ring is a shadow, which takes no
+// taps) is under WCAG 2.5.8's 24 px, under its "Equivalent" exception, since the list's row does
+// the same; and a focused marker or icon under the floating "Karta | Lista" toggle can be hidden
+// by it (WCAG 2.4.11), which the first view pads for but a pan doesn't.
 function createMarkerElement(marker: MarkerEntry): HTMLDivElement {
   const el = document.createElement("div");
   el.setAttribute("role", "button");
@@ -75,7 +83,13 @@ function createMarkerElement(marker: MarkerEntry): HTMLDivElement {
   el.style.height = "18px";
   el.style.borderRadius = "50%";
   el.style.boxSizing = "border-box";
-  el.style.boxShadow = "0 1px 4px rgba(0, 0, 0, 0.4)";
+  // A 1 px ink ring outside the marker, for WCAG 1.4.11's 3:1 against the basemap: against the
+  // light flavour's fill and line colours (land, water, parks, buildings, roads, rail, borders;
+  // not its label text), saffron and white measured 1.0 to 2.2:1, ink at least 7.8:1 (IS #574's
+  // PR's table; the ring is the owner's call there). So a marker is drawn 20 px across on its
+  // 18 px box, which alone takes taps; `live.ts`' `FAN_SPACING` counts on the 20 px, and
+  // `first-view.ts`' `ELEMENT_RADIUS` only on a marker staying under the 32 px cluster icon.
+  el.style.boxShadow = "0 0 0 1px var(--ink), 0 1px 4px rgba(0, 0, 0, 0.4)";
   el.style.cursor = "pointer";
   styleMarkerElement(el, marker);
   return el;
@@ -197,14 +211,16 @@ function addMarker(map: maplibregl.Map, layer: MarkerLayer, entry: MarkerEntry, 
 const EMPTY_LAYOUT: ClusterLayout = { singles: new Map(), clusters: new Map() };
 
 // A cluster icon: an ink disc with the card's white count in a saffron ring, so it reads apart
-// from the saffron markers, `CLUSTER_ICON_SIZE` across (`first-view.ts` pads for half of it). Its accessible name is the count: "3 foodtruckar".
+// from the saffron markers, `CLUSTER_ICON_SIZE` across (`first-view.ts` pads for half of it).
+// Its accessible name is the count and what a press does: "3 foodtruckar, zooma in" (the owner's
+// call on IS #574).
 const CLUSTER_FILL = "var(--ink)";
 const CLUSTER_TEXT = "var(--card)";
 
 function styleClusterElement(el: HTMLElement, cluster: Cluster) {
   const count = cluster.members.length;
   el.textContent = String(count);
-  el.setAttribute("aria-label", `${count} foodtruckar`);
+  el.setAttribute("aria-label", `${count} foodtruckar, zooma in`);
 }
 
 // A button, as a marker is: a tab stop, and Enter or Space zooming in as a click does.
@@ -408,6 +424,22 @@ export function useMapLibre(
     // describes, `MapClient`'s status region, was hidden with the map, so isn't announced as
     // it changed: a screen reader reads it as the canvas's description.
     created.getCanvas().setAttribute("aria-describedby", MAP_NOTICE_ID);
+    // Escape anywhere in the map's box (the canvas, a marker, an icon, the controls, the popup)
+    // closes an open popup, as "Stäng" does; from inside it, focus goes back to the marker (the
+    // popup's `close` handler). The whole box, not the popup alone: MapLibre appends the popup to
+    // the map's container (`maplibre-gl-dev.mjs` 6.11.2, line 29796), after the control
+    // container (line 27415), so Shift+Tab from "Stäng" reaches the controls, the attribution's
+    // "Visa eller dölj källor" (or its links, when wide) before the zoom buttons, not the marker,
+    // and a Tab past its last link leaves the map, with the popup still open: a limit (IS #574;
+    // that order is Chrome's accessibility tree in the owner's screenshot on PR #589). Escape
+    // from inside the popup, from outside it after Shift+Tab, and from the canvas or a marker was
+    // seen in the owner's check after round 3 on PR #589; no test runs it, since the unit project
+    // has no DOM (`vitest.config.ts`).
+    const box = created.getContainer();
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeOpenPopup(layer);
+    };
+    box.addEventListener("keydown", closeOnEscape);
     // A visitor's gesture places the view: MapLibre 6.11.2 passes the DOM event as
     // `originalEvent` for a drag, a wheel or a pinch (its handler manager), a key and the zoom
     // buttons (`maplibre-gl-dev.mjs`, lines 23103, 21817 and 27852), and none for a `jumpTo`, the
@@ -443,6 +475,7 @@ export function useMapLibre(
     // Markers go before the popup: its `close` handler then finds its marker gone and
     // moves no focus onto it.
     return () => {
+      box.removeEventListener("keydown", closeOnEscape);
       for (const marker of layer.live.values()) marker.remove();
       for (const icon of layer.icons.values()) icon.remove();
       closeOpenPopup(layer);
