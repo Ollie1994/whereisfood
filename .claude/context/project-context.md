@@ -696,8 +696,9 @@ helpers in `src/lib/live.ts`, `clusters.ts`, `first-view.ts` and `truck-list.ts`
    through `planMarkers`) computes which markers and icons to add, update, move or remove;
    `useMapLibre` applies only that, regrouping on new `markers` (a poll or a tick that changes
    a marker: `useLocations` keeps an equal set, `sameMarkers`) and when the floored zoom
-   changes, never while the map moves (new `markers` wait for its `moveend`, IS #595), so not
-   every frame of a pinch: the map is never fully re-rendered (Phase 6 #14).
+   changes, not while the map moves (new `markers` wait for its `moveend`, IS #595; the
+   moments `isMoving()` misses are `useMapLibre`'s stated limits), so not every frame of a
+   pinch: the map is never fully re-rendered (Phase 6 #14).
 6. The popup, a dialog named for the truck and closed by "Stäng" or Escape: the truck's name,
    its kind of food, the place (no line when `label` is null, Phase 6 #13), whether it is
    open, its hours (naming the day of a start that isn't today and of an end on another day
@@ -748,7 +749,7 @@ not with trucks. In the order they would be hit:
   (`clusterMarkers`, Phase 11 #15, #20): under 1 ms at 30 trucks, 5 ms at 100, 33 ms at 200
   and 270 ms at 400, timed under Vitest on the developer's machine (`clusters.ts`' header, the
   PR for #572); a phone is untimed. It runs on each poll or 30 s tick that changes a marker and each
-  change of the floored zoom, never mid-gesture (IS #595). No fix is chosen.
+  change of the floored zoom, not while the map moves (IS #595). No fix is chosen.
 - Outside the code: one admin entering every entry by hand, a Gothenburg-only tile
   file, Swedish-only text.
 

@@ -461,7 +461,12 @@ export function useMapLibre(
     // `zoom` carries its DOM event (`_fireEvents`, line 23094); one with `touches` waits for the
     // `moveend` after which the map stops moving (`isMoving()`, line 25801: the camera or a
     // gesture). New `markers` while the map moves wait for that `moveend` too (`pending`, the
-    // marker effect), so a poll or a tick mid-pinch removes nothing under a finger (IS #595).
+    // marker effect; IS #595). Limits, `isMoving()` being the test: a finger resting before it
+    // moves past the tolerance isn't moving yet, a touch that stops an ease (a flick's glide)
+    // fires a `moveend` that applies `pending` under it, and a `resize` mid-pinch carries no DOM
+    // event, so `regroup` runs; in each, a change can remove the element under a finger. Finger
+    // tracking was tried and removed on PR #588 (row 1088), so they are stated, not tracked (the
+    // owner's call on PR #596).
     const stale = () => layer.map === created && Math.floor(created.getZoom()) !== layer.zoom;
     const regroup = (event: { originalEvent?: unknown }) => {
       const touch = typeof event.originalEvent === "object" && event.originalEvent !== null && "touches" in event.originalEvent;
@@ -551,8 +556,11 @@ export function useMapLibre(
 
     // New `markers` regroup, and a floored zoom the listeners left stale; a tick that changes no
     // marker gives the same `markers` (`useLocations`, `sameMarkers`) and regroups nothing. While
-    // the map moves, new `markers` wait in `pending` for its `moveend` (the init effect's
-    // listener), so a poll or tick mid-pinch removes nothing under a finger (IS #595).
+    // the map moves (`isMoving()`), new `markers` wait in `pending` for its `moveend` (the init
+    // effect's listener; its limits are there). A limit: meanwhile an open popup renders the
+    // markers drawn, with the new `now`, so its status can lag the list and the notice until the
+    // gesture ends. No test runs this path: the unit project has no DOM (`vitest.config.ts`); IS
+    // #595's PR saw it in the browser.
     const moving = current.isMoving();
     let update: MarkerEntry[] = [];
     if (moving) {

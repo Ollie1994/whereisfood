@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { markerFor, sameMarkers, type FetchState, type LiveEntry, type MarkerEntry, type TruckId } from "@/lib/live";
 import { createLiveLoader } from "@/lib/live-loader";
 
@@ -24,16 +24,18 @@ export function useLocations(): {
   const [markers, setMarkers] = useState<Map<TruckId, MarkerEntry>>(() => new Map());
   const [fetchState, setFetchState] = useState<FetchState>("loading");
   const [now, setNow] = useState(() => new Date());
+  // The last good entries, read only by the effect's callbacks. A ref, not the effect's own
+  // variable, so a re-run (Fast Refresh, StrictMode) keeps them as it keeps `markers`, and a
+  // failed first poll after it keeps the last good markers (Phase 6 #16).
+  const entriesRef = useRef<LiveEntry[]>([]);
 
   useEffect(() => {
-    // The last good entries, read only by this effect's callbacks.
-    let entries: LiveEntry[] = [];
     // `markerFor` applies `todaysEntries` itself, so tomorrow's entries in the response
     // never show (PR #190).
     function refresh(at: Date) {
       setNow(at);
       setMarkers((prev) => {
-        const next = markerFor(entries, at);
+        const next = markerFor(entriesRef.current, at);
         return sameMarkers(prev, next) ? prev : next;
       });
     }
@@ -49,7 +51,7 @@ export function useLocations(): {
       // Each answer sets `now`, so new data isn't placed with the last tick's clock, and
       // a refocus (below) needs no `now` of its own.
       onEntries(next) {
-        entries = next;
+        entriesRef.current = next;
         refresh(new Date());
         setFetchState("ok");
       },
