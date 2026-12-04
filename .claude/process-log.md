@@ -3250,9 +3250,9 @@ The Phase 10 retrospective kept the eight actions before it and added `post-body
   963 is the Phase 10 retrospective miscounting such rows (803, 808, 810), not a new check.
   Phase 10 had 7.
 
-**3. `scripts/process-log.sh check`. Keep, unchanged.** A grep of the Miss cells for `process-log.sh`,
-`` `check` ``, `` `add` `` and "without waiting" finds no row. The log passes `check` as this
-section is written (exit 0).
+**3. `scripts/process-log.sh check`. Keep, unchanged.** A grep of the Miss cells for
+`process-log.sh`, `` `check` ``, `` `add` `` and "without waiting" finds no row. The log passes
+`check` as this section is written (exit 0).
 
 **4. The claims check, with the probe words (#200). Keep, unchanged.**
 - **The share fell again.** `imprecise-claim` went from 29 of 169 (17%) to 13 of 137 (9%).
@@ -3263,8 +3263,8 @@ section is written (exit 0).
     records' closing forms went unread (item 7);
   - 970: a sibling's line counting behind its `closing:` lines (#515's work).
 
-**5. `Caught by` groups, with #421's round form. Keep, unchanged.** `tally 7` grouped all 137 rows, and
-the round script read every `code-review` row's round, scope and count from its cells.
+**5. `Caught by` groups, with #421's round form. Keep, unchanged.** `tally 7` grouped all 137
+rows, and the round script read every `code-review` row's round, scope and count from its cells.
 
 **6. The round ceiling: full, scoped, full (#260, PR #262). Keep, unchanged.**
 - **PRs past it.** 5 of the 32 PRs had rounds past it (Phase 10: 7 of 39): #515 (round 5, 973),
@@ -3289,10 +3289,10 @@ build (PRs #514 and #515); 977 and 1071 are about other closing.
 **8. The posting helper, `scripts/post-body.mjs` (#403). Keep, unchanged.** It refused 1094's U+0008
 before posting. No text-posting row is labelled `merged`.
 
-**9. `post-body.mjs --closes` (#513, PR #515). Keep, unchanged.** Since PR #515 merged, no row records a closing
-keyword in a PR body. #515's rounds 3 to 5 each found new cases in its naming check (971–973),
-round 5 bodies it refused though valid; the owner's call there narrowed it to any closing match
-to a listed number.
+**9. `post-body.mjs --closes` (#513, PR #515). Keep, unchanged.** Since PR #515 merged, no row
+records a closing keyword in a PR body. #515's rounds 3 to 5 each found new cases in its naming
+check (971–973), round 5 bodies it refused though valid; the owner's call there narrowed it to
+any closing match to a listed number.
 
 ### New actions
 
