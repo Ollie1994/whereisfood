@@ -38,7 +38,8 @@ type OpenPopup = { truckId: TruckId; popup: maplibregl.Popup; root: Root };
 // in step. `placed` is
 // set once the view is no longer the map's first: by the first view, a visitor's gesture that
 // moves it, or `focusTruck`; after it no first view applies. `firstViewPending` is set while the
-// first view waits for its frame.
+// first view waits for its frame. `pending` holds new `markers` that came while the map moved,
+// applied at its `moveend` (IS #595).
 type MarkerLayer = {
   map: maplibregl.Map | null;
   live: Map<TruckId, maplibregl.Marker>;
@@ -50,6 +51,7 @@ type MarkerLayer = {
   now: Date;
   placed: boolean;
   firstViewPending: boolean;
+  pending: ReadonlyMap<TruckId, MarkerEntry> | null;
 };
 
 function lngLatOf({ entry }: MarkerEntry): [number, number] {
@@ -407,6 +409,7 @@ export function useMapLibre(
     now,
     placed: false,
     firstViewPending: false,
+    pending: null,
   });
 
   useEffect(() => {
@@ -457,7 +460,8 @@ export function useMapLibre(
     // icon removed under a finger mid-pinch would leave MapLibre without that finger. A gesture's
     // `zoom` carries its DOM event (`_fireEvents`, line 23094); one with `touches` waits for the
     // `moveend` after which the map stops moving (`isMoving()`, line 25801: the camera or a
-    // gesture). A limit: new data while a finger is down still regroups (the marker effect).
+    // gesture). New `markers` while the map moves wait for that `moveend` too (`pending`, the
+    // marker effect), so a poll or a tick mid-pinch removes nothing under a finger (IS #595).
     const stale = () => layer.map === created && Math.floor(created.getZoom()) !== layer.zoom;
     const regroup = (event: { originalEvent?: unknown }) => {
       const touch = typeof event.originalEvent === "object" && event.originalEvent !== null && "touches" in event.originalEvent;
@@ -466,7 +470,16 @@ export function useMapLibre(
     created.on("zoom", regroup);
     created.on("resize", regroup);
     created.on("moveend", () => {
-      if (stale() && !created.isMoving()) applyLayout(created, layer, layer.shown);
+      if (layer.map !== created || created.isMoving()) return;
+      const next = layer.pending;
+      layer.pending = null;
+      if (next && next !== layer.shown) {
+        const update = applyLayout(created, layer, next);
+        const openTruck = layer.open?.truckId;
+        if (update.some((entry) => entry.entry.truck.id === openTruck)) renderOpenPopup(layer);
+      } else if (stale()) {
+        applyLayout(created, layer, layer.shown);
+      }
     });
     setBuilds((count) => count + 1);
 
@@ -485,6 +498,7 @@ export function useMapLibre(
       layer.layout = EMPTY_LAYOUT;
       layer.zoom = NaN;
       layer.placed = false;
+      layer.pending = null;
       layer.map = null;
       created.remove();
     };
@@ -531,14 +545,23 @@ export function useMapLibre(
         current.resize();
         const box = current.getContainer();
         const viewport = { width: Math.floor(box.clientWidth) || 400, height: Math.floor(box.clientHeight) || 300 };
-        current.jumpTo(firstView(layer.shown, viewport, chromeNow()));
+        current.jumpTo(firstView(layer.pending ?? layer.shown, viewport, chromeNow()));
       });
     }
 
-    // A tick alone regroups nothing: new `markers` do, and a floored zoom the listeners left stale
-    // only once the map stops moving, so a tick mid-pinch removes nothing under a finger.
-    const zoomStale = Math.floor(current.getZoom()) !== layer.zoom && !current.isMoving();
-    const update = markers !== layer.shown || zoomStale ? applyLayout(current, layer, markers) : [];
+    // New `markers` regroup, and a floored zoom the listeners left stale; a tick that changes no
+    // marker gives the same `markers` (`useLocations`, `sameMarkers`) and regroups nothing. While
+    // the map moves, new `markers` wait in `pending` for its `moveend` (the init effect's
+    // listener), so a poll or tick mid-pinch removes nothing under a finger (IS #595).
+    const moving = current.isMoving();
+    let update: MarkerEntry[] = [];
+    if (moving) {
+      layer.pending = markers === layer.shown ? null : markers;
+    } else {
+      layer.pending = null;
+      const zoomStale = Math.floor(current.getZoom()) !== layer.zoom;
+      if (markers !== layer.shown || zoomStale) update = applyLayout(current, layer, markers);
+    }
 
     // The status, hours and freshness text follow the tick (e.g. across Stockholm
     // midnight); an update moves the popup with its marker.
@@ -556,8 +579,16 @@ export function useMapLibre(
   const focusTruck = useCallback((truckId: TruckId) => {
     const layer = layerRef.current;
     const map = layer.map;
+    if (!map) return;
+    // Markers waiting for a `moveend` are applied first: a list tap comes with the map hidden
+    // under the list, so no finger is on it.
+    if (layer.pending) {
+      const next = layer.pending;
+      layer.pending = null;
+      applyLayout(map, layer, next);
+    }
     const entry = layer.shown.get(truckId);
-    if (!map || !entry) return;
+    if (!entry) return;
     layer.placed = true;
     if (!layer.live.has(truckId)) {
       map.jumpTo({ center: lngLatOf(entry), zoom: Math.max(map.getZoom(), SPLIT_ZOOM) });

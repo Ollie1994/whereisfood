@@ -145,6 +145,21 @@ function sameMarker(a: MarkerEntry, b: MarkerEntry): boolean {
   );
 }
 
+// Whether two marker sets would draw the same: the same trucks, each `sameMarker`. A tick that
+// changes no truck's status, and a poll that changes nothing, give `useLocations` an equal set,
+// which it keeps as the one before, so `useMapLibre` doesn't regroup the map for it (IS #595).
+export function sameMarkers(
+  a: ReadonlyMap<TruckId, MarkerEntry>,
+  b: ReadonlyMap<TruckId, MarkerEntry>,
+): boolean {
+  if (a.size !== b.size) return false;
+  for (const [truckId, marker] of a) {
+    const other = b.get(truckId);
+    if (!other || !sameMarker(marker, other)) return false;
+  }
+  return true;
+}
+
 // What `useMapLibre` applies to its live markers, keyed by truck id (plan #14).
 export function diffMarkers(
   prev: ReadonlyMap<TruckId, MarkerEntry>,

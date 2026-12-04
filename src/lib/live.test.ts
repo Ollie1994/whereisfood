@@ -12,6 +12,7 @@ import {
   isLiveResponse,
   markerFor,
   noticeText,
+  sameMarkers,
   statusText,
   todaysEntries,
   type LiveEntry,
@@ -313,6 +314,39 @@ describe("diffMarkers", () => {
   ])("updates on a change of %s", (_name, change) => {
     const changed = open(entry(change));
     expect(diffMarkers(byTruck(base), byTruck(changed))).toEqual({ add: [], update: [changed], remove: [] });
+  });
+});
+
+describe("sameMarkers", () => {
+  const open = (e: LiveEntry): MarkerEntry => ({ entry: e, status: "open" });
+  const byTruck = (...markers: MarkerEntry[]) => new Map(markers.map((m) => [m.entry.truck.id, m]));
+  const base = open(entry());
+
+  it("is true for equal but distinct sets, and for two empty ones", () => {
+    expect(sameMarkers(byTruck(base), byTruck(open(entry())))).toBe(true);
+    expect(sameMarkers(byTruck(), byTruck())).toBe(true);
+  });
+
+  it("is false when a truck joins, leaves or is swapped for another", () => {
+    const other = open(truck("truck-2"));
+    expect(sameMarkers(byTruck(base), byTruck(base, other))).toBe(false);
+    expect(sameMarkers(byTruck(base, other), byTruck(base))).toBe(false);
+    expect(sameMarkers(byTruck(base), byTruck(other))).toBe(false);
+  });
+
+  it("is false when a truck's marker changes, as `diffMarkers` updates it", () => {
+    expect(sameMarkers(byTruck(base), byTruck({ ...base, status: "later" }))).toBe(false);
+    expect(sameMarkers(byTruck(base), byTruck(open(entry({ label: "Lindholmen" }))))).toBe(false);
+  });
+
+  it("keeps a tick that changes nothing equal, and sees one that opens a truck", () => {
+    const later = truck("truck-2", { starts_at: "2026-10-31T12:00:00+00:00", ends_at: "2026-10-31T14:00:00+00:00" });
+    const before = markerFor([entry(), later], new Date("2026-10-31T11:00:00+00:00"));
+    const tick = markerFor([entry(), later], new Date("2026-10-31T11:00:30+00:00"));
+    const opens = markerFor([entry(), later], new Date("2026-10-31T12:00:00+00:00"));
+    expect(tick).not.toBe(before);
+    expect(sameMarkers(before, tick)).toBe(true);
+    expect(sameMarkers(before, opens)).toBe(false);
   });
 });
 
