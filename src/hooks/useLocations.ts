@@ -25,8 +25,10 @@ export function useLocations(): {
   const [fetchState, setFetchState] = useState<FetchState>("loading");
   const [now, setNow] = useState(() => new Date());
   // The last good entries, read only by the effect's callbacks. A ref, not the effect's own
-  // variable, so a re-run (Fast Refresh, StrictMode) keeps them as it keeps `markers`, and a
-  // failed first poll after it keeps the last good markers (Phase 6 #16).
+  // variable: Fast Refresh re-runs every `useEffect` whatever its dependencies (the Next docs,
+  // `03-architecture/fast-refresh.md`) and keeps state, so a variable would reset while
+  // `markers` stayed, and a failed poll after the re-run would derive an empty map (by reading;
+  // not reproduced).
   const entriesRef = useRef<LiveEntry[]>([]);
 
   useEffect(() => {
