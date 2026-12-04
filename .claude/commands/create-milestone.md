@@ -31,9 +31,10 @@ After all questions are answered, produce the plan doc. Then ask the user if the
 5. **What functions or components need to be written?**
    (Name each one. For each: what does it do, what layer does it belong to.)
 
-6. **What does each step need?**
-   (For each step: which earlier steps must be done before it, and why. The answers become
-   the plan's `| Step | Needs |` table, its one statement of the steps' dependencies.)
+6. **What are the steps, in order, and what does each one need?**
+   (First the steps: each names the file and function worked on. Then, for each step,
+   which earlier steps must be done before it, and why. The needs become the plan's
+   `| Step | Needs |` table, its one statement of the steps' dependencies.)
    Don't ask about the plan's **closing steps**; the Output Format adds them.
 
 7. **Why are the key decisions being made this way?**
@@ -67,8 +68,10 @@ Save the plan to `.claude/plans/phase-<N>-<short-name>.md` using this structure:
 <first, always: step 0, this plan file, and CLAUDE.md's bold "Current phase plan" line
 naming it, where between phases it reads `none (the last one: <path>)`; only that
 line changes>
-<ordered list — each step names the file and function being worked on; no step's text says
-which other steps it needs or follows: the table below does>
+<ordered list — each step names the file and function being worked on. Nothing in the plan
+outside the table below, neither a step's text nor prose around the steps, states which of
+steps 1 to n needs which; the closing steps are exempt, since the procedure gives their
+blocking in their own text>
 <then, always: the closing steps of the milestone-retrospective procedure in
 `.claude/process-log.md` ("How to use it"), as that procedure orders them>
 <last, a `| Step | Needs |` table: one row per step from 1 to the last before the closing
