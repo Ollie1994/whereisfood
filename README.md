@@ -6,7 +6,8 @@ and until when. No login, no tracking.
 > **Status: Phase 11 of 14 (the map) done; Phase 12 (data entry) next.** Väm runs in production at
 > `vararmaten.vercel.app` as a soft launch: the map is shown only to the admin, and everyone else
 > sees a page about it (`/om`) and the privacy note (`/integritet`). Phase 11's map is on `dev`
-> and reaches production at the next release. Production held no trucks at Phase 10's end.
+> and reaches production at the next release, but for its re-cut map tiles, live there since
+> 2026-12-02. Production held no trucks at Phase 10's end.
 > See [Project status](#project-status), and [`RUNBOOK.md`](RUNBOOK.md) for how it is run.
 
 ## Why it exists
