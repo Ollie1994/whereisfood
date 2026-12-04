@@ -355,9 +355,9 @@ src/
 │   ├── ErrorNotice.tsx           ← the root's and /admin's error page text
 │   ├── PublicShell.tsx, VamLogo.tsx, ExternalLink.tsx ← the public pages' header and footer,
 │   │                               Väm's logo (IS #481), an external link
-│   ├── Map/                      ← MapClient, MapView, MapHeader, MapModeToggle, MapTruckList,
-│   │                               TruckPopup, styles.ts (tests: MapView, MapTruckList,
-│   │                               TruckPopup)
+│   ├── Map/                      ← MapClient, MapView, MapHeader, MapModeToggle,
+│   │                               MapTruckList, TruckPopup, styles.ts (tests: MapView,
+│   │                               MapTruckList, TruckPopup)
 │   └── Admin/                    ← AdminLocations, Checklist, LocationForm, PlacePicker,
 │                                   PickerMap, TodayList, AdminTrucks, TruckForm, TruckList,
 │                                   AdminNav, LoginForm, LogoutButton, MfaForm, MfaEnroll,
@@ -373,8 +373,8 @@ src/
 │   │                               csp (tests: handler, admin, origin, csp)
 │   ├── validators/               ← location, truck, uuid, body (tests: all but body)
 │   ├── live.ts, live-loader.ts, stockholm.ts ← (+ tests); timestamp.ts
-│   ├── clusters.ts, first-view.ts, truck-list.ts, mercator.ts ← the public map's grouping,
-│   │                               first view, list and their arithmetic (+ tests);
+│   ├── clusters.ts, first-view.ts, truck-list.ts, mercator.ts ← the public map's
+│   │                               grouping, first view, list and their arithmetic (+ tests);
 │   │                               key-repeat.ts (the popup's held-key guard, + test);
 │   │                               map-view.ts (Göteborg's view, IS #571)
 │   ├── admin-*.ts                ← the admin screens' helpers, and admin-api.ts's fetch
@@ -611,9 +611,9 @@ powers the checklist, "recent places" and proof of value to trucks.
 
 ## Read path: `GET /api/live` (built in Phases 6 and 11)
 
-What Phase 6 built, and why, with Phase 11's client additions; the reasons are the Phase 6 plan's numbered decisions, cited as "Phase 6 #n", its
-answered open decisions, and the Phase 11 plan's, cited as "Phase 11 #n". The rules are `CLAUDE.md`'s
-("`/api/live`", "UI Rules").
+What Phase 6 built, and why, with Phase 11's client additions; the reasons are the Phase 6 plan's
+numbered decisions, cited as "Phase 6 #n", its answered open decisions, and the Phase 11 plan's,
+cited as "Phase 11 #n". The rules are `CLAUDE.md`'s ("`/api/live`", "UI Rules").
 
 ```
 Admin saves ──► POST, PATCH /api/admin/locations/… ──► Supabase   (nothing else to do)
@@ -702,9 +702,9 @@ helpers in `src/lib/live.ts`, `clusters.ts`, `first-view.ts` and `truck-list.ts`
    than the start, Phase 6 #21), `"Uppdaterad …"` by Stockholm calendar days (open decision
    5), "Vägbeskrivning" (Phase 11 #19) and the Instagram link. Components never read the
    clock: `now` reaches the popup as a prop (Phase 6 #15).
-7. The view: the first good answer fits it to today's markers, at most zoom 14, unless a
-   gesture, a cluster icon or a list tap has placed it (`first-view.ts`); with none, Göteborg at zoom 13. The
-   list (`truck-list.ts`' `listRows`) shows every truck with an entry today, the open ones
+7. The view: the first good answer fits it to today's markers, at most zoom 14, unless a gesture,
+   a cluster icon or a list tap has placed it (`first-view.ts`); with none, Göteborg at zoom 13.
+   The list (`truck-list.ts`' `listRows`) shows every truck with an entry today, the open ones
    first, then by start time (Phase 11 #14), or "Inga foodtruckar i listan just nu" with none
    (`LIST_EMPTY`, through `listNoticeText`; Phase 11 #21's text for the list, approved on #569); a
    row's tap shows the truck on the map with its popup open (`focusTruck`, at zoom 14 for a
@@ -1116,17 +1116,16 @@ export default function TruckPopup({ truck, location, onClose }: TruckPopupProps
 
 ## Hooks
 
-The public map: `useMapLibre.tsx` (the markers and cluster icons, applying `diffClusters`'s
-plan, the popups, the first view and `focusTruck`; map init is `map-setup.ts`'s, shared with
-the place picker's map, PR #245), `useLocations.ts` (polling, the 30 s tick, the fetch state;
-Part 2, "Read path") and `useMapMode.ts` (the map or the list, and focus on a switch). The admin screens:
-`useLogin`, `useMfa` (the TOTP enroll and code), `useAdminScreen`, `useAdminLocations` (the
-list), `useLocationForm`, `usePlacePicker` with `usePickerMap` and `useGeolocation`,
-`useChecklist` and `useTrucks`. The error pages: `useFocusOnMount`. The list, the form, the
-recent places, the checklist and the trucks go through their uncached admin routes;
-`useLogin` and `useMfa` call Supabase Auth,
-`useGeolocation` reads the browser's position, `usePickerMap` drives the picker's map and
-`useAdminScreen` joins the others. What each holds is its header comment.
+The public map: `useMapLibre.tsx` (the markers and cluster icons, applying `diffClusters`'s plan,
+the popups, the first view and `focusTruck`; map init is `map-setup.ts`'s, shared with the place
+picker's map, PR #245), `useLocations.ts` (polling, the 30 s tick, the fetch state; Part 2, "Read
+path") and `useMapMode.ts` (the map or the list, and focus on a switch). The admin screens:
+`useLogin`, `useMfa` (the TOTP enroll and code), `useAdminScreen`, `useAdminLocations` (the list),
+`useLocationForm`, `usePlacePicker` with `usePickerMap` and `useGeolocation`, `useChecklist` and
+`useTrucks`. The error pages: `useFocusOnMount`. The list, the form, the recent places, the
+checklist and the trucks go through their uncached admin routes; `useLogin` and `useMfa` call
+Supabase Auth, `useGeolocation` reads the browser's position, `usePickerMap` drives the picker's
+map and `useAdminScreen` joins the others. What each holds is its header comment.
 
 ## Status codes
 
