@@ -3,9 +3,10 @@
 A phone-first web map of where Gothenburg's food trucks are **today**: who is out, where,
 and until when. No login, no tracking.
 
-> **Status: Phase 10 of 14 (launch) done; Phase 11 (the map) next.** Väm runs in production at
+> **Status: Phase 11 of 14 (the map) done; Phase 12 (data entry) next.** Väm runs in production at
 > `vararmaten.vercel.app` as a soft launch: the map is shown only to the admin, and everyone else
-> sees a page about it (`/om`) and the privacy note (`/integritet`). Production holds no trucks yet.
+> sees a page about it (`/om`) and the privacy note (`/integritet`). Phase 11's map is on `dev`
+> and reaches production at the next release. Production held no trucks at Phase 10's end.
 > See [Project status](#project-status), and [`RUNBOOK.md`](RUNBOOK.md) for how it is run.
 
 ## Why it exists
@@ -22,11 +23,13 @@ themselves later.
 
 ## How it works
 
-This is the design. Phases 5 to 10 built the schema, the public read path (the map, its
+This is the design. Phases 5 to 11 built the schema, the public read path (the map, its
 polling and cache, the popup's freshness text), the admin screen with its entry flow,
-CI/CD, security (the admin's second factor, session limits, security headers) and the
-first production deploy, a soft launch with the map shown only to the admin; the full
-launch is Phase 14's, after the map, faster data entry and the launch's prep.
+CI/CD, security (the admin's second factor, session limits, security headers), the
+first production deploy, a soft launch with the map shown only to the admin, and the map
+made ready for the public (clustering, a list of today's trucks, directions, an
+accessibility pass); the full launch is Phase 14's, after faster data entry and the
+launch's prep.
 
 - **The admin enters every location by hand.** A pin comes from a map tap, a known
   Gothenburg spot, a recently used place, or the phone's GPS. Start and end times are
@@ -128,8 +131,8 @@ Consumers are always anonymous. All user-facing text is in Swedish.
 | 8 · CI/CD            | The checks in GitHub Actions, secret scanning, CodeQL, Dependabot, branch protection | ✅ Done |
 | 9 · Security         | Admin MFA, session limits, security headers, the 2FA audit; the free plans' alerts and logs read (no usage, spend or 5xx alert can be set on them) | ✅ Done |
 | 10 · Launch          | Production deploy, a soft launch: the map shown only to the admin, an about page and a privacy note for everyone else, the runbook | ✅ Done |
-| 11 · Map             | The public map ready for the public: clustering, a list of trucks open now, the tiles re-cut, a header with links | ⬜ Next |
-| 12 · Data entry      | Faster entry on the phone, scoped from real mornings | ⬜ |
+| 11 · Map             | The public map ready for the public: clustering, a list of today's trucks, directions, the tiles re-cut, a header with links, an accessibility pass | ✅ Done |
+| 12 · Data entry      | Faster entry on the phone, scoped from real mornings | ⬜ Next |
 | 13 · Prep            | Custom domains for the app and the tiles, link previews, an uptime monitor, behind the gate | ⬜ |
 | 14 · Full launch     | The map public, paid plans | ⬜ |
 

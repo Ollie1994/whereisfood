@@ -7,11 +7,11 @@
 > `project-context` and `CLAUDE.md` are both already named in it.
 
 **How to read this file.** It was rewritten at the end of Phase 4 (#127) and
-reconciled at the end of Phases 5 (#165), 6 (#189), 7 (#234), 8 (#302), 9 (#394) and 10
-(#467). It
+reconciled at the end of Phases 5 (#165), 6 (#189), 7 (#234), 8 (#302), 9 (#394), 10
+(#467) and 11 (#577). It
 has three parts:
 
-1. **Current state** — what exists on `dev` and in production after Phase 10. Trust it for "what is
+1. **Current state** — what exists on `dev` and in production after Phase 11. Trust it for "what is
    the code doing today".
 2. **Target design** — the design from Phase 5 on, the Owners phase's principles
    included, condensed from `.claude/transition.md` (now history). Trust it for "what
@@ -58,8 +58,8 @@ open.
 | 8 | CI/CD | done |
 | 9 | Security | done |
 | 10 | Launch (first production deploy, a soft launch) | done |
-| 11 | Map: the public map ready for the public | next; no plan yet |
-| 12 | Data entry: faster entry on the phone | — |
+| 11 | Map: the public map ready for the public | done |
+| 12 | Data entry: faster entry on the phone | next; no plan yet |
 | 13 | Prep: the full launch's infrastructure, behind the gate | — |
 | 14 | Full launch | — |
 | later | Owners; optional automation | — |
@@ -83,7 +83,7 @@ save-triggered cache purges, grey markers) without a concrete problem that needs
 
 ---
 
-# Part 1 — Current state (after Phase 10)
+# Part 1 — Current state (after Phase 11)
 
 ## What runs
 
@@ -94,8 +94,14 @@ save-triggered cache purges, grey markers) without a concrete problem that needs
   share a header and footer (`src/components/PublicShell.tsx`, IS #483), and the paths are
   Swedish (Phase 10 plan #12, IS #478): the old `/about` and `/map` answer 404.
 - `/karta` renders MapLibre over PMTiles with Swedish labels
-  (`@protomaps/basemaps`, `lang: "sv"`), centred on Gothenburg: a local file in development,
-  Cloudflare R2 on a deploy ("Map tiles"). Without WebGL2 it shows a Swedish message in
+  (`@protomaps/basemaps`, `lang: "sv"`): a local file in development, Cloudflare R2 on a
+  deploy ("Map tiles"). Since Phase 11, on `dev` (production gets it at the next release, Phase
+  11 plan #13): Väm's palette, a slim header naming Väm and linking `/om` and `/integritet`,
+  zoom buttons, the map held to `GOTHENBURG_BBOX` with rotation and pitch off (Phase 11 #16,
+  #17), trucks that crowd below zoom 14 grouped in counted icons (#15, #20), a "Karta | Lista"
+  toggle to a list of today's trucks (#14), "Vägbeskrivning" in the popup and the list (#19),
+  and a first view fitted to today's markers; Part 2's "Read path" (client) has the detail.
+  Without WebGL2 it shows a Swedish message in
   place of the map (IS #246), and an error while `/karta` renders or in its effects (its
   start, a marker update) shows a Swedish error page, `src/app/karta/error.tsx`, whose header
   names what it doesn't catch (IS #306). A path no page matches gets a Swedish 404
@@ -151,15 +157,13 @@ save-triggered cache purges, grey markers) without a concrete problem that needs
 empty background. `SETUP.md` ("Get the map tiles") gives the command: `pmtiles
 extract` from a recent Protomaps daily build, with the bounding box from
 `src/lib/geo.ts`. Development uses the local file,
-`NEXT_PUBLIC_PMTILES_URL=/gothenburg.pmtiles`. **The file deploys use wasn't cut that way:**
-its PMTiles header on R2, and on the owner's local copy (the same 11,577,272 bytes, uploaded
-2026-11-02), reads 11.78–12.15 E, 57.6–57.8 N, inside `geo.ts`'s 11.6–12.2 E, 57.5–57.85 N
-(read 2026-12-01). An extract keeps every whole tile touching its box, so the drawn edge
-depends on the zoom. Computed from the header, the zoom-14 tiles end at 11.7773 E, 12.1509 E,
-57.5983 N and 57.8097 N, all inside `geo.ts`'s box, so a pin near any side of the box can sit
-on grey when zoomed in; the west edge is 11.7773 E from zoom 11, and the spot Amundön (57.5944
-N) is drawn to zoom 13 and grey from 14. The re-cut is in the map section of
-`.claude/drafts/phases-11-14-scope.md` (IS #551).
+`NEXT_PUBLIC_PMTILES_URL=/gothenburg.pmtiles`. **The file deploys use is cut that way**
+(Phase 11 step 1, IS #563): its PMTiles header reads `geo.ts`'s 11.6–12.2 E, 57.5–57.85 N, max
+zoom 14, so the archipelago and Amundön are drawn, and both maps are held to the same box by
+`maxBounds` (`map-setup.ts`'s `mapBounds`, Phase 11 #16), so no pin the validators admit sits
+on grey; `RUNBOOK.md`'s "Refreshing the map tiles" cuts it again. R2's one object serves
+previews and production, so production has drawn the new file since its upload
+(2026-12-02, Phase 11 #13); the bounds, from the next release.
 
 **Deploys read the same file, from Cloudflare R2** (Phase 6 plan decision #7: pulled forward from the
 launch, so a preview tests the launch tile path). The bucket is served from its `r2.dev` URL, for
@@ -293,7 +297,7 @@ with no error (PR #167 round 5). The rule is `CLAUDE.md`'s ("db layer").
 
 | Module | What it is | Used again in |
 |---|---|---|
-| `src/lib/live.ts` | the `/api/live` contract (`LiveEntry`, `LiveResponse`) and its guards (`isLiveEntry`, `isLiveResponse`), and the map's pure helpers: `todaysEntries`, `markerFor`, `diffMarkers`, and the popup's and notice's text (+ test) | the server and the client both (Part 2, "Read path") |
+| `src/lib/live.ts` | the `/api/live` contract (`LiveEntry`, `LiveResponse`) and its guards (`isLiveEntry`, `isLiveResponse`), and the map's pure helpers: `todaysEntries`, `markerFor`, `compareTrucks`, `fanOffsets` (#248's fan at a shared spot) and `planMarkers` (over `diffMarkers`, with the fan's offsets and moves), and the popup's and notice's text (+ test) | the server and the client both (Part 2, "Read path"); `clusters.ts`' `diffClusters` plans its singles through `planMarkers` (Phase 11 #20) |
 | `src/lib/live-loader.ts` | `createLiveLoader`: the fetch rules (supersede, timeout, failure), unit-tested without a DOM (+ test) | `useLocations` |
 | `src/lib/services/live.ts` | `getLiveMap`, the first service: the window, the `is_active` filter, the entries built field by field | `/api/live` |
 | `src/app/api/live/route.ts` | `GET /api/live`: the service's result with `Cache-Control` (+ test) | every poll |
@@ -339,7 +343,7 @@ src/
 │   ├── not-found.tsx, error.tsx  ← the Swedish 404 and error page (IS #413)
 │   ├── om/, integritet/          ← page.tsx each: about Väm, and the privacy note
 │   ├── karta/                    ← page.tsx (the gate), error.tsx (the Swedish error page, IS
-│   │                               #306), page.test.tsx, gate-markers.test.ts
+│   │                               #306), page.test.tsx, error.test.tsx, gate-markers.test.ts
 │   ├── admin/                    ← layout.tsx, page.tsx (Poster), login/page.tsx, mfa/page.tsx,
 │   │                               trucks/page.tsx, not-found.tsx, error.tsx,
 │   │                               [...missing]/page.tsx (the /admin 404)
@@ -351,12 +355,15 @@ src/
 │   ├── ErrorNotice.tsx           ← the root's and /admin's error page text
 │   ├── PublicShell.tsx, VamLogo.tsx, ExternalLink.tsx ← the public pages' header and footer,
 │   │                               Väm's logo (IS #481), an external link
-│   ├── Map/                      ← MapClient, MapView, TruckPopup, styles.ts
+│   ├── Map/                      ← MapClient, MapView, MapHeader, MapModeToggle, MapTruckList,
+│   │                               TruckPopup, styles.ts (tests: MapView, MapTruckList,
+│   │                               TruckPopup)
 │   └── Admin/                    ← AdminLocations, Checklist, LocationForm, PlacePicker,
 │                                   PickerMap, TodayList, AdminTrucks, TruckForm, TruckList,
 │                                   AdminNav, LoginForm, LogoutButton, MfaForm, MfaEnroll,
 │                                   MfaCode, styles.ts
-├── hooks/                        ← useMapLibre.tsx, useLocations.ts, useFocusOnMount.ts; the
+├── hooks/                        ← useMapLibre.tsx, useLocations.ts, useMapMode.ts,
+│                                   useFocusOnMount.ts; the
 │                                   admin hooks (see Part 3, "Hooks")
 ├── lib/
 │   ├── db/                       ← trucks, locations, users, complete (+ test), pick
@@ -366,6 +373,9 @@ src/
 │   │                               csp (tests: handler, admin, origin, csp)
 │   ├── validators/               ← location, truck, uuid, body (tests: all but body)
 │   ├── live.ts, live-loader.ts, stockholm.ts ← (+ tests); timestamp.ts
+│   ├── clusters.ts, first-view.ts, truck-list.ts, mercator.ts, key-repeat.ts ← the public
+│   │                               map's grouping, first view, list and their arithmetic
+│   │                               (+ tests); map-view.ts (Göteborg's view, IS #229)
 │   ├── admin-*.ts                ← the admin screens' helpers, and admin-api.ts's fetch
 │   │                               wrapper (+ tests)
 │   ├── basemap.ts, geo.ts, spots.ts, map-setup.ts ← (+ tests); map-texts.ts
@@ -515,7 +525,7 @@ and `scripts/seed-city-places.mjs` query them by hand, as dev-only authoring too
 | 8 · CI/CD (done) | `ci.yml` on every PR into `dev` and `main` (a read-only token, actions pinned to SHAs, no path filter): the four gates (`typecheck-lint`; `unit`; `integration`, with a local Supabase and Supabase's security advisor; `build`, with a smoke check of the served build), `audit` (`npm audit`, three runs, Phase 8 plan #12), `controls` (`--check`, the full set on a trigger path or a PR into `main`), `process-log`, `secret-scan` (Gitleaks on the PR's commits and messages, and the closing-keyword check, IS #368) and `base`; `codeql.yml` (CodeQL, on PRs and on push); the Gitleaks hooks; lint rules against HTML sinks and string-built filters, each with a fixture test; rulesets on `dev` and `main` (a PR, the checks by name, up to date, no bypass, no force-push or deletion), CodeQL's checks required on `dev`, and on `main` since IS #461 (Phase 10 plan #9) (#11, #14); Dependabot (Actions version updates and npm security updates), its branches and the probes' cancelled by the Ignored Build Step, and the secret key scoped to `dev` (#15); `SECURITY.md` and private vulnerability reporting; the review of the alerts auto-triage dismissed (#299). SonarQube Cloud was dropped: its Free plan has no custom quality gate (#295); #349's re-scan before production found nothing to fix, and the project and account were then deleted (2026-11-22). Each check required by #298 was seen red on a probe PR the rules blocked; `base (main)`, added after (IS #356), only by its absence keeping one blocked (#359). Built before Phase 10's production deploy (Phase 6 plan #1) |
 | 9 · Security (done) | The scope draft's "Phase 9 · Security" (IS #278 (Phase 9), Phase 9 plan #1) and the soft launch's inputs (IS #373 (Phase 9), #2), as built: TOTP MFA after the magic link, the link the only first factor (`requireAdmin`'s `amr` allowlist of `magiclink`; IS #241's emailed code waits for custom SMTP or Pro, #14), one factor per user (#13), `aal2` read from a token Auth verified (#11); a 12-hour time-box from the first factor's sign-in, until Pro's timeouts in Phase 14 (#4), and logout ending every session (#5); secure password change with its email and the admin keeping a long random password (IS #378); the factor-enrolled and factor-unenrolled emails (IS #381); length limits on free text (IS #379, #400); cancel and confirm refusing an ended entry (#8); the login-abuse settings (a 10-digit, 15-minute emailed code, the rate limits kept; the email-budget lockout accepted for Phase 9, open decision 1); security headers, a static CSP outside `/admin` and a nonce CSP on it, asserted by the smoke check (IS #387, #414); the cookie's reach to `/map` (now `/karta`) and `users_select_own` under `aal1` accepted as limits (#6, #7); one ZAP baseline scan (IS #388); the free plans' alerts and log retentions read, Auth's audit log written to the preview's database (open decision 7); the `x-forwarded-host` probe (`origin.ts`); the 2FA audit (IS #391); the hosted-settings checklist, now in `SETUP.md` (#10, IS #390); Swedish 404 and error pages (IS #413, #438); the phone checkpoint on `dev`'s preview (IS #392) |
 | 10 · Launch (done) | **The first production deploy, a soft launch** (Phase 10 plan #1, #2; IS #278 (Phase 10), IS #373 (Phase 10)), on Supabase Free, `vararmaten.vercel.app` and `r2.dev`. The name Väm, with `vararmaten.se` and `varärmaten.se` bought for the custom domain, Phase 13's (open decision 1, IS #452); the public paths Swedish, `/om`, `/karta` and `/integritet` (#12, IS #478), behind a shared header and footer (IS #483), and Väm's temporary logo (IS #481). The soft-launch gate: `/` to `/om`, `/karta` only for the admin at `aal2`, in the page alone (Plan A, #6, IS #448 and #451's probes), each site marked and listed in `karta/page.tsx`'s header with a marker test (#5, IS #450). The privacy note `/integritet` (#8, IS #456), with the removal contact `vararmaten@proton.me` (open decision 4) and Instagram DMs (IS #511). `supabase/manual/takedown.sql` (one statement: the truck's locations deleted, each `users` row pointing at it cleared, then the truck; IS #453) and its takedown log; `retention.sql`, 52 weeks after a location ends and 30 days of Auth's audit log, run weekly (#10, open decisions 2, 3, IS #454); the weekly data-only dump of `public`, the newest 4 kept, with a restore test on the local stack (#11, open decisions 5, 11, IS #455). `RUNBOOK.md` (#8, IS #457): the weekly routine (the dump, the retention run, a look at the usage pages and 5xx logs in place of alerts, open decision 7), Attack Mode, evidence export, a takeover, a lost phone (open decision 9), a login link that doesn't come (the email-budget lockout accepted again, #3, open decision 6, IS #458, #507), a leaked key, takedown and other requests, telling a new truck (open decision 13, IS #465, #511), a private vulnerability (#13, IS #347), a paused project (open decision 8), a restore, and a release (`dev` into `main`, then the sync back; IS #462, #500). Production: its Supabase project with new keys, Phase 5 #19's hosted check and the hosted-settings checklist (IS #458), Vercel's variables and R2's CORS origin (IS #459; the alias gets none, IS #506), the first merge into `main` with CodeQL then required there (#9, IS #461), two-factor checked again on every account and every earlier credential rotated, replaced or disabled, but those open decision 12 keeps with a reason (IS #460), the deploy and the admin's TOTP (IS #463), the URL guard after production's held a path (IS #497), and the production checks (IS #464). #349's SonarQube Cloud re-scan. Telling the trucks counted 0 by the phase's end, production holding none (IS #465, #499) |
-| 11 · Map | The public map ready for the public (IS #551 (Phase 11); the draft's "Phase 11 · Map"): Väm's palette on the map and popups; #435's clustering, computed over HTML markers; a list view, "open now", reading no location (IS #551 (D1)); an accessibility pass with zoom buttons; the empty-day text "Inga foodtruckar inlagda idag" (Q1); the tiles cut again to `GOTHENBURG_BBOX` and the map held to it by `maxBounds`, on the public map and the picker; a slim header on `/karta` linking `/om` and `/integritet`; rotation and pitch off; "Vägbeskrivning" in the popup; the first view fitted to today's markers. Not a second marker style for "opens later today" (`transition.md` §0) |
+| 11 · Map (done) | The public map ready for the public (Phase 11 plan #12; IS #551 (Phase 11)), as built, on `dev` until a release (#13): the tiles cut again to `GOTHENBURG_BBOX` and uploaded to R2, live in production at the upload, and both maps held to it by `maxBounds`, rotation and pitch off, the public map with zoom buttons (IS #563, #564; #16, #17); the empty-day text "Inga foodtruckar på kartan just nu" and "foodtruckar" in the failure text (#21, IS #565); Väm's palette on the map's popups, notices, controls and saffron markers, which stay light in dark mode (IS #566); a slim header on `/karta` linking `/om` and `/integritet` (IS #567); a floating "Karta | Lista" toggle and a list of every truck with an entry today, the open ones first, a row's tap showing it on the map (#14, IS #568, #569); "Vägbeskrivning", Google Maps' directions link, in the popup and each row (#19, IS #570); the first view fitted to today's markers, at most zoom 14, Göteborg at zoom 13 with none (IS #571); trucks crowding below zoom 14 grouped into counted icons, computed in `src/lib` over HTML markers, #248's fan from zoom 14 on (#15, #20, IS #572, #573); the accessibility pass: the popup a dialog closed by Escape, an ink ring on the markers for 3:1, the cluster icon's name, its limits stated (IS #574); the phone checkpoint on `dev`'s preview (IS #575). Not a second marker style for "opens later today" (`transition.md` §0) |
 | 12 · Data entry | Faster entry on the phone (IS #551 (Phase 12)), scoped at its step 0 from the owner's notes on real mornings during Phase 11: #256's time pickers, "same as last week" from the checklist's look-back, fewer taps from the checklist, #529's revision of the daily routine, and a timed walkthrough on the owner's phone against "under ~10 seconds" |
 | 13 · Prep | The full launch's infrastructure, behind the gate, right after Phase 12 with no trigger (IS #551 (Phase 13), Q5): the app's custom domain on Vercel, its origin added to R2's CORS rule, Supabase Auth's Site and Redirect URLs; the tiles' custom domain on R2, the CORS rule's origins staying the app's, `NEXT_PUBLIC_PMTILES_URL` and the CSP's tiles host following; HSTS; link previews (an Open Graph image, `metadataBase`); `robots` and a sitemap; a free external uptime monitor on `/api/live` (Q3); the create-next-app files left in `public/` |
 | 14 · Full launch | When the coverage target holds (IS #551 (Phase 14), which replaces IS #373 (Phase 11); its custom domain went to the Phase 13 row): the gate removed by the removal list in `src/app/karta/page.tsx`'s header, with Phase 10 plan #5's removal checks, and the smoke check restored; the alias's CORS call (IS #506) asked again; a second message to each truck told, saying the map is open (IS #511); Supabase Pro (backups), with session timeouts, Pro's restore test and leaked-password protection (the Phase 10 plan's "Out of Scope"); the acquisition plan, counting visits from Vercel's request counts (Q2); Vercel Pro + Spend Management before the first marketing push. The coverage target's N is set in its plan (Q4) |
@@ -667,21 +677,33 @@ helpers in `src/lib/live.ts`, `useMapLibre`; all state in hooks)
    answer in 15 s counts as failed.
 2. A body `isLiveResponse` rejects, a non-2xx or a failed fetch is a failure: the map
    **keeps its last good markers** (Phase 6 #16) and shows `"Kunde inte uppdatera"`,
-   or `"Kunde inte hämta foodtrucks. Försöker igen…"` with none, from the first failure
-   until the next good answer (open decision 6). `"Inga foodtrucks idag"` shows only
-   after a good answer with no markers (open decision 7).
+   or `"Kunde inte hämta foodtruckar. Försöker igen…"` with none, from the first failure
+   until the next good answer (open decision 6). `"Inga foodtruckar på kartan just nu"` shows
+   only after a good answer with no markers (open decision 7; the text Phase 11 #21's, true
+   both on a day with nothing entered and once every entry has ended).
 3. A 30 s tick moves `now`; `todaysEntries` keeps only today's entries (Stockholm date)
    that haven't ended, so an ended truck leaves the map even while polls fail.
 4. **One marker per truck** (Phase 6 #12): its open entry, else its next one today.
-   Two states: filled while open, outlined when it opens later today (open decision 8).
-   Markers are buttons, opened by click, Enter or Space.
-5. `diffMarkers`, a pure function, computes which markers to add, move or remove, and
-   `useMapLibre` applies only that: the map is never fully re-rendered (Phase 6 #14).
-6. The popup: the truck's name, the place (no line when `label` is null, Phase 6 #13),
-   whether it is open, its hours (naming the day of a start that isn't today and of an
-   end on another day than the start, Phase 6 #21), `"Uppdaterad …"` by Stockholm
-   calendar days (open decision 5), and the Instagram link. Components never read the
+   Two states: filled while open, outlined when it opens later today (open decision 8),
+   saffron with an ink ring. Trucks at one spot fan out (#248). **Below zoom 14 trucks that
+   crowd within 40 px share one counted icon** (Phase 11 #15, #20: `clusters.ts`'
+   `SPLIT_ZOOM` and `CLUSTER_DISTANCE`), which zooms towards them on a tap; from zoom 14 every
+   truck has its own marker. Markers and icons are buttons, opened by click, Enter or Space.
+5. `clusterMarkers` groups the markers at the floored zoom, and `diffClusters` (its singles
+   through `planMarkers`) computes which markers and icons to add, update, move or remove;
+   `useMapLibre` applies only that, regrouping on new data and when the floored zoom changes,
+   not every frame of a pinch: the map is never fully re-rendered (Phase 6 #14).
+6. The popup, a dialog named for the truck and closed by "Stäng" or Escape: the truck's name,
+   its kind of food, the place (no line when `label` is null, Phase 6 #13), whether it is
+   open, its hours (naming the day of a start that isn't today and of an end on another day
+   than the start, Phase 6 #21), `"Uppdaterad …"` by Stockholm calendar days (open decision
+   5), "Vägbeskrivning" (Phase 11 #19) and the Instagram link. Components never read the
    clock: `now` reaches the popup as a prop (Phase 6 #15).
+7. The view: the first good answer fits it to today's markers, at most zoom 14, unless a
+   gesture or a list tap has placed it (`first-view.ts`); with none, Göteborg at zoom 13. The
+   list (`truck-list.ts`' `listRows`) shows every truck with an entry today, the open ones
+   first, then by start time (Phase 11 #14); a row's tap shows the truck on the map with its
+   popup open (`focusTruck`, at zoom 14 for a clustered truck).
 
 Per poll ~10 KB (2–3 KB compressed). Each poll is one Vercel request even from cache,
 and **map tiles are a bigger request consumer than polling** (see Pricing). On the
@@ -709,9 +731,9 @@ not with trucks. In the order they would be hit:
   map open at 3,000 entries (measured on synthetic ones). Fix: fetch only the visible
   area, on a fixed grid so each cell stays one cached response.
 - **HTML markers** re-position on every `move` event, so the cost grows with their
-  number; where a phone starts to stutter isn't measured. Phase 11's clustering (#435), computed
-  over HTML markers, keeps that rule and cuts how many are drawn at city zoom (IS #551 (Phase
-  11)). The further fix, if that isn't enough: a GeoJSON source with clustering, which changes
+  number; where a phone starts to stutter isn't measured. Phase 11's clustering, computed over
+  HTML markers, keeps that rule and cuts how many are drawn below zoom 14 (Phase 11 #15, #20).
+  The further fix, if that isn't enough: a GeoJSON source with clustering, which changes
   `CLAUDE.md`'s HTML-marker rule.
 - **One time zone** (`Europe/Stockholm`, `stockholm.ts`'s `TZ`, PR #238). Fix: a time
   zone per entry.
@@ -1031,7 +1053,11 @@ restated in two files drifts (process-log rows 291, 293, 294, 295).
 
 ## Map behaviour
 
-- Centred on Gothenburg `[11.9746, 57.7089]`, zoom 13 (MapLibre takes `[lng, lat]`).
+- Opens fitted to today's markers, at most zoom 14 (`first-view.ts`); with none, and the place
+  picker with no pin, on Göteborg `[11.9746, 57.7089]`, zoom 13 (`map-view.ts`; MapLibre takes
+  `[lng, lat]`).
+- Both maps are held to `GOTHENBURG_BBOX` (`maxBounds`), with rotation and pitch off (Phase 11
+  #16, #17).
 - Coordinates are `(latitude, longitude)` everywhere else; MapLibre's order is a
   rendering concern converted at the map boundary.
 
@@ -1079,9 +1105,10 @@ export default function TruckPopup({ truck, location, onClose }: TruckPopupProps
 
 ## Hooks
 
-The public map: `useMapLibre.tsx` (applying the marker diff, popups; map init is
-`map-setup.ts`'s, shared with the place picker's map, PR #245) and `useLocations.ts`
-(polling, the 30 s tick, the fetch state; Part 2, "Read path"). The admin screens:
+The public map: `useMapLibre.tsx` (the markers and cluster icons, applying `diffClusters`'s
+plan, the popups, the first view and `focusTruck`; map init is `map-setup.ts`'s, shared with
+the place picker's map, PR #245), `useLocations.ts` (polling, the 30 s tick, the fetch state;
+Part 2, "Read path") and `useMapMode.ts` (the map or the list, and focus on a switch). The admin screens:
 `useLogin`, `useMfa` (the TOTP enroll and code), `useAdminScreen`, `useAdminLocations` (the
 list), `useLocationForm`, `usePlacePicker` with `usePickerMap` and `useGeolocation`,
 `useChecklist` and `useTrucks`. The error pages: `useFocusOnMount`. The list, the form, the
@@ -1141,7 +1168,7 @@ says.
 | Phase 6 #6 (IS #178) | `next.config.ts` sets `experimental.agentUpgrade: false`, so an agent-run build or dev server doesn't fail, or query the advisory source, when an advisory covers the installed Next; advisories come through Dependabot alerts and `npm audit` | `CLAUDE.md` "Dependencies"; the comment in `next.config.ts` |
 | Phase 6 #7 | The tiles are on Cloudflare R2 for every deploy, pulled forward from the launch; development keeps the local file; the custom domain is Phase 13's (IS #373 (Phase 10); IS #551 (Phase 13)); production reads `r2.dev` like a preview, its origin in the CORS rule (IS #459) | Part 1 "Map tiles"; Part 2's Phase map (the custom domain, Phase 13 row) and "Pricing" |
 | Phase 6 #9, #10, #11, #17, #20 | The read path's server: the `is_active` filter in the service, the first service, entries built field by field, no segment config on the route, a row failing `isLiveEntry` dropped | Part 2 "Read path" (server); `CLAUDE.md` "`/api/live`" (no segment config, the column list) |
-| Phase 6 #12, #14, #15, #16, #21; open decisions 5–8 | The map's behaviour: one marker per truck, a pure marker diff, the clock only in hooks, a failed poll keeping the last good markers with a notice, the popup's hours and freshness text, the empty state, two marker states | `CLAUDE.md` "UI Rules" (#12, #16, open decision 5); Part 2 "Read path" (client) |
+| Phase 6 #12, #14, #15, #16, #21; open decisions 5–8 | The map's behaviour: one marker per truck (or one counted icon where trucks crowd below the split zoom, Phase 11 #15 and #20 below), a pure marker diff, the clock only in hooks, a failed poll keeping the last good markers with a notice, the popup's hours and freshness text, the empty state, two marker states | `CLAUDE.md` "UI Rules" (#12, #16, open decision 5); Part 2 "Read path" (client) |
 | Phase 6 #18 | The preview database is a separate, disposable free project, with preview keys only; production has its own project, new in Phase 10 (IS #458), in an organization of its own | Part 2's Phase map (Phase 10 row); "Pricing" ("Supabase Free"); `SETUP.md` "Production" |
 | Phase 6 #22 | The read path's scaling limits are known and written down, with their fixes and the first trigger; nothing is built for them yet | Part 2 "Read path" ("Scaling limits") |
 | Phase 6 #23 (PR #201) | The Phase 6 retrospective's calls: `scripts/sweep.sh` (IS #200); the review-row level and limit rule retired (from row 422 a review row records neither, and a count may have been cut by the default limit); no action on row 325's repeats | `CLAUDE.md` "Review rounds"; the log's "Columns" ("What one row is") |
@@ -1154,7 +1181,7 @@ says.
 | Phase 7 #4, #39 (IS #207, #260) | The review round ceiling: full, scoped, full, then stop, with one scoped round on the fixes when the last full round finds a defect in what runs. Measures: PRs past the ceiling (2 of 20 in rows 441–542) and rows with `Escaped` `merged` (3 in 441–542); neither should rise. Neither sees a defect a dropped round would have found. Phase 8 retrospective: 5 of the 40 PRs from #263 on past it, all at the owner's request, and 8 `merged` rows in 543–699; kept | `CLAUDE.md` "Review rounds" ("The round itself") |
 | Phase 7 #5 (IS #207) | The final records check, and rounds skipping the records. Measure: records findings (2 of 560 named in rows 441–542, from 54 of 498) and record errors found after merge (2: rows 453, 537); each PR body gives the count of errors the final pass found | `CLAUDE.md` "Review rounds" ("The final records check") |
 | Phase 7 #6 (IS #207) | A fix changing what the owner approved goes back to the owner. Measure: log rows recording such a change made without asking (1 in Phase 7, row 513) | `CLAUDE.md` "Review rounds" ("Applying a finding") |
-| Phase 7 #7 (IS #209) | The reconciliation also brings `README.md`'s status parts in line (narrowed between phases, IS #264, below). Measure: reconciliation review findings on them (row 432; judged in IS #234's PR) | the process log's "How to use it", part 6 |
+| Phase 7 #7 (IS #209) | The reconciliation also brings `README.md`'s status parts in line (narrowed by Phase 11 #1, IS #264, below). Measure: reconciliation review findings on them (row 432; judged in IS #234's PR) | the process log's "How to use it", part 6 |
 | Phase 7 #8 (IS #209) | While a plan is current, stale hits in `project-context.md` or the README's status parts wait for the reconciliation, named in the plan's reconciliation step. Measure: unordered edits by other PRs (0 in Phase 7) | `CLAUDE.md` "Review rounds" (the sweep's step 3) and "Doc changes"; the process log's "How to use it", part 6 |
 | Phase 7 #9 (IS #211) | New text, like a sweep hit, points to where a rule or fact lives instead of restating it. Measure: restated copies' share after round 1 (6.4% in rows 450–542, from 9.8%) | `CLAUDE.md` "Review rounds" (the sweep's step 3) |
 | Phase 7 #39 (IS #233, PR #261) | The Phase 7 retrospective's calls: #1, #2 and #5–#9 kept, #4's ceiling adjusted; #3's re-run of #203's classification done (it doesn't outlive the phase); the Phase 6 retrospective's actions unchanged; no new action | the process log's Phase 7 retrospective; the Phase 7 rows above |
@@ -1213,18 +1240,24 @@ says.
 | Phase 10 open decision 13 (IS #465, #511), for Phase 14 | Each truck is told it is listed just before it is first entered, by an Instagram DM from @vararmaten in the approved text, or another channel it publishes, and one that can't be told isn't entered; only a truck with its Instagram handle is entered; the owner's private lists (trucks told, and a do-not-list of the handles of trucks that asked to be removed, taken down or never entered for it: step 5) stay off the repo. **For Phase 14's launch issue:** each truck told gets one short second message when the map opens, its text approved there, and the DM texts lose "Kartan är inte öppen för alla ännu…" (a gate site) | `RUNBOOK.md` "Telling a new truck"; `/integritet` |
 | Phase 10 open decision 14 (IS #459) | Production's Deployment Retention Policy stays at 30 days: production deploys rarely, and Hobby keeps the last 3 Ready production deployments whatever the policy | `SETUP.md`'s "Hosted settings checklist" |
 | IS #466 (PR #514), IS #513 (PR #515) | The Phase 10 retrospective's calls: the Phase 9 retrospective's eight actions kept; one new action, `post-body.mjs --closes`, required on a PR's body, which refuses a closing keyword before an issue the PR doesn't close (#513); `hosted:` lines in `claims.sh` offered and not taken | `CLAUDE.md` "Doc changes" and "Review rounds"; the process log's Phase 10 retrospective |
-| **between phases**, 2026-11-24, IS #264 | The README shows off the project and holds no how-to (the owner's call): the local and hosted setup moved to `SETUP.md`, and "Takedown" and "Backups" to `RUNBOOK.md`. This narrows Phase 7 #7: the README's status parts are now its status banner, its "Project status" table and the phase sentence in "How it works" ("How it's designed to work" until IS #518); "What works today" and "What does not exist yet" are gone, Part 1 "What runs" and the Roadmap in their place | `CLAUDE.md` "Doc changes" ("What goes where", and the tracked docs); the process log's "How to use it", part 6 |
-| **between phases**, 2026-11-24, IS #525 (D2) | At 50% of any Supabase or Vercel limit, an issue decides between reducing the usage and the paid plan, replacing Vercel's "Pro at ~50%"; one issue per figure; Supabase's half ends with Pro at the full launch (the owner's calls on #525, 2026-11-24) | `RUNBOOK.md` "The weekly routine", step 3; "Pricing and upgrade triggers" |
-| **between phases**, 2026-11-24, IS #525 (D3) | The domains renew automatically at Oderland, and their invoice is paid by hand once a year (the owner's call) | `RUNBOOK.md` "Renewing the domains"; "Pricing and upgrade triggers" |
-| **between phases**, 2026-11-24, IS #525 (D4) | The map tiles are looked at once a year, with the domains (the owner's call on #525, 2026-11-24). The refresh's steps are RUNBOOK's | `RUNBOOK.md` "Refreshing the map tiles" |
-| **between phases**, 2026-11-24, IS #523 | The daily routine is written from the admin screens as they are, before the first real truck, so it can be followed from the start, and #529 revises it after real mornings (the owner's call) | `RUNBOOK.md` "The daily routine" |
-| **between phases**, 2026-11-24, IS #527 | The weekly routine runs at most 7 days after the last run and checks the request inboxes: the removal mailbox with its spam folder, the app's Instagram DMs with their message and hidden requests, and the inbox of each account in the owner's private file of step-3 accounts, a line kept while a truck told from it is listed or a thread or request on it is kept (the owner's calls on rounds 2 to 5 of PR #531). So a request is seen within 7 days, inside the month `/integritet` promises (the owner's calls on #525, 2026-11-24; this row replaces IS #525 (D1)). A truck told outside Instagram gets its channel's kind on its line of the private list of trucks told, never the address, and `/integritet` says so in the text the owner approved (the owner's calls on #527, the same day). A mail is sent from the removal mailbox, and a contact form that can't take it as its reply address isn't used; each other kind is sent from one account of the owner's, with two-factor by authenticator app or passkey and no SMS method or recovery phone (the owner's calls on round 1 of PR #531; round 3), so never by sms or a call (round 2) | `RUNBOOK.md` "The weekly routine", step 4, and "Telling a new truck"; `/integritet` |
-| **between phases**, 2026-11-30, IS #540 | No list of trucks not yet told is kept: a truck is told and entered the same day its posts are read, so the message is its notice at the first contact (GDPR art. 14(3)(b)) and nothing read is kept past that day; a truck whose posts give no place and time to enter isn't told, and nothing is kept. This replaces #499's step-1 call for a private `candidates.txt`: PR #541's review rounds found that a list held before telling needed its own notice, time limit, and removal, access and restriction paths, and that deleting an untold line at a month still left the truck uninformed (the owner's calls on rounds 4 and 5 of PR #541, 2026-11-30). `/integritet` is unchanged | `RUNBOOK.md` "Telling a new truck", step 1; `CLAUDE.md` "Trucks not yet told" |
-| **between phases**, 2026-11-30, IS #542 | Each line of the private list of trucks told holds the truck's Instagram handle too (name, handle, date told and, for a truck told outside Instagram, the channel's kind), and a line is found by its handle, written `@` and the row's lower-case value: the row's, or for a truck with no row or no handle on its row the one it was told on, since names needn't be unique and a name can change. A handle changed in the admin screen is changed on the line too, and a restore checks them after its login; a told truck's handle is cleared only by a correction that disputes it, and its line keeps the handle it was told on (rounds 3 and 4). `/integritet` names the handle among the list's fields, released before the first DM (the owner's call on round 2 of PR #543, 2026-11-30; production had told no truck, so no line needed changing; rounds 2 and 3 for the lookups). An access answer sends the truck's line, or for a truck taken down or never entered its do-not-list line (round 1 of PR #543) | `RUNBOOK.md` "Telling a new truck" ("The two private lists") and "Other requests"; `/integritet` |
-| **between phases**, 2026-11-30, IS #493 | A PR into `main` comes only from this repository's `dev` (a release), a `probe/…` branch closed unmerged (a required check's probe or a probe of the rulesets), or a production vulnerability's fix from a branch off `main`, its PR body pointing to the advisory; its head branch, `isCrossRepository` and body are read before the merge, and a fix's branch is checked to be cut from `main` by GitHub's compare, merge commits left out. A written rule, not a check (the owner's call on #493): GitHub's rulesets can't restrict a PR's source branch, and no PR into `main` has come by accident. Of the 11 PRs into `main` by 2026-11-30, the 5 merged came from `dev` and the 6 others were `probe/…` PRs closed unmerged (by their titles: #354, #358 and #489 a required check's, #355 and #360 the rulesets', #359 both, a retarget with `base (main)` required). Round 1 of PR #548 named a `pull_request_target` job, which runs `main`'s copy, as an option first left out; the owner kept the rule (the owner's calls on #493 and PR #548) | `CLAUDE.md` "Testing" ("Which branches go into `main`"); `RUNBOOK.md` "A release", steps 1 and 2, and "A private vulnerability", step 3 |
-| **between phases**, 2026-11-30, IS #549 | The place picker's known spots (`SPOTS`) are the city's permitted places for mobile street food, every active place with an area a food truck may use, from Göteborgs Stad's open WFS (`open.geodata.tkgbg.se/wfs/v2`; 25 on 2026-11-30), plus recurring spots on private land that public sources name, from OpenStreetMap (Magasinsgatan, Medicinareberget). They replace the 16 OpenStreetMap guesses; other places are pinned by map tap, and #529 adds what real mornings show. The service states no licence, so the names and coordinates are used as facts with the source named. Three city names are written as people say them (the owner's calls on #549) | `src/lib/spots.ts`'s header; `scripts/seed-city-places.mjs`, `scripts/seed-dictionary.mjs` |
-| **between phases**, 2026-12-01, IS #551 (D1) | Four phases before the Owners phase: **11 · Map → 12 · Data entry → 13 · Prep → 14 · Full launch** (the owner's call, amending IS #373 (Phase 11), which made the full launch Phase 11). Map first, since it needs nothing from the owner but browser checks and the palette's look; Data entry second, scoped from the owner's notes on real mornings during Phase 11; Prep is the full launch's infrastructure, behind the gate so a mistake reaches only the admin; Phase 14 keeps the switch. "Nearest first" is out of Phase 11's list view (D2): it reads no browser location, so `/integritet` gains no personal data. The four phases' detail is `.claude/drafts/phases-11-14-scope.md`, input for their plans | the Roadmap; Part 2's Phase map; the draft |
-| **between phases**, 2026-12-01, IS #551 (Phase 11), for Phase 11 | Phase 11 · Map, the draft's "Phase 11 · Map": Väm's palette on the map and popups; #435's clustering, computed over HTML markers; the "open now" list view; an accessibility pass with zoom buttons; the empty-day text "Inga foodtruckar inlagda idag" (Q1, the text settled by the owner); the tiles cut again to `GOTHENBURG_BBOX` and the map held to it by `maxBounds` on the public map and the picker (Part 1, "Map tiles"); a slim header on `/karta` linking `/om` and `/integritet`; rotation and pitch off; "Vägbeskrivning" in the popup; the first view fitted to today's markers, with a fallback and a zoom cap. Kept out: a second marker style for "opens later today" (`transition.md` §0) | Part 2's Phase map (Phase 11 row); the draft |
+| Phase 11 #1 (IS #264) | The README shows off the project and holds no how-to (the owner's call): the local and hosted setup moved to `SETUP.md`, and "Takedown" and "Backups" to `RUNBOOK.md`. This narrows Phase 7 #7: the README's status parts are now its status banner, its "Project status" table and the phase sentence in "How it works" ("How it's designed to work" until IS #518); "What works today" and "What does not exist yet" are gone, Part 1 "What runs" and the Roadmap in their place | `CLAUDE.md` "Doc changes" ("What goes where", and the tracked docs); the process log's "How to use it", part 6 |
+| Phase 11 #2 (IS #525 (D2)) | At 50% of any Supabase or Vercel limit, an issue decides between reducing the usage and the paid plan, replacing Vercel's "Pro at ~50%"; one issue per figure; Supabase's half ends with Pro at the full launch (the owner's calls on #525, 2026-11-24) | `RUNBOOK.md` "The weekly routine", step 3; "Pricing and upgrade triggers" |
+| Phase 11 #3 (IS #525 (D3)) | The domains renew automatically at Oderland, and their invoice is paid by hand once a year (the owner's call) | `RUNBOOK.md` "Renewing the domains"; "Pricing and upgrade triggers" |
+| Phase 11 #4 (IS #525 (D4)) | The map tiles are looked at once a year, with the domains (the owner's call on #525, 2026-11-24). The refresh's steps are RUNBOOK's | `RUNBOOK.md` "Refreshing the map tiles" |
+| Phase 11 #5 (IS #523) | The daily routine is written from the admin screens as they are, before the first real truck, so it can be followed from the start, and #529 revises it after real mornings (the owner's call) | `RUNBOOK.md` "The daily routine" |
+| Phase 11 #6 (IS #527) | The weekly routine runs at most 7 days after the last run and checks the request inboxes: the removal mailbox with its spam folder, the app's Instagram DMs with their message and hidden requests, and the inbox of each account in the owner's private file of step-3 accounts, a line kept while a truck told from it is listed or a thread or request on it is kept (the owner's calls on rounds 2 to 5 of PR #531). So a request is seen within 7 days, inside the month `/integritet` promises (the owner's calls on #525, 2026-11-24; this row replaces IS #525 (D1)). A truck told outside Instagram gets its channel's kind on its line of the private list of trucks told, never the address, and `/integritet` says so in the text the owner approved (the owner's calls on #527, the same day). A mail is sent from the removal mailbox, and a contact form that can't take it as its reply address isn't used; each other kind is sent from one account of the owner's, with two-factor by authenticator app or passkey and no SMS method or recovery phone (the owner's calls on round 1 of PR #531; round 3), so never by sms or a call (round 2) | `RUNBOOK.md` "The weekly routine", step 4, and "Telling a new truck"; `/integritet` |
+| Phase 11 #7 (IS #540) | No list of trucks not yet told is kept: a truck is told and entered the same day its posts are read, so the message is its notice at the first contact (GDPR art. 14(3)(b)) and nothing read is kept past that day; a truck whose posts give no place and time to enter isn't told, and nothing is kept. This replaces #499's step-1 call for a private `candidates.txt`: PR #541's review rounds found that a list held before telling needed its own notice, time limit, and removal, access and restriction paths, and that deleting an untold line at a month still left the truck uninformed (the owner's calls on rounds 4 and 5 of PR #541, 2026-11-30). `/integritet` is unchanged | `RUNBOOK.md` "Telling a new truck", step 1; `CLAUDE.md` "Trucks not yet told" |
+| Phase 11 #8 (IS #542) | Each line of the private list of trucks told holds the truck's Instagram handle too (name, handle, date told and, for a truck told outside Instagram, the channel's kind), and a line is found by its handle, written `@` and the row's lower-case value: the row's, or for a truck with no row or no handle on its row the one it was told on, since names needn't be unique and a name can change. A handle changed in the admin screen is changed on the line too, and a restore checks them after its login; a told truck's handle is cleared only by a correction that disputes it, and its line keeps the handle it was told on (rounds 3 and 4). `/integritet` names the handle among the list's fields, released before the first DM (the owner's call on round 2 of PR #543, 2026-11-30; production had told no truck, so no line needed changing; rounds 2 and 3 for the lookups). An access answer sends the truck's line, or for a truck taken down or never entered its do-not-list line (round 1 of PR #543) | `RUNBOOK.md` "Telling a new truck" ("The two private lists") and "Other requests"; `/integritet` |
+| Phase 11 #9 (IS #493) | A PR into `main` comes only from this repository's `dev` (a release), a `probe/…` branch closed unmerged (a required check's probe or a probe of the rulesets), or a production vulnerability's fix from a branch off `main`, its PR body pointing to the advisory; its head branch, `isCrossRepository` and body are read before the merge, and a fix's branch is checked to be cut from `main` by GitHub's compare, merge commits left out. A written rule, not a check (the owner's call on #493): GitHub's rulesets can't restrict a PR's source branch, and no PR into `main` has come by accident. Of the 11 PRs into `main` by 2026-11-30, the 5 merged came from `dev` and the 6 others were `probe/…` PRs closed unmerged (by their titles: #354, #358 and #489 a required check's, #355 and #360 the rulesets', #359 both, a retarget with `base (main)` required). Round 1 of PR #548 named a `pull_request_target` job, which runs `main`'s copy, as an option first left out; the owner kept the rule (the owner's calls on #493 and PR #548) | `CLAUDE.md` "Testing" ("Which branches go into `main`"); `RUNBOOK.md` "A release", steps 1 and 2, and "A private vulnerability", step 3 |
+| Phase 11 #10 (IS #549) | The place picker's known spots (`SPOTS`) are the city's permitted places for mobile street food, every active place with an area a food truck may use, from Göteborgs Stad's open WFS (`open.geodata.tkgbg.se/wfs/v2`; 25 on 2026-11-30), plus recurring spots on private land that public sources name, from OpenStreetMap (Magasinsgatan, Medicinareberget). They replace the 16 OpenStreetMap guesses; other places are pinned by map tap, and #529 adds what real mornings show. The service states no licence, so the names and coordinates are used as facts with the source named. Three city names are written as people say them (the owner's calls on #549) | `src/lib/spots.ts`'s header; `scripts/seed-city-places.mjs`, `scripts/seed-dictionary.mjs` |
+| Phase 11 #11 (IS #551 (D1)) | Four phases before the Owners phase: **11 · Map → 12 · Data entry → 13 · Prep → 14 · Full launch** (the owner's call, amending IS #373 (Phase 11), which made the full launch Phase 11). Map first, since it needs nothing from the owner but browser checks and the palette's look; Data entry second, scoped from the owner's notes on real mornings during Phase 11; Prep is the full launch's infrastructure, behind the gate so a mistake reaches only the admin; Phase 14 keeps the switch. "Nearest first" is out of Phase 11's list view (D2): it reads no browser location, so `/integritet` gains no personal data. The four phases' detail is `.claude/drafts/phases-11-14-scope.md`, input for their plans | the Roadmap; Part 2's Phase map; the draft |
+| Phase 11 #12 (IS #551 (Phase 11)); #14 | Phase 11's scope as the draft's "Phase 11 · Map" settled it, as built: Väm's palette on the map and popups; clustering computed over HTML markers; the list view, a "Karta | Lista" toggle listing every truck with an entry today, the open ones first, which replaces the draft's "open now" list (#14: a truck opening at 16:00 isn't missing at lunch; it reads no location, D2); an accessibility pass with zoom buttons; the empty-day text "Inga foodtruckar på kartan just nu", which replaces Q1's "Inga foodtruckar inlagda idag" (#21); the tiles cut again to `GOTHENBURG_BBOX` and the map held to it by `maxBounds` on the public map and the picker; a slim header on `/karta` linking `/om` and `/integritet`; rotation and pitch off; "Vägbeskrivning" in the popup and the list; the first view fitted to today's markers, with a fallback and a zoom cap. Kept out: a second marker style for "opens later today" (`transition.md` §0) | Part 2's Phase map (Phase 11 row); the draft |
+| Phase 11 #15, #20 (IS #572, #573) | Only trucks with an entry today appear, one marker each, or one counted cluster icon where they crowd below the split zoom (`SPLIT_ZOOM`, 14, and `CLUSTER_DISTANCE`, 40 px: the owner's calls on #573); from it on every truck has its own marker, and trucks at one spot keep #248's fan. Clusters are computed in `src/lib` (`clusterMarkers`, and `diffClusters` planning its singles through `planMarkers`), never by MapLibre's GeoJSON source, so markers stay HTML elements and only changed ones update. A limit: `fanOffsets` fans only identical coordinates, so two trucks pinned metres apart overlap from zoom 14 (the owner's call on #573) | `CLAUDE.md` "UI Rules"; `src/lib/clusters.ts`' header |
+| Phase 11 #16 (IS #563, #564) | The tiles and both maps' `maxBounds` are one box, `GOTHENBURG_BBOX`: what can be entered is what is drawn and where the map goes, so no pin sits on grey; no second, tighter view box | Part 1 "Map tiles"; `src/lib/map-setup.ts` (`mapBounds`); `SETUP.md` "2. Get the map tiles" |
+| Phase 11 #17 (IS #564) | Rotation and pitch are off on both maps, by touch, mouse and keyboard, with no compass to reset them | `src/lib/map-setup.ts` (`createBaseMap`) |
+| Phase 11 #19 (IS #570) | "Vägbeskrivning" is Google Maps' universal directions link to the truck's coordinates, in a new tab with `rel="noopener noreferrer"`, so the app reads no location and Google gets not even the site's origin | `src/lib/truck-list.ts` (`directionsUrl`); `src/components/ExternalLink.tsx` |
+| Phase 11 #21 (IS #565) | The empty map says "Inga foodtruckar på kartan just nu", true on a day with nothing entered and once every entry has ended, since `/api/live` and `todaysEntries` drop ended entries; the failure text says "foodtruckar" too | `src/lib/live.ts` (`noticeText`) |
+| IS #576 (PR #592), IS #591 (PR #593) | The Phase 11 retrospective's calls: the Phase 10 retrospective's nine actions kept; one new action, a plan stating its steps' dependencies once, in a Needs table that `/create-issues` reads for each issue's "Blocked by" by two rules, an earlier part of a split step checked by the first alone, a stated limit (#591); a `claims.sh` listing of record lines giving a check's result offered and not taken | `.claude/commands/create-milestone.md` and `create-issues.md`; the process log's Phase 11 retrospective |
 | **between phases**, 2026-12-01, IS #551 (Phase 12), for Phase 12 | Phase 12 · Data entry, scoped at its step 0 from the owner's notes on real mornings in production during Phase 11, which need trucks told and entered while it runs; without notes, the draft's candidates stand and each issue times its own change first: #256's time pickers, "same as last week", fewer taps from the checklist, #529, and a timed walkthrough against "under ~10 seconds" | Part 2's Phase map (Phase 12 row); the draft |
 | **between phases**, 2026-12-01, IS #551 (Phase 13), for Phase 13 | Phase 13 · Prep starts right after Phase 12, with no trigger (Q5), behind the gate. The IS #551 (Phase 14) row replaces the IS #373 (Phase 11) row, and this row takes its custom domain: the app's custom domain on Vercel, its origin in R2's CORS rule, and Supabase Auth's Site and Redirect URLs; the tiles' custom domain on R2, with `NEXT_PUBLIC_PMTILES_URL` and the CSP's tiles host following (one domain with the tiles on a subdomain, Claude's suggestion, left to the plan); HSTS; link previews; `robots` and a sitemap; the create-next-app files in `public/` (with RUNBOOK's and SETUP's notes naming `vercel.svg`). A free external uptime monitor on `/api/live` (Q3): Vercel's alerts need Pro and Observability Plus and are anomaly alerts, not uptime checks; the plan picks the service by the draft's criteria, on the vendor's own pages | Part 2's Phase map (Phase 13 row); "Pricing and upgrade triggers"; Part 1 "Map tiles"; the draft |
 | **between phases**, 2026-12-01, IS #551 (Phase 14), for Phase 14 | Phase 14 · Full launch, keeping what still holds of the IS #373 (Phase 11) row, which it replaces: it starts when a coverage target holds, on a typical weekday at least N trucks, entered before 11:00, held for two weeks and checked against their posts, N set in Phase 14's plan from what Phases 11 and 12 show, 5 the working number (Q4). It removes the gate and restores the smoke check, by the removal list and checks of the Phase 10 #5 row above, keeping `/om` and the nav link. It holds Supabase Pro, with session timeouts, Pro's restore test and leaked-password protection (the Phase 10 plan's "Out of Scope"); Vercel Pro + Spend Management; the acquisition plan, which counts visits from Vercel's request counts, no analytics code, with the draft's limits on that estimate (Q2). The custom domain moved to Phase 13 | Part 2's Phase map (Phase 14 row); "Pricing and upgrade triggers"; the draft |
