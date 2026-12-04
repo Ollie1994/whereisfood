@@ -87,8 +87,8 @@ function createMarkerElement(marker: MarkerEntry): HTMLDivElement {
   // light flavour's fill and line colours (land, water, parks, buildings, roads, rail, borders;
   // not its label text), saffron and white measured 1.0 to 2.2:1, ink at least 7.8:1 (IS #574's
   // PR's table; the ring is the owner's call there). So a marker is drawn 20 px across on its
-  // 18 px box, which alone takes taps; `live.ts`' `FAN_SPACING` and `first-view.ts`'
-  // `ELEMENT_RADIUS` comment count on the 20 px.
+  // 18 px box, which alone takes taps; `live.ts`' `FAN_SPACING` counts on the 20 px, and
+  // `first-view.ts`' `ELEMENT_RADIUS` only on a marker staying under the 32 px cluster icon.
   el.style.boxShadow = "0 0 0 1px var(--ink), 0 1px 4px rgba(0, 0, 0, 0.4)";
   el.style.cursor = "pointer";
   styleMarkerElement(el, marker);
@@ -142,12 +142,6 @@ function openPopup(map: maplibregl.Map, layer: MarkerLayer, truckId: TruckId) {
     offset: marker.getOffset(),
   });
   const open: OpenPopup = { truckId, popup, root };
-  // Escape inside the popup closes it, as "Stäng" does, and focus goes back to the marker (the
-  // `close` handler below), seen in IS #574's browser check; no test runs it, since the unit
-  // project has no DOM (`vitest.config.ts`).
-  content.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") popup.remove();
-  });
   popup.on("close", () => {
     if (layer.open === open) layer.open = null;
     // The popup takes focus when it opens (below). `remove()` takes its DOM out before
@@ -430,6 +424,19 @@ export function useMapLibre(
     // describes, `MapClient`'s status region, was hidden with the map, so isn't announced as
     // it changed: a screen reader reads it as the canvas's description.
     created.getCanvas().setAttribute("aria-describedby", MAP_NOTICE_ID);
+    // Escape anywhere in the map's box (the canvas, a marker, an icon, the controls, the popup)
+    // closes an open popup, as "Stäng" does; from inside it, focus goes back to the marker (the
+    // popup's `close` handler). The whole box, not the popup alone: MapLibre appends the popup to
+    // the map's container (`maplibre-gl-dev.mjs` 6.11.2, line 29796), after the control
+    // container (line 27415), so Shift+Tab from "Stäng" reaches "Zooma ut", not the marker, and a
+    // Tab past its last link leaves the map, with the popup still open: a limit (IS #574). Seen
+    // in IS #574's browser check; no test runs it, since the unit project has no DOM
+    // (`vitest.config.ts`).
+    const box = created.getContainer();
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeOpenPopup(layer);
+    };
+    box.addEventListener("keydown", closeOnEscape);
     // A visitor's gesture places the view: MapLibre 6.11.2 passes the DOM event as
     // `originalEvent` for a drag, a wheel or a pinch (its handler manager), a key and the zoom
     // buttons (`maplibre-gl-dev.mjs`, lines 23103, 21817 and 27852), and none for a `jumpTo`, the
@@ -465,6 +472,7 @@ export function useMapLibre(
     // Markers go before the popup: its `close` handler then finds its marker gone and
     // moves no focus onto it.
     return () => {
+      box.removeEventListener("keydown", closeOnEscape);
       for (const marker of layer.live.values()) marker.remove();
       for (const icon of layer.icons.values()) icon.remove();
       closeOpenPopup(layer);

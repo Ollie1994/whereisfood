@@ -28,7 +28,10 @@ const popup = (instagram: string | null) =>
 describe("TruckPopup", () => {
   it("is a dialog named by its heading, the truck's name", () => {
     const html = popup(null);
-    const id = html.match(/^<div role="dialog" aria-labelledby="([^"]+)"/)?.[1];
+    // The root element's opening tag, its attributes in any order.
+    const root = html.match(/^<div\b[^>]*>/)?.[0] ?? "";
+    expect(root).toMatch(/\brole="dialog"/);
+    const id = root.match(/\baria-labelledby="([^"]+)"/)?.[1];
     expect(id).toBeTruthy();
     const escaped = id!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     expect(html).toMatch(new RegExp(`<h2 id="${escaped}"[^>]*>Tacobilen</h2>`));

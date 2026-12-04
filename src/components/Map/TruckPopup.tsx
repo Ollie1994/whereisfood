@@ -24,7 +24,7 @@ export default function TruckPopup({ marker, now, onClose }: TruckPopupProps) {
 
   // A non-modal dialog named by its heading, the truck's name, so a screen reader names it when
   // focus lands on "Stäng" as it opens (`useMapLibre`'s `openPopup`): Chrome's accessibility tree
-  // shows `dialog "<name>" modal: false` (IS #574's browser check). Escape closes it (`openPopup`).
+  // shows `dialog "<name>" modal: false` (IS #574's browser check). Escape closes it (`useMapLibre`).
   return (
     <div role="dialog" aria-labelledby={titleId} className="relative w-64 rounded-lg border border-line bg-card p-4 text-ink shadow-lg">
       <button
