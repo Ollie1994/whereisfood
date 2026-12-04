@@ -45,8 +45,8 @@ Ask these one at a time:
 
 1. **How should the steps in the plan map to issues?**
    For a plan written before #591, first propose a `| Step | Needs | Why |` table read from the plan's prose and let the user agree it; it stands in for the plan's table from here on.
-   Walk through each step and ask: should this be one issue, split into smaller issues, or combined with the next step? Propose a mapping and let the user react.
-   For a split step, also ask which steps each earlier part needs: some of the step's needs, direct or reached through its row, and any earlier part of the same step; the last part needs all of them (Step 3's rules). Each issue's Context records its agreed needs.
+   Walk through each step and ask: should this be one issue, split into smaller issues, or combined with the next step (whole steps only; a split step's parts aren't combined with another step)? Propose a mapping and let the user react.
+   For a split step, also ask what each part before the last waits for: issues of the step's needs (direct or reached through its row) and of earlier parts of the same step; the last part waits for everything the step needs (Step 3's rules).
 
 2. **What GitHub labels should be used?**
    Propose labels based on the phase (e.g. `foundation`, `map`, `types`, `chore`, `bug`). Let the user adjust.
@@ -145,19 +145,23 @@ Rules for issue breakdown:
 - **Blocked by comes from the Needs table**: the plan's `| Step | Needs | Why |` (its one
   statement of dependencies, #591), or for a plan written before it, the one Step 2
   agreed; through Step 2's step-to-issue mapping. A row names the steps its step needs
-  directly; a step reached through them is needed too. An issue's *steps* are the steps
-  it covers (one, or several when combined); its *needs* are its steps' needs, less those
-  steps, or for an earlier issue of a split step, the needs Step 2 agreed for it (its
-  Context says so). Two rules, for every issue:
-  - each blocker is an issue of a step it needs, or an earlier issue of one of its steps;
-  - it waits, directly or through its blockers, for the **last** issue of every step it
-    needs, and, if it is a step's last issue, for every earlier issue of each of its
-    steps; a blocker already reached through another may be left out.
+  directly; a step reached through them is needed too. An issue's *steps* are the whole
+  steps it covers (one, or several when combined); its *needs* are its steps' needs, less
+  those steps. Two rules:
+  - every issue: each blocker is an issue of a step it needs, or an earlier issue of one
+    of its steps;
+  - a step's last issue (a combined issue is the last of each step it covers) waits,
+    directly or through its blockers, for the **last** issue of every step it needs and
+    for every earlier issue of its steps; a blocker already reached through another may
+    be left out.
 
-  Phase 11's step 8 needed steps 5 and 7. Its first issue, #572, a library function
-  agreed to need only step 1, was blocked by #564 (step 1's last); its last, #573, by #569
-  (step 5's last), #571 (step 7's) and #572. The closing steps are blocked as the
-  procedure below says, not by the table.
+  A split step's earlier parts wait for what Step 2 agreed for each. A limit: only the
+  first rule checks them, so a blocker an earlier part was agreed to have and doesn't is
+  seen at Step 4, when the user reads the breakdown, not by Step 5. Phase 11's step 8
+  needed steps 5 and 7. Its first issue, #572, a library function agreed to wait for step
+  1 alone, was blocked by #564 (step 1's last); its last, #573, by #569 (step 5's last),
+  #571 (step 7's) and #572. The closing steps are blocked as the procedure below says,
+  not by the table.
 - **A plan's closing steps become its last issues, ordered and blocked as the
   milestone-retrospective procedure in `.claude/process-log.md` ("How to use it")
   says.** The retrospective issue's body points at that procedure instead of
@@ -196,10 +200,8 @@ repair any issue that is missing a required section or value:
 - [ ] Branch, Base / PR target, Labels, Size all present
 - [ ] Blocked by present (issues only); Prerequisites present (assets/env, or "none")
 - [ ] Each issue's Blocked by keeps Step 3's two rules against the Needs table (the
-  plan's, or the one Step 2 agreed) and the step-to-issue mapping, and an earlier part of
-  a split step, or any issue of a plan written before the table, names its agreed needs
-  in its Context (the closing steps excepted; not for a retrospective's follow-up issues,
-  which have no plan step)
+  plan's, or the one Step 2 agreed) and the step-to-issue mapping (the closing steps
+  excepted; not for a retrospective's follow-up issues, which have no plan step)
 - [ ] Context present, with the "read CLAUDE.md / project-context.md" line
 - [ ] Reference rules present (or "none")
 - [ ] Contract present (or "none" — never omitted)
