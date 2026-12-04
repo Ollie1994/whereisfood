@@ -20,8 +20,11 @@ export default function TruckPopup({ marker, now, onClose }: TruckPopupProps) {
 
   const handle = instagramHandle(truck.instagram_handle);
 
+  // A non-modal dialog named for its truck: the popup takes focus on its "Stäng" button as it
+  // opens (`useMapLibre`'s `openPopup`), and a screen reader then names the dialog before the
+  // button, where alone it heard only "Stäng" (IS #574). Escape closes it (`openPopup`).
   return (
-    <div className="relative w-64 rounded-lg border border-line bg-card p-4 text-ink shadow-lg">
+    <div role="dialog" aria-label={truck.name} className="relative w-64 rounded-lg border border-line bg-card p-4 text-ink shadow-lg">
       <button
         type="button"
         onClick={onClose}

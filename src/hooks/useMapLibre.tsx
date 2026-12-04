@@ -66,7 +66,14 @@ function styleMarkerElement(el: HTMLElement, marker: MarkerEntry) {
 // A button for keyboards and screen readers: a tab stop, its name from
 // `styleMarkerElement`, and Enter or Space opening the popup as a click does (`addMarker`).
 // Tab order is the order markers were added, not their place on the map, nor their
-// clockwise name order in a fan at a shared spot (`fanOffsets`): a limit, IS #248.
+// clockwise name order in a fan at a shared spot (`fanOffsets`): a limit, IS #248. Other limits
+// (IS #574): the markers and cluster icons come before MapLibre's zoom buttons in tab order,
+// since its control container follows the canvas container that holds them; the focused
+// canvas zooms with + and - and pans with the arrows (MapLibre's `KeyboardHandler`), so the
+// order stays (the owner's call); at 18 px a marker is under WCAG 2.5.8's 24 px, under its "Equivalent"
+// exception, since the list's row does the same; and a focused marker or icon under the floating
+// "Karta | Lista" toggle can be hidden by it (WCAG 2.4.11), which the first view pads for but a
+// pan doesn't.
 function createMarkerElement(marker: MarkerEntry): HTMLDivElement {
   const el = document.createElement("div");
   el.setAttribute("role", "button");
@@ -75,7 +82,10 @@ function createMarkerElement(marker: MarkerEntry): HTMLDivElement {
   el.style.height = "18px";
   el.style.borderRadius = "50%";
   el.style.boxSizing = "border-box";
-  el.style.boxShadow = "0 1px 4px rgba(0, 0, 0, 0.4)";
+  // A 1 px ink ring outside the marker, for WCAG 1.4.11's 3:1 against the basemap: saffron and
+  // white measured 1.0 to 2.0:1 against the light flavour's colours, ink at least 7.8:1 (IS #574's
+  // PR's table; the ring is the owner's call there).
+  el.style.boxShadow = "0 0 0 1px var(--ink), 0 1px 4px rgba(0, 0, 0, 0.4)";
   el.style.cursor = "pointer";
   styleMarkerElement(el, marker);
   return el;
@@ -128,6 +138,11 @@ function openPopup(map: maplibregl.Map, layer: MarkerLayer, truckId: TruckId) {
     offset: marker.getOffset(),
   });
   const open: OpenPopup = { truckId, popup, root };
+  // Escape inside the popup closes it, as "Stäng" does, and focus goes back to the marker (the
+  // `close` handler below; IS #574).
+  content.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") popup.remove();
+  });
   popup.on("close", () => {
     if (layer.open === open) layer.open = null;
     // The popup takes focus when it opens (below). `remove()` takes its DOM out before
@@ -197,14 +212,16 @@ function addMarker(map: maplibregl.Map, layer: MarkerLayer, entry: MarkerEntry, 
 const EMPTY_LAYOUT: ClusterLayout = { singles: new Map(), clusters: new Map() };
 
 // A cluster icon: an ink disc with the card's white count in a saffron ring, so it reads apart
-// from the saffron markers, `CLUSTER_ICON_SIZE` across (`first-view.ts` pads for half of it). Its accessible name is the count: "3 foodtruckar".
+// from the saffron markers, `CLUSTER_ICON_SIZE` across (`first-view.ts` pads for half of it).
+// Its accessible name is the count and what a press does: "3 foodtruckar, zooma in" (the owner's
+// call on IS #574).
 const CLUSTER_FILL = "var(--ink)";
 const CLUSTER_TEXT = "var(--card)";
 
 function styleClusterElement(el: HTMLElement, cluster: Cluster) {
   const count = cluster.members.length;
   el.textContent = String(count);
-  el.setAttribute("aria-label", `${count} foodtruckar`);
+  el.setAttribute("aria-label", `${count} foodtruckar, zooma in`);
 }
 
 // A button, as a marker is: a tab stop, and Enter or Space zooming in as a click does.

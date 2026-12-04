@@ -26,6 +26,10 @@ const popup = (instagram: string | null) =>
   );
 
 describe("TruckPopup", () => {
+  it("is a dialog named for its truck", () => {
+    expect(popup(null)).toMatch(/^<div role="dialog" aria-label="Tacobilen"/);
+  });
+
   it("links directions to the truck's coordinates in a new tab, with no referrer", () => {
     const links = popup(null).match(/<a [^>]*>.*?<\/a>/g) ?? [];
     expect(links).toHaveLength(1);
