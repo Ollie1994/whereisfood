@@ -46,7 +46,7 @@ Ask these one at a time:
 1. **How should the steps in the plan map to issues?**
    For a plan written before #591, first propose a `| Step | Needs | Why |` table read from the plan's prose and let the user agree it; it stands in for the plan's table from here on.
    Walk through each step and ask: should this be one issue, split into smaller issues, or combined with the next step? Propose a mapping and let the user react.
-   For a split step, also ask which steps each earlier part needs, some of the step's needs (its row); the last part needs all of them (Step 3's rules).
+   For a split step, also ask which steps each earlier part needs: some of the step's needs, direct or reached through its row, and any earlier part of the same step; the last part needs all of them (Step 3's rules). Each issue's Context records its agreed needs.
 
 2. **What GitHub labels should be used?**
    Propose labels based on the phase (e.g. `foundation`, `map`, `types`, `chore`, `bug`). Let the user adjust.
@@ -151,8 +151,8 @@ Rules for issue breakdown:
   Context says so). Two rules, for every issue:
   - each blocker is an issue of a step it needs, or an earlier issue of one of its steps;
   - it waits, directly or through its blockers, for the **last** issue of every step it
-    needs, and for the issue before it in its own step; a blocker already reached
-    through another may be left out.
+    needs, and, if it is a step's last issue, for every earlier issue of each of its
+    steps; a blocker already reached through another may be left out.
 
   Phase 11's step 8 needed steps 5 and 7. Its first issue, #572, a library function
   agreed to need only step 1, was blocked by #564 (step 1's last); its last, #573, by #569
@@ -196,8 +196,10 @@ repair any issue that is missing a required section or value:
 - [ ] Branch, Base / PR target, Labels, Size all present
 - [ ] Blocked by present (issues only); Prerequisites present (assets/env, or "none")
 - [ ] Each issue's Blocked by keeps Step 3's two rules against the Needs table (the
-  plan's, or the one Step 2 agreed) and the step-to-issue mapping (the closing steps
-  excepted; not for a retrospective's follow-up issues, which have no plan step)
+  plan's, or the one Step 2 agreed) and the step-to-issue mapping, and an earlier part of
+  a split step, or any issue of a plan written before the table, names its agreed needs
+  in its Context (the closing steps excepted; not for a retrospective's follow-up issues,
+  which have no plan step)
 - [ ] Context present, with the "read CLAUDE.md / project-context.md" line
 - [ ] Reference rules present (or "none")
 - [ ] Contract present (or "none" — never omitted)
