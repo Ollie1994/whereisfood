@@ -207,14 +207,15 @@ which npm reads `devEngines`, is `CLAUDE.md`'s ("Dependencies").
 On 2026-11-03 `npm audit` reported 16 moderate findings, all from one advisory,
 GHSA-g3hv-75wg-m249 (`minimatch` before 11.0.1, in dev dependencies only), and `npm
 audit --omit=dev` found 0 vulnerabilities. The owner dismissed Dependabot alert #7 for
-it: Phase 6 plan decision #24 lists the copies, the ranges holding them and when to
+it: Phase 6 plan decision #24 lists that day's copies, the ranges holding them and when to
 revisit. On 2026-11-16 (#299) the advisory sat in alert #8, dismissed by hand and kept so,
 and `npm audit --omit=dev` again found 0. That is a dated result: CI's `audit` job now runs
 it on every PR (`CLAUDE.md`, "Dependencies"). On 2026-12-12 IS #598 moved the
 `typescript-eslint` packages to 8.75.0, whose `minimatch` is 11.0.12, outside this advisory
 and GHSA-c859-jr93-m5j4 (alert #10, 7.4.0 to 11.0.7), and `npm audit` found 0 at every
-level. Dependabot alerts are on, but an auto-triage
-rule can dismiss low-impact alerts on development dependencies ("Pre-deploy automation",
+level. The 3.1.5 copies under `eslint` stay: GHSA-g3hv's range is now 7.0.0 to before 11.0.1
+(`gh api advisories/GHSA-g3hv-75wg-m249`, updated 2026-11-04). Dependabot alerts are on, but
+an auto-triage rule can dismiss low-impact alerts on development dependencies ("Pre-deploy automation",
 "Already on"). `next.config.ts` sets
 `agentRules: false` (Phase 4 plan decision #12), `experimental.agentUpgrade: false`
 (Phase 6 plan decision #6; `CLAUDE.md` "Dependencies") and, for `next dev` only,
@@ -857,8 +858,8 @@ rest of "Before the production deploy" (done, below). Since Phase 8, CI is the g
   dependencies"; the preset "Dismiss package malware alerts" is disabled. Phase 8 reviewed
   what the rule had dismissed (#299, 2026-11-16): one alert, #6 (`zod`, dev, high), since
   fixed, and none still dismissed. Alert #8 (`minimatch`, dev, the advisory alert #7 had)
-  was kept dismissed by hand until IS #598 moved the lockfile past its range, and the rule
-  stays on (the owner's calls). A dismissed alert
+  stays dismissed by hand, and the rule stays on (the owner's calls); since IS #598 the
+  lockfile holds no copy in the advisory's range. A dismissed alert
   gets no update PR; CI's `audit` still fails on a critical advisory anywhere and a high
   one in production dependencies.
 - **Dependabot security updates** (2026-11-16, #300).
@@ -1190,7 +1191,7 @@ says.
 | Phase 6 #18 | The preview database is a separate, disposable free project, with preview keys only; production has its own project, new in Phase 10 (IS #458), in an organization of its own | Part 2's Phase map (Phase 10 row); "Pricing" ("Supabase Free"); `SETUP.md` "Production" |
 | Phase 6 #22 | The read path's scaling limits are known and written down, with their fixes where one is chosen and the first trigger; nothing is built for them yet. Phase 11 added the grouping's cost (the PR for #572) | Part 2 "Read path" ("Scaling limits") |
 | Phase 6 #23 (PR #201) | The Phase 6 retrospective's calls: `scripts/sweep.sh` (IS #200); the review-row level and limit rule retired (from row 422 a review row records neither, and a count may have been cut by the default limit); no action on row 325's repeats | `CLAUDE.md` "Review rounds"; the log's "Columns" ("What one row is") |
-| Phase 6 #24 | Dependabot alert #7 (`minimatch` before 11.0.1, dev only) dismissed, its advisory in alert #8 since 2026-11-07 and kept dismissed (#299) until IS #598 moved the lockfile past it (`typescript-eslint` 8.75.0, `minimatch` 11.0.12); revisit if `npm audit --omit=dev` lists it or a lint run takes glob patterns from outside the repo | Part 1 "Versions" |
+| Phase 6 #24 | Dependabot alert #7 (`minimatch` before 11.0.1, dev only) dismissed, its advisory in alert #8 since 2026-11-07 and kept dismissed (#299); since IS #598 the lockfile holds no copy in its range, 7.0.0 to before 11.0.1 since the advisory's update of 2026-11-04 (`typescript-eslint` 8.75.0, `minimatch` 11.0.12); revisit if `npm audit --omit=dev` lists it or a lint run takes glob patterns from outside the repo | Part 1 "Versions" |
 | Phase 6 open decisions 1, 3, 4, 9, 10, 11 | The preview setup: the bucket's `r2.dev` URL, the newer Supabase keys in the old variable names, Stockholm for both regions, `onFail: "error"` and `engines.node: "26.x"`, the CORS pattern, Deployment Protection with a bypass secret | `SETUP.md` "Map tiles on R2", "Hosted preview database", "Preview deploys"; `CLAUDE.md` "Dependencies" (open decision 9) |
 | IS #200 (PR #202) | Each review round's sweep runs `scripts/sweep.sh`, whose hits are a floor, not the list; `claims.sh` lists the probe words; both read the diff through `scripts/lib/diff.sh` | `CLAUDE.md` "Review rounds"; the scripts' headers |
 | IS #170 (PR #174) | Schema guards get negative controls in `tests/controls/`, run by `node scripts/controls.mjs`, which CI's `controls` check runs (Phase 8 #16) | `CLAUDE.md` "Testing"; `.claude/commands/create-issues.md` "Failure modes" |
