@@ -7,7 +7,7 @@
 // The report's shape, read from npm 11.21.0 (2026-11-14): `metadata.vulnerabilities.total`
 // counts vulnerable packages; `vulnerabilities` maps each package to an entry whose `via` is
 // an array; an object in `via` is an advisory (`source`, `name`, `title`, `url`, `severity`),
-// a string names another package. Today's full tree: 7 packages, one advisory object,
+// a string names another package. That day's full tree: 7 packages, one advisory object,
 // minimatch's GHSA-g3hv-75wg-m249; with --omit=dev, total 0. On an unreachable --registry the
 // report held only `message` and `error`, no count, exit 1.
 //
