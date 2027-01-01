@@ -80,7 +80,7 @@ them in the actual issue body**. Strip them when filling the template.
 
 **Context:**
 <1–3 sentences: why this issue exists and what it unblocks.>
-Before starting, read CLAUDE.md, .claude/context/project-context.md and the current plan, `<plan path>`, which wins where they disagree.   ← drop the plan part when there is no current plan
+Before starting, read CLAUDE.md, .claude/context/project-context.md and the current plan, `<plan path>`, which wins over project-context.md where the two disagree.   ← drop the plan part when there is no current plan
 
 **Reference rules:**
 - <which CLAUDE.md / project-context.md constraints bound this work, or "none">
