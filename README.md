@@ -66,7 +66,7 @@ launch's prep.
   the database layer talks to Postgres:
 
   ```
-  app/api/*/route.ts   → HTTP only, no business logic
+  src/app/api/**/route.ts → HTTP only, no business logic
   src/lib/services/    → all business logic, no HTTP knowledge
   src/lib/db/          → database access only
   src/lib/validators/  → input validation

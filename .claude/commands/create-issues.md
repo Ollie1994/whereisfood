@@ -32,11 +32,8 @@ vs `phase-1-foundation`). If exactly one plausible match exists, tell the user
 which file you are using and proceed. If there are several or no plausible
 matches, list what is in `.claude/plans/` and stop.
 
-If the plan's Steps section has no table whose header starts `| Step | Needs |`, ask the
-user whether the plan was written before #591 (Phase 11's plan and earlier were). If not,
-stop: the table is added to the plan first. If so, Step 2's question 1 settles one with
-the user before the mapping. A limit: that agreed table lives only in this session; an
-issue added to the plan later is checked against a table agreed again.
+If the plan's Steps section has no table whose header starts `| Step | Needs |`, stop: the
+table is added to the plan first.
 
 ---
 
@@ -45,15 +42,14 @@ issue added to the plan later is checked against a table agreed again.
 Ask these one at a time:
 
 1. **How should the steps in the plan map to issues?**
-   For a plan written before #591, first propose a `| Step | Needs | Why |` table read from the plan's prose and let the user agree it; it stands in for the plan's table from here on.
    Walk through each step and ask: should this be one issue, split into smaller issues, or combined with the next step (whole steps only; a split step's parts aren't combined with another step)? Propose a mapping and let the user react.
    For a split step, also ask what each part before the last waits for: issues of the step's needs (direct or reached through its row) and of earlier parts of the same step; the last part waits for everything the step needs and for the step's earlier parts (Step 3's rules).
 
 2. **What GitHub labels should be used?**
-   Propose labels based on the phase (e.g. `foundation`, `map`, `types`, `chore`, `bug`). Let the user adjust.
+   Propose the phase's label (`phase-<N>`) and topic labels (e.g. `map`, `api`, `chore`, `bug`). Let the user adjust.
 
 3. **What is the GitHub milestone name?**
-   (e.g. "Phase 1 — Foundation")
+   (`phase-<N>`, e.g. "phase-12")
 
 4. **What is the branch naming convention, and the base / PR target?**
    Propose a default (e.g. `phase-1/setup-types`, `phase-1/map-client`) and let the user confirm or change it.
@@ -84,7 +80,7 @@ them in the actual issue body**. Strip them when filling the template.
 
 **Context:**
 <1–3 sentences: why this issue exists and what it unblocks.>
-Before starting, read CLAUDE.md and .claude/context/project-context.md.
+Before starting, read CLAUDE.md, .claude/context/project-context.md and the current plan, `<plan path>`, which wins over project-context.md where the two disagree.   ← drop the plan part when there is no current plan
 
 **Reference rules:**
 - <which CLAUDE.md / project-context.md constraints bound this work, or "none">
@@ -137,15 +133,17 @@ Rules for issue breakdown:
   checkboxes so they render as live progress lists on the GitHub issue.
 - AC must be per-issue, not phase-level — each one binary and objectively checkable.
 - **Non-goals** are mandatory — name the adjacent work this issue must not touch.
-- For dependency / chore issues, **pin the intended major version** in both
-  Files and AC (e.g. `maplibre-gl` `^5.x`) — later issues depend on the API.
+- For dependency / chore issues, **pin the version** in both Files and AC: the exact
+  version for the packages CLAUDE.md's "Dependencies" lists as exact pins, otherwise the
+  intended major (e.g. `^5.x`) — later issues depend on the API.
 - Include unit tests as a separate issue if the plan calls for them, or fold into the implementation issue if trivial
-- Include integration tests as a separate issue — they are never trivial
+- Put integration tests in the issue that adds the behaviour they test. Make them a
+  separate issue only when they cover work from several issues
 - Dependencies must be explicit: "Blocked by Issue N" — never implicit.
   Asset / env / external dependencies go under **Prerequisites**, not Blocked by.
-- **Blocked by comes from the Needs table**: the plan's `| Step | Needs | Why |` (its one
-  statement of dependencies, #591), or for a plan written before it, the one Step 2
-  agreed; through Step 2's step-to-issue mapping. A row names the steps its step needs
+- **Blocked by comes from the Needs table**, the plan's `| Step | Needs | Why |` (its one
+  statement of dependencies, #591), through Step 2's step-to-issue mapping. A row names
+  the steps its step needs
   directly; a step reached through them is needed too. An issue's *steps* are the step it
   covers or is a part of, or the whole steps combined into it; its *needs* are its steps'
   needs, less those steps. Two rules:
@@ -201,10 +199,11 @@ repair any issue that is missing a required section or value:
 
 - [ ] Branch, Base / PR target, Labels, Size all present
 - [ ] Blocked by present (issues only); Prerequisites present (assets/env, or "none")
-- [ ] Each issue's Blocked by keeps Step 3's two rules against the Needs table (the
-  plan's, or the one Step 2 agreed) and the step-to-issue mapping (the closing steps
+- [ ] Each issue's Blocked by keeps Step 3's two rules against the plan's Needs table
+  and the step-to-issue mapping (the closing steps
   excepted; not for a retrospective's follow-up issues, which have no plan step)
-- [ ] Context present, with the "read CLAUDE.md / project-context.md" line
+- [ ] Context present, with the "Before starting, read …" line, the current plan included
+  if there is one
 - [ ] Reference rules present (or "none")
 - [ ] Contract present (or "none" — never omitted)
 - [ ] Files and Functions / Components present (Functions "none" if not applicable)
@@ -216,7 +215,7 @@ repair any issue that is missing a required section or value:
   issue, both lines are there (Catches, Does not catch), and each class it catches has
   an Acceptance Criterion with a negative control
 - [ ] Acceptance Criteria present as `- [ ]` checkboxes, each binary
-- [ ] Dependency/chore issues pin the intended major version
+- [ ] Dependency/chore issues pin the version by Step 3's rule
 - [ ] A milestone plan's breakdown ends with its closing steps, ordered and blocked as
   the milestone-retrospective procedure says (not for a retrospective's follow-up
   issues, which are checked against the rest of this list)
