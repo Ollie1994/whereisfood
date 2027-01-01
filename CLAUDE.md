@@ -16,9 +16,7 @@ or the next plan's step 0) edits only the bold line.
 tracked task in each plan — Phase 4's was issue #127, Phase 5's was #165). So for
 the whole duration of a phase it is a snapshot of the phase *before* it, while the plan
 carries the decisions that were actually settled. Reading only the context is how a
-resolved question gets re-litigated with a stale answer. **If it has no "Current state"
-section, it predates the Phase 4 rewrite (#127) and describes the old three-lane
-design**, which Phase 4 removed.
+resolved question gets re-litigated with a stale answer.
 
 The plan is also where the numbered decision records live (`#1`, `#2`, …) —
 those are the reasoning behind rules the context states as bare facts, and an issue
@@ -96,7 +94,7 @@ describe a different one.
 ## Architecture Rules
 
 ```
-app/api/*/route.ts   → HTTP only, no business logic
+src/app/api/**/route.ts → HTTP only, no business logic
 src/lib/services/    → all business logic, no HTTP knowledge
 src/lib/db/          → database access only
 src/lib/validators/  → input validation
@@ -532,7 +530,7 @@ is `npm run build` and the smoke check of the served build.
 
 ⚠ **Read an exit code unpiped.** `cmd | tail; echo $?` reports `tail`'s status, not the
 command's, and has already produced a confident wrong gate result here (process-log
-#169). Use `cmd >/dev/null 2>&1; echo $?`.
+row 169). Use `cmd >/dev/null 2>&1; echo $?`.
 
 ⚠ **After deleting or renaming a route, clear `.next/` before the gates.** `tsconfig`
 includes Next's generated `.next/types` and `.next/dev/types`, which keep referencing
